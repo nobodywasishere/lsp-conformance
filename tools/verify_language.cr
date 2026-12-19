@@ -18,7 +18,7 @@ unless ARGV.empty? || ARGV == ["--targets-only"] || ARGV == ["--privacy-only"]
   abort "Usage: crystal run tools/verify_language.cr -- [--targets-only|--privacy-only]"
 end
 
-paths = Dir.glob("fixtures/language/**/*.cr").sort
+paths = Dir.glob("fixtures/language/**/*.cr", "fixtures/recovery/*.cr").sort
 
 if paths.empty?
   abort "Run from the repository root"
@@ -45,7 +45,13 @@ configurations = examples.flat_map do |file, triple|
     target = file.after_checks.first
     before = target.baseline(file.checks)
     checks = file.checks.map { |check| check == before ? target : check }
-    versions << {file, triple, edit.change(file.text, false, false)[:text], checks}
+    text = edit.change(file.text, false, false)[:text]
+    if file.path.starts_with?("fixtures/recovery/")
+      # The final statement is deliberately unfinished. Compile the
+      # complete prefix to establish what a recovering editor should see.
+      text = text.rpartition("; ").first
+    end
+    versions << {file, triple, text, checks}
   end
   versions
 end

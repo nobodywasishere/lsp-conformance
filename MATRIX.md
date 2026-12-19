@@ -135,7 +135,7 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `$/progress` | notification | 0 | 0 | Diagnostic partial results and work done |
 | `$/setTrace` | notification | 0 | 0 | Lifecycle: trace levels |
 | `callHierarchy/incomingCalls` | request | 5 | 0 |  |
-| `callHierarchy/outgoingCalls` | request | 5 | 1 |  |
+| `callHierarchy/outgoingCalls` | request | 6 | 2 |  |
 | `client/registerCapability` | request | 0 | 0 | Callback handling |
 | `client/unregisterCapability` | request | 0 | 0 | Callback handling |
 | `codeAction/resolve` | request | 0 | 0 | Conditional resolution |
@@ -166,10 +166,10 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/documentColor` | request | 4 | 1 |  |
 | `textDocument/documentHighlight` | request | 6 | 1 |  |
 | `textDocument/documentLink` | request | 3 | 1 |  |
-| `textDocument/documentSymbol` | request | 8 | 1 |  |
+| `textDocument/documentSymbol` | request | 9 | 2 |  |
 | `textDocument/foldingRange` | request | 3 | 0 |  |
 | `textDocument/formatting` | request | 3 | 0 |  |
-| `textDocument/hover` | request | 333 | 14 |  |
+| `textDocument/hover` | request | 334 | 15 |  |
 | `textDocument/implementation` | request | 4 | 0 |  |
 | `textDocument/inlayHint` | request | 3 | 0 |  |
 | `textDocument/inlineCompletion` | request | 3 | 0 |  |
@@ -187,9 +187,9 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/rename` | request | 24 | 1 |  |
 | `textDocument/selectionRange` | request | 2 | 0 |  |
 | `textDocument/semanticTokens/full` | request | 5 | 0 |  |
-| `textDocument/semanticTokens/full/delta` | request | 4 | 3 |  |
+| `textDocument/semanticTokens/full/delta` | request | 5 | 4 |  |
 | `textDocument/semanticTokens/range` | request | 4 | 0 |  |
-| `textDocument/signatureHelp` | request | 13 | 1 |  |
+| `textDocument/signatureHelp` | request | 14 | 2 |  |
 | `textDocument/typeDefinition` | request | 8 | 1 |  |
 | `textDocument/willSave` | notification | 0 | 0 | Save notification only |
 | `textDocument/willSaveWaitUntil` | request | 3 | 0 |  |
