@@ -1,4 +1,12 @@
 require "json"
+require "./folder_server"
+require "./content_server"
+require "./configuration_server"
+require "./progress_server"
+require "./trace_server"
+require "./message_server"
+require "./command_server"
+require "./target_server"
 
 module LifecycleServer
   @@index = {} of String => String
@@ -9,11 +17,50 @@ module LifecycleServer
   end
 
   def self.receive(message : JSON::Any, &) : Nil
-    if message["method"]?.try(&.as_s.starts_with?("notebookDocument/"))
-      notebook(message["method"].as_s, message["params"])
+    if ENV["LIFECYCLE_TEST"].starts_with?("targets-")
+      TargetServer.receive(message) { |reply| yield reply }
       return
     end
 
+    if ENV["LIFECYCLE_TEST"].starts_with?("commands-")
+      CommandServer.receive(message) { |reply| yield reply }
+      return
+    end
+
+    if ENV["LIFECYCLE_TEST"].starts_with?("messages-")
+      MessageServer.receive(message) { |reply| yield reply }
+      return
+    end
+
+    if ENV["LIFECYCLE_TEST"].starts_with?("trace-")
+      TraceServer.receive(message) { |reply| yield reply }
+      return
+    end
+
+    if ENV["LIFECYCLE_TEST"].starts_with?("progress-")
+      ProgressServer.receive(message) { |reply| yield reply }
+      return
+    end
+
+    if ENV["LIFECYCLE_TEST"].starts_with?("settings-")
+      ConfigurationServer.receive(message) { |reply| yield reply }
+      return
+    end
+
+    if ENV["LIFECYCLE_TEST"].starts_with?("content-")
+      ContentServer.receive(message) { |reply| yield reply }
+      return
+    end
+
+    if ENV["LIFECYCLE_TEST"].starts_with?("folders-")
+      FolderServer.receive(message) { |reply| yield reply }
+      return
+    end
+
+    dispatch(message) { |reply| yield reply }
+  end
+
+  private def self.dispatch(message, &)
     case message["method"]?
     when "initialize"
       yield({id: message["id"], result: {capabilities: capabilities}})
@@ -38,6 +85,28 @@ module LifecycleServer
       yield outline(message)
     when "shutdown"
       yield({id: message["id"], result: nil})
+    else
+      handle_notification(message)
+    end
+  end
+
+  private def self.handle_notification(message)
+    if message["method"]? == "workspace/didChangeWatchedFiles"
+      watched(message)
+    elsif message["method"]?.try(&.as_s.starts_with?("notebookDocument/"))
+      notebook(message["method"].as_s, message["params"])
+    end
+  end
+
+  private def self.watched(message)
+    message["params"]["changes"].as_a.each do |change|
+      uri = change["uri"].as_s
+      case change["type"]
+      when 1
+        @@index[uri] = File.read_lines(URI.decode(URI.parse(uri).path)).first.lchop("class ")
+      when 3
+        @@index.delete(uri)
+      end
     end
   end
 
@@ -162,6 +231,12 @@ module LifecycleServer
   end
 
   private def self.registration
+    if ENV["LIFECYCLE_TEST"] == "watch"
+      options = {watchers: [{globPattern: "**/*.cr", kind: 5}]}
+      item = {id: "watch", method: "workspace/didChangeWatchedFiles", registerOptions: options}
+      return {id: "activate", method: "client/registerCapability", params: {registrations: [item]}}
+    end
+
     files = {filters: [{pattern: {glob: "**/*.cr"}}]}
     book = {notebookSelector: [{notebook: "jupyter-notebook", cells: [{language: "crystal"}]}], save: ENV["LIFECYCLE_TEST"] != "index"}
     items = %w[willCreate didCreate willRename didRename willDelete didDelete].map do |event|

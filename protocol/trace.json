@@ -1,0 +1,34 @@
+{
+  "levels": {
+    "messages": [{"message":"Indexation 💎"}],
+    "verbose": [{"message":"scan","verbose":"one\ntwo"}, {"message":"","extension":true}],
+    "downgrade": [{"message":"ready"}]
+  },
+  "minimal": {
+    "messages": [{"message":"A"}],
+    "verbose": [{"message":"B"}],
+    "downgrade": [{"message":"C"}]
+  },
+  "transition": {
+    "messages": [{"message":"received"}],
+    "verbose": [{"message":"received","verbose":""}],
+    "downgrade": [{"message":"received"}],
+    "beforeDowngrade": [{"message":"changing level","verbose":"messages"}],
+    "beforeDisabled": [{"message":"disabling"}]
+  },
+  "silent": {},
+  "partial": {"verbose":[{"message":"details","verbose":"one"}]},
+  "initial": {"initial":[{"message":"unexpected startup trace"}]},
+  "messages": {"messages":[{"message":"unexpected detail","verbose":""}]},
+  "stale": {
+    "verbose": [{"message":"ok","verbose":"detail"}],
+    "downgrade": [{"message":"still verbose","verbose":"detail"}, {"message":"later"}]
+  },
+  "disabled": {
+    "messages": [{"message":"started"}],
+    "disabled": [{"message":"still running"}]
+  },
+  "missing": {"verbose":[{"verbose":"missing message"}]},
+  "malformed": {"verbose":[{"message":"details","verbose":42}]},
+  "request": {"messages":[{"message":"not a notification"}]}
+}

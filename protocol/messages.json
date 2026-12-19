@@ -1,0 +1,58 @@
+{
+  "types": [
+    {"method":"window/logMessage","params":{"type":1,"message":"Échec"}},
+    {"method":"window/logMessage","params":{"type":2,"message":"warning"}},
+    {"method":"window/logMessage","params":{"type":3,"message":"ready","source":"test"}},
+    {"method":"window/logMessage","params":{"type":4,"message":"one\ntwo"}},
+    {"method":"window/logMessage","params":{"type":5,"message":"💎"}},
+    {"method":"window/showMessage","params":{"type":1,"message":"Error"}},
+    {"method":"window/showMessage","params":{"type":2,"message":"警告"}},
+    {"method":"window/showMessage","params":{"type":3,"message":""}},
+    {"method":"window/showMessage","params":{"type":4,"message":"log"}},
+    {"method":"window/showMessage","params":{"type":5,"message":"debug"}}
+  ],
+  "actions": [
+    {"method":"window/showMessageRequest","id":0,"params":{"type":1,"message":"No options"}},
+    {"method":"window/showMessageRequest","id":"0","params":{"type":2,"message":"Empty","actions":[]}},
+    {"method":"window/showMessageRequest","id":"choose","params":{"type":3,"message":"Sélection","actions":[
+      {"title":"Same title","data":{"index":1}},
+      {"title":"Same title","data":{"index":2,"tags":[false,null,"💎"]},"extra":"keep"}
+    ]}},
+    {"method":"window/showMessageRequest","id":-7,"params":{"type":4,"message":"One","actions":[{"title":"OK"}]}},
+    {"method":"window/showMessageRequest","id":"debug","params":{"type":5,"message":"Details","actions":[{"title":"More"},{"title":"Less"}]}}
+  ],
+  "early": [
+    {"method":"window/showMessageRequest","id":1,"params":{"type":3,"message":"Starting","actions":[{"title":"Continue"}]}}
+  ],
+  "telemetry": [
+    {"method":"telemetry/event","params":{"private":"never report this","nested":[1,null,true]}},
+    {"method":"telemetry/event","params":["event",{"count":2}]},
+    {"method":"telemetry/event","params":"opaque"},
+    {"method":"telemetry/event","params":0},
+    {"method":"telemetry/event","params":1.25},
+    {"method":"telemetry/event","params":false},
+    {"method":"telemetry/event","params":null}
+  ],
+  "invalid": [
+    {"method":"window/logMessage","params":{"type":6,"message":"Unknown type"}},
+    {"method":"window/showMessage","params":{"type":1,"message":{"value":"Not a string"}}},
+    {"method":"telemetry/event"},
+    {"method":"window/showMessageRequest","id":"missing","params":{"type":2}},
+    {"method":"window/showMessageRequest","id":"type","params":{"type":"info","message":"bad"}},
+    {"method":"window/showMessageRequest","id":"list","params":{"type":1,"message":"bad","actions":"Yes"}},
+    {"method":"window/showMessageRequest","id":"item","params":{"type":1,"message":"bad","actions":[{"title":"Good"},{"title":7}]}},
+    {"method":"window/showMessageRequest","id":"unnamed","params":{"type":3,"message":"bad","actions":[{"label":"Wrong field"}]}},
+    {"method":"window/logMessage","params":{"type":3,"message":"later"}},
+    {"method":"window/showMessage","params":{"type":3,"message":"later"}},
+    {"method":"telemetry/event","params":null},
+    {"method":"window/showMessageRequest","id":"later","params":{"type":3,"message":"valid"}}
+  ],
+  "envelopes": [
+    {"method":"window/logMessage","id":11,"params":{"type":4,"message":"log"}},
+    {"method":"window/showMessage","id":12,"params":{"type":3,"message":"hello"}},
+    {"method":"telemetry/event","id":13,"params":{"event":"started"}},
+    {"method":"window/showMessageRequest","params":{"type":1,"message":"Missing ID"}},
+    {"method":"window/showMessageRequest","id":false,"params":{"type":3,"message":"Invalid ID"}}
+  ],
+  "silent": []
+}

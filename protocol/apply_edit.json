@@ -1,0 +1,120 @@
+{
+  "changes": [
+    {"id":0,"params":{"label":"Restock","edit":{"changes":{
+      "$root/inventory.cr":[
+        {"range":{"start":{"line":0,"character":6},"end":{"line":0,"character":13}},"newText":"Garden"}
+      ],
+      "$root/Shelf%20%F0%9F%92%8E.cr":[
+        {"range":{"start":{"line":1,"character":19},"end":{"line":1,"character":19}},"newText":"!"},
+        {"range":{"start":{"line":1,"character":14},"end":{"line":1,"character":19}},"newText":"Ready"}
+      ]
+    }}}}
+  ],
+  "versioned": [
+    {"id":"replace","params":{"edit":{
+      "changes":{"$root/ignored.cr":[]},
+      "changeAnnotations":{"label":{"label":"Update label","needsConfirmation":false}},
+      "documentChanges":[
+        {"textDocument":{"uri":"FILE://LOCALHOST$path/%53helf%20%f0%9f%92%8e.cr","version":1},"edits":[
+          {"range":{"start":{"line":1,"character":0},"end":{"line":1,"character":100}},"newText":"  LABEL = \"💎 Ready!\"","annotationId":"label"}
+        ]},
+        {"textDocument":{"uri":"file:$path/./inventory.cr","version":null},"edits":[
+          {"range":{"start":{"line":0,"character":0},"end":{"line":2,"character":0}},"newText":"class GardenInventory\r\nend\r\n"}
+        ]}
+      ]
+    }}}
+  ],
+  "versions": [
+    {"id":1,"params":{"edit":{"documentChanges":[
+      {"textDocument":{"uri":"$root/inventory.cr","version":1},"edits":[
+        {"range":{"start":{"line":0,"character":6},"end":{"line":0,"character":13}},"newText":"Garden"}
+      ]}
+    ]}}},
+    {"id":2,"params":{"edit":{"documentChanges":[
+      {"textDocument":{"uri":"$root/Shelf%20%F0%9F%92%8E.cr","version":1},"edits":[
+        {"range":{"start":{"line":1,"character":14},"end":{"line":1,"character":19}},"newText":"Blocked"}
+      ]},
+      {"textDocument":{"uri":"$root/inventory.cr","version":1},"edits":[
+        {"range":{"start":{"line":0,"character":6},"end":{"line":0,"character":13}},"newText":"Stale"}
+      ]}
+    ]}}},
+    {"id":3,"params":{"edit":{"documentChanges":[
+      {"textDocument":{"uri":"$root/inventory.cr","version":99},"edits":[]}
+    ]}}},
+    {"id":4,"params":{"edit":{"documentChanges":[
+      {"textDocument":{"uri":"$root/inventory.cr","version":2},"edits":[
+        {"range":{"start":{"line":0,"character":6},"end":{"line":0,"character":12}},"newText":"Fresh"}
+      ]}
+    ]}}}
+  ],
+  "unsafe": [
+    {"id":"create","params":{"edit":{"documentChanges":[{"kind":"create","uri":"$root/unwanted.cr"}]}}},
+    {"id":"rename","params":{"edit":{"documentChanges":[{"kind":"rename","oldUri":"$root/inventory.cr","newUri":"$root/unwanted.cr"}]}}},
+    {"id":"delete","params":{"edit":{"documentChanges":[
+      {"textDocument":{"uri":"$root/inventory.cr","version":1},"edits":[
+        {"range":{"start":{"line":0,"character":6},"end":{"line":0,"character":13}},"newText":"Gone"}
+      ]},
+      {"kind":"delete","uri":"$root/inventory.cr"}
+    ]}}},
+    {"id":"unknown","params":{"edit":{"changes":{"$root/unknown.cr":[]}}}},
+    {"id":"remote","params":{"edit":{"changes":{"file://other$path/inventory.cr":[]}}}},
+    {"id":"traversal","params":{"edit":{"changes":{"$root/sub/%2E%2E/inventory.cr":[]}}}},
+    {"id":"confirm","params":{"edit":{"changeAnnotations":{"ask":{"label":"Check","needsConfirmation":true}},"documentChanges":[
+      {"textDocument":{"uri":"$root/inventory.cr","version":null},"edits":[
+        {"annotationId":"ask","range":{"start":{"line":0,"character":6},"end":{"line":0,"character":13}},"newText":"Other"}
+      ]}
+    ]}}},
+    {"id":"snippet","params":{"edit":{"documentChanges":[
+      {"textDocument":{"uri":"$root/inventory.cr","version":null},"edits":[
+        {"range":{"start":{"line":0,"character":6},"end":{"line":0,"character":13}},"snippet":{"kind":"snippet","value":"${1:Other}"}}
+      ]}
+    ]}}}
+  ],
+  "ranges": [
+    {"id":"overlap","params":{"edit":{"changes":{
+      "$root/inventory.cr":[{"range":{"start":{"line":0,"character":6},"end":{"line":0,"character":13}},"newText":"Changed"}],
+      "$root/Shelf%20%F0%9F%92%8E.cr":[
+        {"range":{"start":{"line":1,"character":14},"end":{"line":1,"character":18}},"newText":"A"},
+        {"range":{"start":{"line":1,"character":16},"end":{"line":1,"character":19}},"newText":"B"}
+      ]
+    }}}},
+    {"id":"surrogate","params":{"edit":{"changes":{"$root/Shelf%20%F0%9F%92%8E.cr":[
+      {"range":{"start":{"line":1,"character":12},"end":{"line":1,"character":14}},"newText":"C"}
+    ]}}}},
+    {"id":"reversed","params":{"edit":{"changes":{"$root/inventory.cr":[
+      {"range":{"start":{"line":0,"character":99},"end":{"line":0,"character":88}},"newText":"D"}
+    ]}}}},
+    {"id":"line","params":{"edit":{"changes":{"$root/inventory.cr":[
+      {"range":{"start":{"line":80,"character":0},"end":{"line":80,"character":0}},"newText":"E"}
+    ]}}}}
+  ],
+  "invalid": [
+    {"id":"missing","params":{}},
+    {"id":"version","params":{"edit":{"documentChanges":[{"textDocument":{"uri":"$root/inventory.cr","version":"1"},"edits":[]}]}}},
+    {"id":"text","params":{"edit":{"changes":{"$root/inventory.cr":[{"newText":42}]}}}},
+    {"id":false,"params":{"edit":{}}},
+    {"params":{"edit":{}}}
+  ],
+  "ordered": [
+    {"id":"sequential","params":{"edit":{"documentChanges":[
+      {"textDocument":{"uri":"$root/inventory.cr","version":1},"edits":[
+        {"range":{"start":{"line":0,"character":6},"end":{"line":0,"character":13}},"newText":"New"}
+      ]},
+      {"textDocument":{"uri":"file://localhost$path/inventory.cr","version":2},"edits":[
+        {"range":{"start":{"line":0,"character":9},"end":{"line":0,"character":18}},"newText":"Stock"}
+      ]}
+    ]}}}
+  ],
+  "ambiguous": [
+    {"id":"aliases","params":{"edit":{"changes":{
+      "$root/inventory.cr":[{"range":{"start":{"line":0,"character":6},"end":{"line":0,"character":13}},"newText":"A"}],
+      "file://localhost$path/inventory.cr":[{"range":{"start":{"line":0,"character":6},"end":{"line":0,"character":13}},"newText":"B"}]
+    }}}},
+    {"id":"unresolved","params":{"edit":{"documentChanges":[
+      {"textDocument":{"uri":"$root/inventory.cr","version":1},"edits":[
+        {"annotationId":"missing","range":{"start":{"line":0,"character":6},"end":{"line":0,"character":13}},"newText":"Other"}
+      ]}
+    ]}}}
+  ],
+  "empty": [{"id":"none","params":{"edit":{"changes":{}}}}]
+}

@@ -1,0 +1,57 @@
+{
+  "minimal": {
+    "tokens": ["index 💎"],
+    "events": [
+      ["index 💎", {"kind":"begin","title":"Indexation"}],
+      ["index 💎", {"kind":"end"}]
+    ]
+  },
+  "interleaved": {
+    "tokens": [0, "0"],
+    "events": [
+      ["other", {"items":[]}],
+      [0, {"kind":"begin","title":"Index","percentage":0,"cancellable":true}],
+      ["0", {"kind":"begin","title":"Parse","cancellable":false}],
+      [0, {"kind":"report","percentage":25,"message":"1/4"}],
+      ["0", {"kind":"report"}],
+      ["0", {"kind":"end","message":"Ready"}]
+    ],
+    "onCancel": [
+      [0, {"kind":"report","percentage":25,"cancellable":false}],
+      [0, {"kind":"end","message":"Finished"}]
+    ]
+  },
+  "race": {
+    "tokens": ["build"],
+    "events": [
+      ["build", {"kind":"begin","title":"Build","cancellable":true}],
+      ["build", {"kind":"report","percentage":100,"cancellable":true}],
+      ["build", {"kind":"end"}]
+    ]
+  },
+  "unfinished": {
+    "tokens": [7, 8],
+    "events": [
+      [7, {"kind":"begin","title":"First","cancellable":true}],
+      [8, {"kind":"begin","title":"Second"}]
+    ],
+    "onCancel": [[8, {"kind":"end"}]]
+  },
+  "foreign": {
+    "tokens": [5],
+    "events": [[5, {"kind":"begin","title":"Read","cancellable":true}]],
+    "onCancel": [["5", {"kind":"end"}]]
+  },
+  "before": {
+    "tokens": [1],
+    "events": [[1, {"kind":"report"}], [1, {"kind":"begin","title":"Late"}], [1, {"kind":"end"}]]
+  },
+  "after": {
+    "tokens": [2],
+    "events": [[2, {"kind":"begin","title":"Check","cancellable":true}]],
+    "onCancel": [[2, {"kind":"end"}], [2, {"kind":"report"}]]
+  },
+  "invalid": {"tokens":[false], "events":[]},
+  "duplicate": {"tokens":["twice","twice"], "events":[]},
+  "silent": {"tokens":[], "events":[]}
+}

@@ -1,0 +1,40 @@
+{
+  "local": [
+    {"id":0,"params":{"uri":"$root/inventory.cr"}},
+    {"id":"0","params":{"uri":"FILE://LOCALHOST$path/%53helf%20%f0%9f%92%8e.cr","external":false,"takeFocus":true,"selection":{"start":{"line":1,"character":14},"end":{"line":1,"character":19}}}},
+    {"id":"cursor","params":{"uri":"file:$path/./Shelf%20💎.cr","takeFocus":false,"selection":{"start":{"line":1,"character":13},"end":{"line":1,"character":13}}}},
+    {"id":-8,"params":{"uri":"$root/Shelf%20%F0%9F%92%8E.cr","selection":{"start":{"line":0,"character":6},"end":{"line":1,"character":999}}}}
+  ],
+  "refuse": [
+    {"id":"external","params":{"uri":"$root/inventory.cr","external":true,"takeFocus":true}},
+    {"id":"url","params":{"uri":"https://example.invalid/docs","external":true}},
+    {"id":"remote","params":{"uri":"file://other$path/inventory.cr"}},
+    {"id":"credentials","params":{"uri":"file://user@localhost$path/inventory.cr"}},
+    {"id":"query","params":{"uri":"$root/inventory.cr?other"}},
+    {"id":"fragment","params":{"uri":"$root/inventory.cr#fragment"}},
+    {"id":"escape","params":{"uri":"$root/deeper/%2e%2e/inventory.cr"}},
+    {"id":"separator","params":{"uri":"$root%2Finventory.cr"}},
+    {"id":"binary","params":{"uri":"$root/%FF.cr"}},
+    {"id":"unknown","params":{"uri":"$root/unknown.cr"}},
+    {"id":"case","params":{"uri":"$root/Inventory.cr"}},
+    {"id":"split","params":{"uri":"$root/Shelf%20%F0%9F%92%8E.cr","selection":{"start":{"line":1,"character":12},"end":{"line":1,"character":13}}}},
+    {"id":"outside","params":{"uri":"$root/inventory.cr","selection":{"start":{"line":55,"character":0},"end":{"line":55,"character":1}}}}
+  ],
+  "invalid": [
+    {"id":"missing","params":{}},
+    {"id":"relative","params":{"uri":"inventory.cr"}},
+    {"id":"escape","params":{"uri":"$root/%ZZ"}},
+    {"id":"port","params":{"uri":"file://localhost:99999999999999999$path/inventory.cr"}},
+    {"id":"external","params":{"uri":"$root/inventory.cr","external":1}},
+    {"id":"focus","params":{"uri":"$root/inventory.cr","takeFocus":"yes"}},
+    {"id":"partial","params":{"uri":"$root/inventory.cr","selection":{"start":{"line":0,"character":0}}}},
+    {"id":"negative","params":{"uri":"$root/inventory.cr","selection":{"start":{"line":-1,"character":0},"end":{"line":0,"character":0}}}},
+    {"id":"reversed","params":{"uri":"$root/inventory.cr","selection":{"start":{"line":1,"character":0},"end":{"line":0,"character":2}}}},
+    {"id":"later","params":{"uri":"$root/inventory.cr"}}
+  ],
+  "envelopes": [
+    {"params":{"uri":"$root/inventory.cr"}},
+    {"id":false,"params":{"uri":"$root/inventory.cr"}}
+  ],
+  "silent": []
+}
