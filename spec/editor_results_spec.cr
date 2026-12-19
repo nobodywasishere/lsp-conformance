@@ -91,7 +91,7 @@ describe EditorResults do
     score("semanticTokens", "method", {data: [0, 2]}).should eq("wrong")
   end
 
-  it "requires full pull reports, matching line and severity" do
+  it "matches normalized pull reports by line and severity and rejects unresolved unchanged results" do
     report = {kind: "full", items: [{range: {start: {line: 0, character: 4}}, severity: 1}]}
     score("diagnostic", "error", report).should eq("pass")
     score("diagnostic", "error", report, 1).should eq("wrong")

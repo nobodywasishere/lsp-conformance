@@ -7,6 +7,20 @@ private def judge(key : String, expected : String, payload : String) : String
 end
 
 describe Matcher do
+  it "compares union members independently in nested generic arguments" do
+    actual = {contents: {kind: "markdown", value: "```crystal\ncolumns : Hash(String|Symbol,(String | Int32))\n```"}}.to_json
+    judge("hover.type", "Hash(Symbol | String, Int32 | String)", actual).should eq("pass")
+    judge("hover.type", "Hash(Int32 | String, Symbol | String)", actual).should eq("wrong")
+    judge("hover.type", "Hash(Symbol | String, String)", actual).should eq("wrong")
+
+    nested = {contents: "Array(Array(Char | String | Int32))"}.to_json
+    judge("hover.type", "Array(Array(Int32 | String | Char))", nested).should eq("pass")
+    judge("hover.type", "Array(Char | Array(String | Int32))", nested).should eq("wrong")
+    nullable = {contents: "optional : Hash(String,Nil | Int32)"}.to_json
+    judge("hover.type", "Hash(String, Int32?)", nullable).should eq("pass")
+    judge("hover.type", "Hash(String?, Int32)", nullable).should eq("wrong")
+  end
+
   it "preserves fixed-array sizes and pointer element types across shorthand spellings" do
     array = {contents: "matrix : Int32[2]"}.to_json
     judge("hover.type", "StaticArray(Int32, 2)", array).should eq("pass")

@@ -59,6 +59,8 @@ class Fixture
     assertion = key.strip.lchop("after.")
     check = Check.new(line, position, assertion, value.strip)
     check.validate(code[column..])
+    check.validate_inline(code, column)
+    validate_trigger(check, code)
 
     if key.starts_with?("after.")
       if assertion == "label"
@@ -70,6 +72,20 @@ class Fixture
       add_label(check, code, column)
     else
       checks << check
+    end
+  end
+
+  private def validate_trigger(check, code)
+    unless check.feature == "onTypeFormatting"
+      return
+    end
+
+    unless check.trigger == "\n" || code.ends_with?(check.trigger)
+      raise "The trigger must match the last typed character"
+    end
+
+    if code == check.item_expectation
+      raise "Specify a changed line for on-type formatting"
     end
   end
 
@@ -173,11 +189,34 @@ class Project
             raise "#{file.path}:#{check.line + 1}: unresolved label #{key}"
           end
 
-          if check.feature.in?("selectionRange", "foldingRange", "documentHighlight", "prepareRename") && !file.labels.has_key?(key)
+          if check.feature.in?("selectionRange", "foldingRange", "documentHighlight", "prepareRename", "linkedEditingRange") && !file.labels.has_key?(key)
             raise "#{file.path}: #{check.feature} requires a local label"
           end
         end
+
+        if check.feature == "linkedEditingRange"
+          validate_linked(file, check)
+        elsif check.assertion == "diagnostic.related" && file.labels.has_key?(check.item_name)
+          raise "#{file.path}: related diagnostic requires a different source document"
+        end
       end
+    end
+  end
+
+  private def validate_linked(file, check)
+    labels = check.names.map { |name| file.labels[name] }
+    unless labels.uniq.size == labels.size && labels.any? { |label| label.line == check.line && check.character.in?(label.column...(label.column + label.width)) }
+      raise "#{file.path}: distinct linked ranges must include the cursor"
+    end
+
+    lines = file.text.lines
+    texts = labels.map do |label|
+      line = lines[label.line].to_utf16
+      String.from_utf16(line[label.column, label.width])
+    end
+
+    unless texts.uniq.size == 1
+      raise "#{file.path}: linked ranges must contain the same text"
     end
   end
 
@@ -204,7 +243,7 @@ class Project
     before = target.baseline(query.checks)
 
     if source == query && edit.line == target.line && edit.column <= target.character
-      raise "#{source.path}: query must be outside the edited suffix"
+      validate_token_cursor(source, edit, target)
     end
 
     if source.labels.values.any? { |label| label.line == edit.line && label.column + label.width > edit.column }
@@ -213,6 +252,20 @@ class Project
 
     if before.feature == "rename" && before.replacement != target.replacement
       raise "#{query.path}: rename must request the same new name before and after"
+    end
+  end
+
+  private def validate_token_cursor(source, edit, target)
+    unless target.feature == "semanticTokensDelta"
+      raise "#{source.path}: query must be outside the edited suffix"
+    end
+
+    offset = target.character - edit.column
+    [edit.original, edit.replacement].each do |suffix|
+      units = suffix.to_utf16
+      if offset >= units.size || units[offset].in?(0xdc00..0xdfff)
+        raise "#{source.path}: token cursor must point to a character in both versions"
+      end
     end
   end
 end

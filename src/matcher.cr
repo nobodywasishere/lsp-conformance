@@ -1,10 +1,18 @@
 require "./check"
 require "./editor_results"
 require "./text_edits"
+require "./document_items"
+require "./color_checks"
+require "./monikers"
+require "./inline_checks"
 
 module Matcher
   def self.judge(check : Check, result : JSON::Any, documents : Array(Document),
                  current : Document? = nil, caps : JSON::Any? = nil) : String
+    if check.feature == "willSaveWaitUntil"
+      return TextEdits.save(check, result, current || documents.first)
+    end
+
     if result.raw.nil?
       if check.feature == "diagnostic"
         return "wrong"
@@ -13,22 +21,39 @@ module Matcher
       return check.operator == "empty" ? "pass" : "missing"
     end
 
+    if check.search_item?
+      return SearchItems.judge(check, result, documents)
+    end
+
+    if check.feature.in?("documentLink", "codeLens")
+      return DocumentItems.judge(check, result, documents)
+    end
+
     if EditorResults::FEATURES.includes?(check.feature)
       return EditorResults.judge(check, result, current || documents.first?, caps)
     end
 
-    if check.feature.in?("formatting", "rangeFormatting", "rangesFormatting")
-      return TextEdits.formatting(check, result, current || documents.first)
-    end
-
-    if check.feature == "codeAction"
-      return TextEdits.quick_fix(check, result, current || documents.first)
-    end
-
-    basic_result(check, result, documents)
+    document_result(check, result, current, documents)
   rescue KeyError | TypeCastError | IndexError | OverflowError
     # A malformed result should fail this check without losing the session.
     "wrong"
+  end
+
+  private def self.document_result(check, result, current, documents)
+    case check.feature
+    when "inlineCompletion", "inlineValue"
+      InlineChecks.judge(check, result, current || documents.first)
+    when "moniker"
+      Monikers.judge(check, result)
+    when "documentColor", "colorPresentation"
+      ColorChecks.judge(check, result, current || documents.first)
+    when "formatting", "rangeFormatting", "rangesFormatting", "onTypeFormatting"
+      TextEdits.formatting(check, result, current || documents.first)
+    when "codeAction"
+      TextEdits.quick_fix(check, result, current || documents.first)
+    else
+      basic_result(check, result, documents)
+    end
   end
 
   private def self.basic_result(check, result, documents)
@@ -37,7 +62,10 @@ module Matcher
       hover(check, result["contents"])
     when "completion"
       items = result.as_a? || result["items"].as_a
-      labels = items.map { |item| EditorResults.display_name(item["label"].as_s) }
+      labels = items.map { |item| EditorResults.completion_name(item["label"].as_s) }
+      if check.operator == "visible"
+        return visibility(check, labels, items, result)
+      end
       check.match_set(labels, check.names)
     when "rename"
       TextEdits.rename(check, result, documents)
@@ -46,6 +74,23 @@ module Matcher
       wanted = check.location_check? ? targets(documents, check.names) : [] of String
       check.match_set(actual, wanted)
     end
+  end
+
+  private def self.visibility(check, labels, items, result)
+    # A descriptive label can differ from the identifier actually inserted.
+    items.each do |item|
+      insertion = item["textEdit"]?.try(&.["newText"]?) || item["insertText"]?
+      if insertion
+        labels << EditorResults.completion_name(insertion.as_s)
+      end
+    end
+    unless (labels & check.names).empty?
+      return "wrong"
+    end
+    if result.as_h?.try(&.["isIncomplete"]?) == true
+      return "unobserved"
+    end
+    labels.includes?(check.item_name) ? "pass" : "missing"
   end
 
   private def self.hover(check, contents)
@@ -109,6 +154,9 @@ module Matcher
   private def self.expanded_type(type)
     unless type.includes?('"') || type.includes?('\'')
       type = type.gsub(/\s*,\s*/, ", ").gsub(/\s*\|\s*/, " | ")
+      if type.includes?('(') && !type.includes?("->")
+        type = normalize_arguments(type)
+      end
     end
 
     if fixed = type.match(/\A([A-Z]\w*(?:::[A-Z]\w*)*)\[(\d+)\]\z/)
@@ -131,6 +179,19 @@ module Matcher
     end
 
     type
+  end
+
+  # Match a complete simple argument between delimiters, never a fragment
+  # of a larger union. Nested generic constructors retain their structure.
+  private def self.normalize_arguments(type)
+    type.gsub(/(?<=\(|, )([A-Z][\w: ?|]*|\([A-Z][\w: ?|]*\))(?=[,)])/) do |argument, match|
+      members = union_members(match[1].strip)
+      if members
+        members.to_a.sort!.join(" | ")
+      else
+        argument
+      end
+    end
   end
 
   private def self.union_members(type)

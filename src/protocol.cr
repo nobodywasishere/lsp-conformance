@@ -3,6 +3,17 @@ require "./check"
 # LSP 3.18: most textDocument methods use a position and a provider
 # named after the method. Keep the exceptions in one place.
 module Protocol
+  class NoTokenId < Exception
+  end
+
+  RESOLVERS = {
+    "documentLink"    => "documentLink/resolve",
+    "codeLens"        => "codeLens/resolve",
+    "inlayHint"       => "inlayHint/resolve",
+    "completion"      => "completionItem/resolve",
+    "workspaceSymbol" => "workspaceSymbol/resolve",
+  }
+
   HIERARCHIES = {
     "incomingCalls" => "callHierarchy",
     "outgoingCalls" => "callHierarchy",
@@ -14,8 +25,26 @@ module Protocol
     variable property enumMember event function method macro keyword modifier comment
     string number regexp operator decorator]
 
-  def self.supported?(caps : JSON::Any, feature : String) : Bool
+  def self.supported?(caps : JSON::Any, feature : String, trigger : String? = nil) : Bool
+    if feature == "onTypeFormatting"
+      return on_type?(caps, trigger)
+    end
+
+    if feature == "willSaveWaitUntil"
+      return caps["textDocumentSync"]?.try(&.as_h?).try(&.["willSaveWaitUntil"]?) == true
+    end
+
+    if feature.in?("documentColor", "colorPresentation")
+      return !!caps["colorProvider"]?.try(&.raw)
+    end
+
+    provider?(caps, feature)
+  end
+
+  private def self.provider?(caps, feature)
     case feature
+    when "workspaceDiagnostic"
+      caps["diagnosticProvider"]?.try(&.as_h?).try(&.["workspaceDiagnostics"]?) == true
     when "codeAction"
       quick_fixes?(caps["codeActionProvider"]?)
     when "formatting"
@@ -39,6 +68,12 @@ module Protocol
                  end
       !!caps["#{provider}Provider"]?.try(&.raw)
     end
+  end
+
+  private def self.on_type?(caps, trigger)
+    options = caps["documentOnTypeFormattingProvider"]?.try(&.as_h?) || return false
+    first = options["firstTriggerCharacter"]?.try(&.as_s?) || return false
+    trigger.nil? || first == trigger || !!options["moreTriggerCharacter"]?.try(&.as_a?).try(&.includes?(trigger))
   end
 
   private def self.quick_fixes?(actions)
@@ -67,12 +102,17 @@ module Protocol
   end
 
   def self.method(feature : String) : String
+    if RESOLVERS.has_value?(feature)
+      return feature
+    end
+
     if group = HIERARCHIES[feature]?
       return "#{group}/#{feature}"
     end
 
     case feature
     when "workspaceSymbol"     then "workspace/symbol"
+    when "workspaceDiagnostic" then "workspace/diagnostic"
     when "semanticTokens"      then "textDocument/semanticTokens/full"
     when "semanticTokensRange" then "textDocument/semanticTokens/range"
     when "semanticTokensDelta" then "textDocument/semanticTokens/full/delta"
@@ -86,15 +126,22 @@ module Protocol
     params = {textDocument: document, position: point}
 
     case check.feature
-    when "formatting", "rangeFormatting", "rangesFormatting"
+    when "inlineCompletion"
+      params.merge(context: {triggerKind: check.operator == "automatic" ? 2 : 1})
+    when "inlineValue"
+      finish = {line: check.line, character: check.character + check.item_name.to_utf16.size}
+      visible = {start: {line: check.line, character: 0}, end: finish}
+      context = {frameId: 1, stoppedLocation: {start: point, end: finish}}
+      {textDocument: document, range: visible, context: context}
+    when "formatting", "rangeFormatting", "rangesFormatting", "onTypeFormatting", "willSaveWaitUntil"
       formatting_params(document, check)
     when "references"
       params.merge(context: {includeDeclaration: true})
     when "rename"
       params.merge(newName: check.replacement)
     when "workspaceSymbol"
-      {query: check.expected}
-    when "documentSymbol", "foldingRange", "semanticTokens", "diagnostic"
+      {query: check.search_item? ? check.item_name : check.expected}
+    when "documentSymbol", "foldingRange", "semanticTokens", "diagnostic", "documentLink", "codeLens", "documentColor"
       {textDocument: document}
     when "selectionRange"
       {textDocument: document, positions: [point]}
@@ -107,10 +154,17 @@ module Protocol
   end
 
   private def self.formatting_params(document, check)
+    if check.feature == "willSaveWaitUntil"
+      return {textDocument: document, reason: 1}
+    end
+
     options = {tabSize: 2, insertSpaces: true}
     params = {textDocument: document, options: options}
     range = {start: {line: check.line, character: 0}, end: {line: check.line + 1, character: 0}}
     case check.feature
+    when "onTypeFormatting"
+      position = check.trigger == "\n" ? range[:end] : {line: check.line, character: check.character}
+      params.merge(position: position, ch: check.trigger)
     when "rangeFormatting"  then params.merge(range: range)
     when "rangesFormatting" then params.merge(ranges: [range])
     else                         params
@@ -141,16 +195,21 @@ module Protocol
       JSON::Any.new(combined)
     elsif feature == "semanticTokensDelta"
       full = client.request(method("semanticTokens"), {textDocument: {uri: uri}}, limit)
-      id = full.as_h?.try(&.["resultId"]?)
-      unless id
-        return JSON::Any.new(nil)
-      end
-
-      delta = client.request(method(feature), {textDocument: {uri: uri}, previousResultId: id}, remaining(deadline))
-      apply_delta(full, delta)
+      token_delta(client, uri, full, remaining(deadline))
     else
       client.request(method(feature), params, limit)
     end
+  end
+
+  def self.token_delta(client : Client, uri : String, full : JSON::Any, limit : Time::Span) : JSON::Any
+    id = full.as_h?.try(&.["resultId"]?) || raise NoTokenId.new("No semantic token result ID")
+    unless id.as_s?
+      raise Client::ResponseError.new("Invalid semantic token result ID")
+    end
+
+    params = {textDocument: {uri: uri}, previousResultId: id}
+    delta = client.request(method("semanticTokensDelta"), params, limit)
+    apply_delta(full, delta)
   end
 
   private def self.remaining(deadline)
@@ -164,9 +223,17 @@ module Protocol
 
   # Delta edit offsets all refer to the previous integer array.
   def self.apply_delta(full : JSON::Any, delta : JSON::Any) : JSON::Any
+    if id = delta.as_h?.try(&.["resultId"]?)
+      id.as_s
+    end
+
     edits = delta.as_h?.try(&.["edits"]?)
     unless edits
       return delta
+    end
+
+    if delta["data"]?
+      raise Client::ResponseError.new("Ambiguous semantic token response")
     end
 
     data = full["data"].as_a.dup
@@ -182,7 +249,11 @@ module Protocol
       boundary = start
     end
 
-    JSON::Any.new({"data" => JSON::Any.new(data)})
+    result = {"data" => JSON::Any.new(data)}
+    if id
+      result["resultId"] = id
+    end
+    JSON::Any.new(result)
   rescue KeyError | TypeCastError | OverflowError
     raise Client::ResponseError.new("Invalid semantic token delta")
   end

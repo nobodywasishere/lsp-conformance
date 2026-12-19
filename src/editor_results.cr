@@ -3,8 +3,8 @@ require "./check"
 module EditorResults
   FEATURES = %w[documentSymbol workspaceSymbol prepareCallHierarchy prepareTypeHierarchy
     signatureHelp documentHighlight selectionRange foldingRange prepareRename inlayHint
-    diagnostic publishDiagnostics semanticTokens semanticTokensRange semanticTokensDelta
-    incomingCalls outgoingCalls supertypes subtypes]
+    diagnostic publishDiagnostics workspaceDiagnostic semanticTokens semanticTokensRange semanticTokensDelta
+    incomingCalls outgoingCalls supertypes subtypes linkedEditingRange]
 
   def self.judge(check : Check, result : JSON::Any, doc : Document?, caps : JSON::Any?) : String
     case check.feature
@@ -16,7 +16,7 @@ module EditorResults
       hierarchy(check, result)
     when "signatureHelp"
       signature(check, result)
-    when "diagnostic", "publishDiagnostics"
+    when "diagnostic", "publishDiagnostics", "workspaceDiagnostic"
       diagnostics(check, result)
     when "semanticTokens", "semanticTokensDelta", "semanticTokensRange"
       tokens(check, result, caps)
@@ -44,6 +44,11 @@ module EditorResults
   # Keep any owner qualification and instance/class separator intact.
   def self.display_name(name : String) : String
     name.sub(/\A([\p{L}_][\p{L}\p{N}_]*[?!]?)\(.*\)\z/, "\\1")
+  end
+
+  def self.completion_name(label : String) : String
+    name = label.strip.lchop("::")
+    name.sub(/\A([\p{L}_][\p{L}\p{N}_]*[?!]?)(?:\(.*\))?(?:\s*:(?!:)\s*\S.*)?\z/, "\\1")
   end
 
   private def self.status(empty, matched)
@@ -110,6 +115,10 @@ module EditorResults
 
   private def self.ranges(check, result, doc)
     case check.feature
+    when "linkedEditingRange"
+      actual = result["ranges"].as_a.map { |range| span(range) }
+      wanted = check.names.map { |name| target(doc, name) }
+      status(actual.empty?, actual.sort! == wanted.sort!)
     when "documentHighlight"
       actual = result.as_a.map { |entry| span(entry["range"]).to_s }
       wanted = check.location_check? ? check.names.map { |name| target(doc, name).to_s } : [] of String
@@ -186,15 +195,22 @@ module EditorResults
   private def self.hints(check, result)
     labels = result.as_a.compact_map do |hint|
       if point(hint["position"]) == {check.line, check.character}
-        label = hint["label"]
-        label.as_s? || label.as_a.join(&.["value"].as_s)
+        hint_text(hint["label"])
       end
     end
 
     status(labels.empty?, labels.any?(&.includes?(check.expected)))
   end
 
+  def self.hint_text(label : JSON::Any) : String
+    label.as_s? || label.as_a.join(&.["value"].as_s)
+  end
+
   private def self.diagnostics(check, result)
+    if check.feature.in?("workspaceDiagnostic", "diagnostic") && result["kind"] == "unobserved"
+      return "unobserved"
+    end
+
     if check.feature == "publishDiagnostics"
       items = result["diagnostics"].as_a
     elsif result["kind"] == "full"
@@ -207,9 +223,28 @@ module EditorResults
       return items.empty? ? "pass" : "wrong"
     end
 
-    severity = %w[error warning information hint].index!(check.expected) + 1
-    matched = items.any? do |item|
-      item["range"]["start"]["line"] == check.line && item["severity"]? == severity
+    if check.operator == "noErrors"
+      return no_errors(items)
+    end
+
+    diagnostic_severity(check, items)
+  end
+
+  private def self.no_errors(items)
+    if items.any? { |item| item["severity"]? == 1 }
+      return "wrong"
+    end
+
+    items.all? { |item| item["severity"]?.try(&.as_i?).try(&.in?(2, 3, 4)) } ? "pass" : "unobserved"
+  end
+
+  private def self.diagnostic_severity(check, items)
+    expected = check.assertion == "diagnostic.related" ? check.item_expectation : check.expected
+    severity = %w[error warning information hint].index!(expected) + 1
+    candidates = items.select { |item| item["range"]["start"]["line"] == check.line }
+    matched = candidates.any? { |item| item["severity"]? == severity }
+    if !matched && check.feature.in?("workspaceDiagnostic", "diagnostic") && candidates.any? { |item| !item["severity"]? }
+      return "unobserved"
     end
 
     status(items.empty?, matched)
@@ -227,6 +262,10 @@ module EditorResults
       end
 
       delta, start, length, index, _ = entry.map(&.as_i)
+      if length.zero?
+        return "wrong"
+      end
+
       line += delta
       column = delta.zero? ? column + start : start
       kind = legend[index].as_s

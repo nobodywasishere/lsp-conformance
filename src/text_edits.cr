@@ -32,11 +32,19 @@ module TextEdits
     matches_line?(doc, check, result.as_a) ? "pass" : "wrong"
   end
 
+  def self.save(check : Check, result : JSON::Any, doc : Document) : String
+    if result.raw.nil? || result.as_a.empty?
+      return check.operator == "unchanged" ? "pass" : "unobserved"
+    end
+
+    matches_line?(doc, check, result.as_a) ? "pass" : "wrong"
+  end
+
   private def self.matches_line?(doc, check, edits)
     text = doc.current_text
     actual = apply(text, edits) || return false
     expected = text.lines
-    expected[check.line] = check.expected
+    expected[check.line] = check.feature == "onTypeFormatting" ? check.item_expectation : check.expected
 
     # Marker lines are blank. A formatter can trim trailing blank lines,
     # normalize line endings or add a final newline.
@@ -55,7 +63,7 @@ module TextEdits
     lines
   end
 
-  def self.apply(text : String, edits : Array(JSON::Any)) : String?
+  def self.apply(text : String, edits : Array(JSON::Any), *, clamp : Bool = false) : String?
     lines = text.lines(chomp: false)
     if text.empty? || text.ends_with?('\n')
       lines << ""
@@ -68,8 +76,8 @@ module TextEdits
 
     spans = edits.map_with_index do |edit, index|
       range = edit["range"]
-      left = offset(range["start"], lines, starts)
-      right = offset(range["end"], lines, starts)
+      left = offset(range["start"], lines, starts, clamp)
+      right = offset(range["end"], lines, starts, clamp)
       unless left && right && left <= right
         return
       end
@@ -93,7 +101,7 @@ module TextEdits
     output.to_s
   end
 
-  private def self.offset(point, lines, starts)
+  private def self.offset(point, lines, starts, clamp)
     line = point["line"].as_i
     column = point["character"].as_i
     unless line.in?(0...lines.size) && column >= 0
@@ -110,7 +118,7 @@ module TextEdits
       bytes += char.bytesize
     end
 
-    column.zero? ? bytes : nil
+    column.zero? || (clamp && column > 0) ? bytes : nil
   end
 
   def self.rename(check : Check, result : JSON::Any, documents : Array(Document)) : String
