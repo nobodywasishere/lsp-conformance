@@ -2,6 +2,7 @@ require "./client"
 require "./matcher"
 require "./semantic_edit"
 require "./freshness"
+require "./quick_fixes"
 
 class MemorySampler
   getter peak = 0
@@ -124,6 +125,10 @@ class Suite
   end
 
   private def request(doc, check, limit = 10.seconds)
+    if check.feature == "codeAction"
+      return QuickFixes.request(@client, @caps, doc, check, limit)
+    end
+
     if check.feature == "publishDiagnostics"
       return @client.publication(doc.uri, doc.version, limit)
     end
@@ -136,6 +141,8 @@ class Suite
     elapsed = (Time.instant - start).total_milliseconds
     status = judge(doc, check, result)
     {status, elapsed, result}
+  rescue ex : QuickFixes::NoContext
+    {"unobserved", (Time.instant - start).total_milliseconds, JSON::Any.new(ex.message)}
   rescue ex : Client::ResponseError
     {"wrong", (Time.instant - start).total_milliseconds, JSON::Any.new(ex.message)}
   end
@@ -308,7 +315,7 @@ class Suite
     end
 
     {status, received}
-  rescue Client::ResponseError
+  rescue Client::ResponseError | QuickFixes::NoContext
     {"error", Time.instant}
   end
 
@@ -319,7 +326,7 @@ class Suite
         checks = round.odd? && doc.checks.size.even? ? doc.checks.reverse : doc.checks
 
         checks.each do |check|
-          if check.feature != "publishDiagnostics" && supported?(check)
+          if !check.feature.in?("publishDiagnostics", "codeAction") && supported?(check)
             yield doc, check
           end
         end

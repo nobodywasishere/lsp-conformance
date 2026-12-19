@@ -21,6 +21,10 @@ module Matcher
       return TextEdits.formatting(check, result, current || documents.first)
     end
 
+    if check.feature == "codeAction"
+      return TextEdits.quick_fix(check, result, current || documents.first)
+    end
+
     basic_result(check, result, documents)
   rescue KeyError | TypeCastError | IndexError | OverflowError
     # A malformed result should fail this check without losing the session.

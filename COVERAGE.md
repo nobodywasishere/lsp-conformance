@@ -77,10 +77,12 @@ Three checks answer different questions:
   It also observes recognized messages sent by the server during requests.
   See [protocol examples](protocol/README.md) for the categories and limits.
 * `--check` scores semantic answers, including both directions of the call
-  and type hierarchies. The token delta check requests a second result for
+  and type hierarchies, [push diagnostic updates](fixtures/projects/push),
+  [formatting](fixtures/protocol/formatting.cr) and
+  [quick-fix edits](fixtures/projects/quick_fix). The token delta check requests a second result for
   an unchanged buffer; it accepts a full replacement or edits to the original
   integer stream. It does not test how small the delta is.
 
-Live checks do not execute commands, apply suggested actions, register file
+Live checks apply proposed edits only in memory. They do not execute commands, register file
 watchers, open notebooks or simulate every server callback. A valid edit
 shape alone says nothing about whether the edit preserves Crystal semantics.

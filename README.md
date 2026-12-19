@@ -1,7 +1,7 @@
 # Crystal LSP conformance
 
 Run the same annotated Crystal files against language servers over stdio.
-The suite scores 30 LSP methods across Crystal language examples,
+The suite scores 31 LSP methods across Crystal language examples,
 editor operations and unsaved changes. See [coverage](COVERAGE.md) for
 the specification references, fixture map and limits of the scores.
 It uses only the Crystal standard library (tested with Crystal 1.22.3 on macOS).
@@ -112,6 +112,14 @@ declared after their uses. They replace numeric definition line numbers.
 | `formatting: total = 1 + 2` | Whole-document formatting produces the specified replacement line |
 | `rangeFormatting: total = 1 + 2` | Format the marked line |
 | `rangesFormatting: total = 1 + 2` | Format via the multiple-ranges provider |
+| `codeAction.fix: puts greeting` | An enabled quick fix produces the specified replacement line |
+
+For `codeAction.fix`, use `# @0` on the diagnostic line. The runner sends
+available diagnostics from the server and requests quick fixes. It resolves
+lazy actions when advertised and accepts any matching edit, regardless of
+title. Command-only suggestions are unobserved because commands are never
+executed. An empty response without diagnostic context is also unobserved.
+Quick fixes run once outside the timing rounds.
 
 Use `# @0` for formatting. The runner applies simultaneous edits in memory
 and checks the entire document against the expected line replacement.

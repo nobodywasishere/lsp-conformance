@@ -122,6 +122,24 @@ module TestServer
 
   private def self.wire_response(message, id)
     case message["method"]
+    when "textDocument/diagnostic"
+      range = {start: {line: 1, character: 5}, end: {line: 1, character: 12}}
+      item = {range: range, message: "Unknown local", data: {ticket: 42}}
+      send_frame({id: id, result: {kind: "full", items: [item]}})
+    when "textDocument/codeAction"
+      diagnostic = message["params"]["context"]["diagnostics"].as_a.first?
+      if diagnostic
+        send_frame({id: id, result: [{title: "Repair", data: diagnostic["data"]}]})
+      else
+        send_frame({id: id, result: nil})
+      end
+    when "codeAction/resolve"
+      if message["params"]["data"]["ticket"] == 42
+        point = {line: 1, character: 8}
+        change = {range: {start: point, end: point}, newText: "e"}
+        edit = {changes: {"file:///main.cr" => [change]}}
+        send_frame({id: id, result: {title: "Repair", edit: edit}})
+      end
     when "textDocument/completion"
       send_frame({id: id, result: {isIncomplete: false, items: [{label: "paint", data: [42]}]}})
     when "completionItem/resolve"

@@ -3,6 +3,27 @@ require "json"
 # Apply simultaneous LSP edits against the original buffer. Positions are
 # UTF-16 code units; the byte spans below never split a scalar or CRLF.
 module TextEdits
+  def self.quick_fix(check : Check, result : JSON::Any, doc : Document) : String
+    status = "missing"
+    result.as_a.each do |action|
+      if action["disabled"]?
+        next
+      end
+
+      if workspace = action["edit"]?
+        groups = collect(workspace)
+        if groups && groups.keys == [doc.uri] && matches_line?(doc, check, groups[doc.uri])
+          return "pass"
+        end
+
+        status = "wrong"
+      elsif action["command"]? && status == "missing"
+        status = "unobserved"
+      end
+    end
+    status
+  end
+
   def self.formatting(check : Check, result : JSON::Any, doc : Document) : String
     if result.as_a.empty?
       return "missing"

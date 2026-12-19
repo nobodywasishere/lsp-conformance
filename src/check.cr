@@ -100,7 +100,7 @@ struct Check
     when "hover", "hover.type", "hover.signature", "hover.documentation", "hover.docs",
          "hover.includes", "hover.excludes", "hover.equals"
       return
-    when "formatting", "rangeFormatting", "rangesFormatting"
+    when "formatting", "rangeFormatting", "rangesFormatting", "codeAction.fix"
       unless character.zero? && source != expected
         raise "Use @0 and specify the changed line"
       end

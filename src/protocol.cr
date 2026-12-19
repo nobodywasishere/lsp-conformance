@@ -16,6 +16,8 @@ module Protocol
 
   def self.supported?(caps : JSON::Any, feature : String) : Bool
     case feature
+    when "codeAction"
+      quick_fixes?(caps["codeActionProvider"]?)
     when "formatting"
       !!caps["documentFormattingProvider"]?.try(&.raw)
     when "rangeFormatting"
@@ -37,6 +39,15 @@ module Protocol
                  end
       !!caps["#{provider}Provider"]?.try(&.raw)
     end
+  end
+
+  private def self.quick_fixes?(actions)
+    kinds = actions.try(&.as_h?).try(&.["codeActionKinds"]?).try(&.as_a?)
+    unless kinds
+      return !!actions.try(&.raw)
+    end
+
+    kinds.any? { |kind| kind == "" || kind == "quickfix" || kind.as_s.starts_with?("quickfix.") }
   end
 
   private def self.tokens_supported?(caps, feature)
