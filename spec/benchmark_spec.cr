@@ -1,9 +1,23 @@
 require "spec"
 require "../src/benchmark"
+require "./support/server"
+
+describe MemorySampler do
+  it "keeps the maximum observed resident memory across samples" do
+    sampler = MemorySampler.new(Process.pid.to_i64)
+    first = sampler.sample
+    second = sampler.sample
+
+    first.should be > 0
+    sampler.peak.should be >= Math.max(first, second)
+  ensure
+    sampler.try(&.stop)
+  end
+end
 
 describe Document do
   it "shifts the cursor and destination, then restores both" do
-    check = Check.new(1, 2, "definition", "1")
+    check = Check.new(1, 2, "definition", "target")
     doc = Document.new("a.cr", "file:///a.cr", "x = 1\np x", [check])
     origin = {line: 0, character: 0}
     next_line = {line: 1, character: 0}
@@ -12,7 +26,7 @@ describe Document do
     insertion = {start: origin, end: origin}
     insert[:contentChanges].should eq([{range: insertion, text: "\n"}])
     insert[:textDocument][:version].should eq(2)
-    doc.adjusted(check).should eq(Check.new(2, 2, "definition", "2"))
+    doc.adjusted(check).should eq(Check.new(2, 2, "definition", "target"))
 
     remove = doc.change(incremental: true)
     deletion = {start: origin, end: next_line}
@@ -28,5 +42,82 @@ describe Document do
     change = doc.change(incremental: false)
     change[:contentChanges].should eq([{text: "\n42"}])
     doc.adjusted(check).should eq(Check.new(1, 0, "hover", "Int32"))
+
+    restore = doc.change(incremental: false)
+    restore[:contentChanges].should eq([{text: "42"}])
+    doc.offset.should eq(0)
+  end
+end
+
+describe Suite do
+  it "sends the requested rename name, reference context and full document edits" do
+    File.tempfile("messages") do |log|
+      client = Client.new(TestServer.command(log.path), Dir.current)
+      checks = [
+        Check.new(0, 0, "references", "variable"),
+        Check.new(0, 0, "rename", "total -> variable"),
+      ]
+      labels = {"variable" => Label.new(0, 0, 1)}
+      doc = Document.new("a.cr", "file:///a.cr", "x = 1", checks, labels)
+      caps = JSON.parse(%({"renameProvider":true,"referencesProvider":true,"textDocumentSync":{"change":1}}))
+
+      begin
+        Suite.new(client, caps, [doc], false, IO::Memory.new).run
+      ensure
+        client.close
+      end
+
+      messages = File.read_lines(log.path).map { |line| JSON.parse(line) }
+      messages[1]["params"]["context"]["includeDeclaration"].as_bool.should be_true
+      messages[2]["params"]["newName"].should eq("total")
+
+      changes = messages.select { |message| message["method"]? == "textDocument/didChange" }
+      first_edit = changes.first["params"]["contentChanges"][0]
+      first_edit["text"].should eq("\nx = 1")
+      first_edit["range"]?.should be_nil
+    end
+  end
+
+  it "keeps cold queries separate from warm and edit samples" do
+    with_client do |client|
+      checks = [
+        Check.new(0, 0, "hover.type", "Int32"),
+        Check.new(0, 0, "hover.type", "String"),
+        Check.new(0, 0, "completion.includes", "value"),
+      ]
+      doc = Document.new("a.cr", "file:///a.cr", "42", checks)
+      caps = client.initialize_server(Dir.current)
+      suite = Suite.new(client, caps, [doc], false, IO::Memory.new)
+
+      suite.run
+
+      suite.first_ms.should_not be_nil
+      suite.counts.should eq({"pass" => 1, "wrong" => 1, "unsupported" => 1})
+      suite.warm.size.should eq(Suite::ROUNDS * 2)
+      suite.edits.size.should eq(Suite::ROUNDS * 2)
+      suite.warm_pass.should eq(Suite::ROUNDS)
+      suite.edit_pass.should eq(Suite::ROUNDS)
+      doc.offset.should eq(0)
+    end
+  end
+
+  it "reports a request error while continuing other checks without edit sync" do
+    with_client do |client|
+      checks = [
+        Check.new(0, 0, "references.empty", "true"),
+        Check.new(0, 0, "hover.type", "Int32"),
+      ]
+      doc = Document.new("a.cr", "file:///a.cr", "42", checks)
+      caps = JSON.parse(%({"referencesProvider":true,"hoverProvider":true}))
+      output = IO::Memory.new
+      suite = Suite.new(client, caps, [doc], false, output)
+
+      suite.run
+
+      output.to_s.should contain("Unknown method")
+      suite.counts.should eq({"wrong" => 1, "pass" => 1})
+      suite.warm_pass.should eq(Suite::ROUNDS)
+      suite.edits.should be_empty
+    end
   end
 end

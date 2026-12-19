@@ -1,5 +1,12 @@
-
 Version: "1.7.0"
+
+# Marker alignment is part of the test input.
+Lint/Formatting:
+  Excluded:
+    - fixtures/**/*.cr
+
+Layout/LineLength:
+  MaxLength: 80
 
 # Fixtures deliberately omit types to exercise inference.
 Typing/MacroCallArgumentTypeRestriction:

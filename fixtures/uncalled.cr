@@ -1,6 +1,7 @@
 def never_called
   message = "hello"
+# ^ label: message
   puts message
-  #    ^ hover: String
-  #    ^ definition: 2
+  #    ^ hover.type: String
+  #    ^ definition: message
 end

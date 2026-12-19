@@ -7,4 +7,4 @@ end
 
 parcel = Parcel.new(42)
 parcel.item
-#      ^ hover: Int32
+#      ^ hover.type: Int32

@@ -1,4 +1,8 @@
 answer = 42
+# @0 label: declaration
 puts answer
-#    ^ hover: Int32
-#    ^ definition: 1
+#    ^ label: usage
+#    ^ hover.type: Int32
+#    ^ definition: declaration
+#    ^ references: declaration, usage
+#    ^ rename: result -> declaration, usage

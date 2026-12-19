@@ -3,9 +3,10 @@ def describe_item(item : String)
 end
 
 def describe_item(item : Int32)
+#   ^ label: integer
   item.to_f
 end
 
 describe_item(42)
-# ^ definition: 5
-# ^ hover: Float64
+# ^ definition: integer
+# ^ hover.type: Float64
