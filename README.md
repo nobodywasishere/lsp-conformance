@@ -1,7 +1,9 @@
 # Crystal LSP conformance
 
 Run the same annotated Crystal files against language servers over stdio.
-This prototype checks hover, definition, references, completion and rename.
+The suite exercises 20 LSP methods across Crystal language examples,
+editor operations and unsaved changes. See [coverage](COVERAGE.md) for
+the specification references, fixture map and limits of the scores.
 It uses only the Crystal standard library (tested with Crystal 1.22.3 on macOS).
 
 From the repository root:
@@ -9,9 +11,12 @@ From the repository root:
 ```sh
 crystal run src/main.cr                       # all installed servers
 crystal run src/main.cr -- microlite lattice  # selected servers
+crystal run src/main.cr -- --check            # skip the 32 timing rounds
 crystal run src/main.cr -- -v microlite       # workspace and assertion details
 crystal run src/main.cr -- --server-logs liger # show prefixed server logs
 crystal run src/main.cr -- --validate         # fixtures only, no server
+crystal run src/main.cr -- -v --validate      # counts by LSP method
+crystal run tools/verify_language.cr          # compiler-check language examples
 crystal spec                                 # test the harness
 ```
 
@@ -30,7 +35,9 @@ with a prefix such as `[liger]`, independently of `--verbose`. Harness errors
 remain visible in both modes. Missing executables are skipped by default.
 An explicitly requested missing server, a failed session, or no completed
 runs gives a nonzero exit code. Failed expectations are reported without
-failing the command. A request timeout (10 seconds) ends that server's run.
+failing the command. A baseline or timing-round request timeout (10 seconds)
+ends the current workspace session. `--check` still runs semantic edits
+and undos but omits the warm and line-shift phases and their table.
 
 ## Add a check
 
@@ -71,13 +78,39 @@ declared after their uses. They replace numeric definition line numbers.
 | `completion.excludes: secret` | No item has that label |
 | `definition.empty: true` | Null or empty result |
 | `rename: total -> declaration, usage` | Replace exactly the two labeled identifiers with `total` |
+| `declaration: method` | Declaration locations |
+| `typeDefinition: klass` | Type definition locations for the expression |
+| `implementation.includes: derived` | Implementations include the labeled declaration |
+| `documentHighlight: binding, use` | Exact identifier spans in this file |
+| `prepareRename: use` | Exact identifier range, with or without a placeholder |
+| `selectionRange: use` | Nested selection chain contains this identifier span |
+| `foldingRange: finish` | Fold starts on the cursor line and ends at the label; a closing `end` can remain visible |
+| `signatureHelp.activeParameter: 1` | Second parameter of the active signature (zero-based) |
+| `signatureHelp.includes: points` | Substring in the active signature's label |
+| `documentSymbol.includes: Invoice, total` | Names in a flat or hierarchical document outline |
+| `workspaceSymbol: Invoice` | Query `Invoice` returns an exact name match |
+| `prepareCallHierarchy: total` | A call hierarchy item with this name |
+| `prepareTypeHierarchy: Invoice` | A type hierarchy item with this name |
+| `inlayHint.includes: Int32` | Hint at this exact position contains the text, including multipart labels |
+| `semanticTokens: class` | Full relative token stream identifies the cursor as `class` using the server's legend |
+| `diagnostic: error` | A pulled diagnostic with this severity starts on the cursor line |
+| `diagnostic.empty: true` | A full pull report has no diagnostics in this document |
 
-`completion`, `definition` and `references` compare unordered sets by
+`completion`, `documentSymbol`, `documentHighlight`, `definition`,
+`declaration`, `typeDefinition`, `implementation` and `references` compare unordered sets by
 default. Add `.includes` or `.excludes` for partial checks. Empty results
 require an explicit `.empty: true`, also supported for `hover`. Location
 checks use URI and exact start position (`targetSelectionRange` for links).
 Hover sections are a convention for testing common server output; LSP
-doesn't specify a Crystal type field.
+doesn't specify a Crystal type field. Hover type checks accept equivalent
+simple union and nilable spellings, positional tuple braces and simple
+proc arrows. They do not resolve arbitrary aliases or evaluate Crystal.
+
+Document-local range checks require labels in the same file. Put an
+inlay hint marker on the insertion point, e.g. just after a local name.
+Use `diagnostic` with `error`, `warning`, `information` or `hint`. A
+server that only pushes diagnostics is unsupported for pull checks.
+See [protocol examples](fixtures/protocol) for complete fixtures.
 
 For example, `def seats : Int32`, `def seats() : Int32` and
 `::#seats() : Int32` all match `hover.signature: def seats : Int32`.
