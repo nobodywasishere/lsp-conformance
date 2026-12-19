@@ -1,4 +1,5 @@
 require "./runner"
+require "./wire_examples"
 require "option_parser"
 
 verbose = false
@@ -32,6 +33,8 @@ if projects.empty?
 end
 
 if validate
+  examples = WireExamples.new
+  puts "#{examples.model.methods.size} LSP wire examples validated"
   files = projects.flat_map(&.files)
   edits = files.sum(&.after_checks.size)
   support = projects.sum(&.support_files.size)
