@@ -95,6 +95,11 @@ checks references and rename across a `require` of
 [product.cr](fixtures/projects/catalog/product.cr). Standalone files share a
 server but have file-local labels.
 
+Non-Crystal files inside each project are copied verbatim before the server
+starts, including `shard.yml`, templates and nested configuration files.
+Only `.cr` files are opened over LSP. Symlinks and `.git` contents are skipped.
+No manifest is generated and the runner doesn't install dependencies.
+
 The runner validates all fixtures before launching any server. It rejects
 unknown assertions, malformed markers, duplicate or unresolved labels and
 out-of-bounds positions. It does not require the source to compile.

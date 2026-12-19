@@ -114,6 +114,14 @@ describe Runner do
     output.to_s.should_not contain("shard.yml")
   end
 
+  it "rejects file paths that escape the temporary workspace" do
+    project = Project.new("shop", [] of Fixture)
+
+    expect_raises(Exception, /outside workspace/) do
+      project.destination(Dir.current, "fixtures/projects/shop/../outside.yml")
+    end
+  end
+
   it "isolates a project, sends clean buffers, and removes the temporary workspace" do
     File.tempfile("session") do |log|
       file = Fixture.new("fixtures/projects/shop/models/a.cr", "42\n# @0 hover.type: Int32")

@@ -12,11 +12,12 @@ module Runner
     begin
       root = File.realpath(temporary)
 
-      documents = project.files.map do |file|
-        relative = file.path.lchop("fixtures/projects/#{project.name}/")
-        destination = File.join(root, relative)
+      project.support_files.each do |path|
+        File.copy(path, project.destination(root, path))
+      end
 
-        Dir.mkdir_p(File.dirname(destination))
+      documents = project.files.map do |file|
+        destination = project.destination(root, file.path)
         File.write(destination, file.text)
 
         Document.new(file.path, Client.file_uri(destination), file.text,

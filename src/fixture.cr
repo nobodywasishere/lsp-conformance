@@ -92,21 +92,48 @@ end
 class Project
   getter name : String
   getter files : Array(Fixture)
+  getter support_files : Array(String)
 
-  def initialize(@name : String, @files : Array(Fixture)) : Nil
+  def initialize(@name : String, @files : Array(Fixture),
+                 @support_files : Array(String) = [] of String) : Nil
   end
 
   def self.load_all : Array(Project)
-    files = Dir.glob("fixtures/**/*.cr").sort.map do |path|
+    files = [] of Fixture
+    support = Hash(String, Array(String)).new { |hash, key| hash[key] = [] of String }
+    options = File::MatchOptions.glob_default | File::MatchOptions::DotFiles
+
+    Dir.glob("fixtures/**/*", match: options).sort.each do |path|
+      if File.symlink?(path) || !File.file?(path) || path.includes?("/.git/")
+        next
+      end
+
       folder = path.match(%r{\Afixtures/projects/([^/]+)/})
-      Fixture.new(path, File.read(path), folder ? folder[1] : "")
+
+      if path.ends_with?(".cr")
+        files << Fixture.new(path, File.read(path), folder ? folder[1] : "")
+      elsif folder
+        support[folder[1]] << path
+      end
     end
 
     files.group_by(&.project).map do |name, group|
-      project = new(name, group)
+      project = new(name, group, support[name])
       project.validate
       project
     end
+  end
+
+  def destination(root : String, path : String) : String
+    relative = path.lchop("fixtures/projects/#{name}/")
+    destination = File.expand_path(relative, root)
+
+    unless destination.starts_with?(root + File::SEPARATOR)
+      raise "Fixture path outside workspace: #{path}"
+    end
+
+    Dir.mkdir_p(File.dirname(destination))
+    destination
   end
 
   def validate : Nil

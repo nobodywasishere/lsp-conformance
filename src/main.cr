@@ -32,7 +32,9 @@ end
 if validate
   files = projects.flat_map(&.files)
   edits = files.sum(&.after_checks.size)
-  puts "#{files.size} files, #{files.sum(&.checks.size)} baseline assertions, " \
+  support = projects.sum(&.support_files.size)
+  puts "#{files.size} Crystal files, #{support} supporting files, " \
+       "#{files.sum(&.checks.size)} baseline assertions, " \
        "#{edits} semantic edits, #{projects.size} workspaces"
   exit
 end
