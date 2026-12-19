@@ -35,26 +35,67 @@ module Matcher
   end
 
   private def self.matches_hover?(check, text)
-    signature, docs = hover_sections(text)
     expected = check.expected
 
     case check.operator
-    when "type"                  then hover_type(signature) == expected
-    when "signature"             then signature == expected
-    when "documentation", "docs" then docs.includes?(expected)
-    when "equals"                then text == expected
-    when "excludes"              then !text.includes?(expected)
-    else                              text.includes?(expected)
+    when "equals"   then return text == expected
+    when "excludes" then return !text.includes?(expected)
+    when "includes", "hover"
+      return text.includes?(expected)
+    end
+
+    signature, docs = hover_sections(text.gsub("\r\n", "\n"))
+    inferred = nil
+
+    # Only a standalone return annotation immediately after a method
+    # signature counts. Never search the documentation for a type.
+    if method_signature?(signature) && (arrow = docs.match(/\A→[ \t]+`([^`\n]+)`[ \t]*(?:\n|\z)/))
+      inferred = arrow[1]
+      docs = docs[arrow.end..].strip
+    end
+
+    case check.operator
+    when "type"      then (hover_type(signature) || inferred) == expected
+    when "signature" then matches_signature?(signature, expected)
+    else                  docs.includes?(expected)
     end
   end
 
   private def self.hover_sections(text)
-    if fence = text.match(/\A```[^\n]*\n([\s\S]*?)\n```/)
+    if fence = text.match(/\A```[^\n]*\n([\s\S]*?)\n```(?=\n|\z)/)
       {fence[1].strip, text[fence.end..].strip}
     else
       signature, _, docs = text.partition('\n')
-      {signature.strip, docs.strip}
+      {signature.strip.sub(/\A`([^`]+)`\z/, "\\1"), docs.strip}
     end
+  end
+
+  # Crystal API notation uses Owner#method, Owner.method or ::#method.
+  RECEIVER = /\A(?:(?:::)?[A-Z]\w*(?:::[A-Z]\w*)*(?:\([^()\n]*\))?[#.]|::#)/
+
+  private def self.method_signature?(signature)
+    !signature.includes?('\n') && (signature.starts_with?("def ") || signature.matches?(RECEIVER))
+  end
+
+  private def self.matches_signature?(signature, expected)
+    unless method_signature?(signature) && method_signature?(expected)
+      return signature == expected
+    end
+
+    wanted = expected.lchop("def ")
+    actual = signature.lchop("def ")
+
+    if owner = wanted.match(RECEIVER)
+      unless actual.starts_with?(owner[0])
+        return false
+      end
+    end
+
+    method_body(actual) == method_body(wanted)
+  end
+
+  private def self.method_body(name)
+    name.sub(RECEIVER, "").sub(/\A(\w+[?!]?)\(\)(?= : |\z)/, "\\1")
   end
 
   private def self.hover_type(signature)
@@ -73,7 +114,7 @@ module Matcher
       end
     end
 
-    if line.matches?(/\A(?:[A-Z]|::|\{)/)
+    if !method_signature?(line) && line.matches?(/\A(?:[A-Z]|::|\{)/)
       line
     end
   end

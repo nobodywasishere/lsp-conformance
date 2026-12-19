@@ -59,8 +59,8 @@ declared after their uses. They replace numeric definition line numbers.
 
 | Marker body | Expected response |
 |---|---|
-| `hover.type: Int32` | Exact type from a bare type, `name : Type` or a method return signature |
-| `hover.signature: def seats : Int32` | Exact first code fence or first line |
+| `hover.type: Int32` | Exact type from a bare type, `name : Type`, or a declared or inferred method return |
+| `hover.signature: def seats : Int32` | First code fence or first line, with equivalent method notation normalized |
 | `hover.documentation: Seats available` | Substring in the documentation after the signature (`hover.docs` is shorthand) |
 | `hover.equals: x : Int32` | Exact trimmed hover contents |
 | `hover.includes: seats` | Literal substring anywhere in the hover (`hover` is shorthand) |
@@ -78,6 +78,17 @@ require an explicit `.empty: true`, also supported for `hover`. Location
 checks use URI and exact start position (`targetSelectionRange` for links).
 Hover sections are a convention for testing common server output; LSP
 doesn't specify a Crystal type field.
+
+For example, `def seats : Int32`, `def seats() : Int32` and
+`::#seats() : Int32` all match `hover.signature: def seats : Int32`.
+An unqualified expectation accepts a receiver such as `Venue#seats`.
+Specify the receiver to require it. Arguments and declared returns still
+have to match. Use `hover.equals` to check the full text including Markdown.
+
+For `hover.type`, a method without a declared return can supply an inferred
+type on the next nonblank line, for example `` → `Int32` ``. This line is
+excluded from documentation checks. Types in arguments and examples in
+the documentation do not count as return types.
 
 Rename checks compare the full UTF-16 range and new text of every edit.
 They accept `changes` and `documentChanges`, without applying edits.
