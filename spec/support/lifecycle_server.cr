@@ -9,6 +9,11 @@ module LifecycleServer
   end
 
   def self.receive(message : JSON::Any, &) : Nil
+    if message["method"]?.try(&.as_s.starts_with?("notebookDocument/"))
+      notebook(message["method"].as_s, message["params"])
+      return
+    end
+
     case message["method"]?
     when "initialize"
       yield({id: message["id"], result: {capabilities: capabilities}})
@@ -20,7 +25,7 @@ module LifecycleServer
       yield revoke
       yield({id: message["id"], result: nil})
     when "workspace/willCreateFiles", "workspace/willRenameFiles", "workspace/willDeleteFiles"
-      if ENV["LIFECYCLE_TEST"] == "revoke" && message["method"] == "workspace/willCreateFiles"
+      if revoke_before_create?(message)
         yield revoke
       end
 
@@ -29,9 +34,15 @@ module LifecycleServer
       update_index(message)
     when "workspace/symbol"
       yield symbols(message)
+    when "textDocument/documentSymbol"
+      yield outline(message)
     when "shutdown"
       yield({id: message["id"], result: nil})
     end
+  end
+
+  private def self.revoke_before_create?(message)
+    ENV["LIFECYCLE_TEST"] == "revoke" && message["method"] == "workspace/willCreateFiles"
   end
 
   private def self.capabilities
@@ -41,9 +52,65 @@ module LifecycleServer
       {workspaceSymbolProvider: true, workspace: {fileOperations: {didCreate: options, didRename: options, didDelete: options}}}
     when "blind"
       {documentSymbolProvider: true}
+    when "index"
+      {workspaceSymbolProvider: true}
     else
       {workspaceSymbolProvider: true, documentSymbolProvider: true}
     end
+  end
+
+  private def self.notebook(method, params)
+    case method
+    when "notebookDocument/didOpen"
+      params["cellTextDocuments"].as_a.each { |item| open_cell(item) }
+    when "notebookDocument/didChange"
+      change_cells(params["change"]["cells"])
+    when "notebookDocument/didSave"
+      path = URI.decode(URI.parse(params["notebookDocument"]["uri"].as_s).path)
+      text = JSON.parse(File.read(path))["cells"][0]["source"].as_s
+      unless @@index.has_value?(text.lines.first.lchop("class "))
+        @@index.clear
+      end
+    when "notebookDocument/didClose"
+      unless ENV["LIFECYCLE_TEST"] == "stale"
+        params["cellTextDocuments"].as_a.each { |item| @@index.delete(item["uri"].as_s) }
+      end
+    end
+  end
+
+  private def self.open_cell(item)
+    @@index[item["uri"].as_s] = item["text"].as_s.lines.first.lchop("class ")
+  end
+
+  private def self.change_cells(cells)
+    if changes = cells["textContent"]?
+      unless ENV["LIFECYCLE_TEST"] == "stale-text"
+        changes.as_a.each do |content|
+          uri = content["document"]["uri"].as_s
+          @@index[uri] = content["changes"][0]["text"].as_s.lines.first.lchop("class ")
+        end
+      end
+    else
+      delta = cells["structure"]
+      delta["didOpen"]?.try(&.as_a.each { |item| open_cell(item) })
+      unless ENV["LIFECYCLE_TEST"] == "stale"
+        delta["didClose"]?.try(&.as_a.each { |item| @@index.delete(item["uri"].as_s) })
+      end
+    end
+  end
+
+  private def self.outline(message)
+    uri = message["params"]["textDocument"]["uri"].as_s
+    name = @@index[uri]? || "Missing"
+    range = {start: {line: 0, character: 6}, end: {line: 0, character: 6 + name.size}}
+    if uri.ends_with?("cell-2.cr")
+      item = {name: name, kind: 5, location: {uri: uri, range: range}}
+      return {id: message["id"], result: [item]}
+    end
+
+    child = {name: name, kind: 5, range: range, selectionRange: range}
+    parent = {name: "Cell", kind: 2, range: range, selectionRange: range, children: [child]}
+    {id: message["id"], result: [parent]}
   end
 
   private def self.revoke
@@ -96,7 +163,7 @@ module LifecycleServer
 
   private def self.registration
     files = {filters: [{pattern: {glob: "**/*.cr"}}]}
-    book = {notebookSelector: [{notebook: "jupyter-notebook", cells: [{language: "crystal"}]}], save: true}
+    book = {notebookSelector: [{notebook: "jupyter-notebook", cells: [{language: "crystal"}]}], save: ENV["LIFECYCLE_TEST"] != "index"}
     items = %w[willCreate didCreate willRename didRename willDelete didDelete].map do |event|
       id = event == "didCreate" ? "create" : event
       {id: id, method: "workspace/#{event}Files", registerOptions: files}

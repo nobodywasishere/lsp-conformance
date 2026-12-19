@@ -1,5 +1,6 @@
 require "file_utils"
 require "./lifecycle_symbols"
+require "./notebook_run"
 
 class LifecycleRun
   getter results = {} of String => String
@@ -34,6 +35,7 @@ class LifecycleRun
 
   def exercise : Nil
     files
+    NotebookRun.new(@client, @registry, @symbols, @root, results).exercise
     @client.dispatch_pending(50.milliseconds)
     [Registrations::REGISTER, Registrations::UNREGISTER].each do |method|
       results[method] = if @registry.rejected[method] > 0

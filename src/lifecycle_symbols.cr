@@ -33,6 +33,50 @@ class LifecycleSymbols
     end
   end
 
+  def cell(uri : String, name : String, previous : String? = nil) : String
+    unless Protocol.supported?(@caps, "documentSymbol")
+      return cell_index(uri, name, previous)
+    end
+
+    observe do |deadline|
+      params = {textDocument: {uri: uri}}
+      result = @client.request("textDocument/documentSymbol", params, deadline - Time.instant)
+      names = result.raw.nil? ? [] of String : outline(result, uri)
+      if previous && names.includes?(previous)
+        "stale"
+      elsif names.includes?(name)
+        "pass"
+      else
+        names.empty? ? "missing" : "wrong"
+      end
+    end
+  end
+
+  private def cell_index(uri, name, previous)
+    status = workspace(name, uri)
+    if status == "pass" && previous
+      return workspace(previous, nil, uri)
+    end
+
+    status
+  end
+
+  private def outline(result, uri) : Array(String)
+    result.as_a.flat_map do |item|
+      location = item["location"]?
+      if location && identity(location["uri"].as_s) != identity(uri)
+        next [] of String
+      end
+
+      names = [item["name"].as_s.lchop("::")]
+      if children = item["children"]?.try(&.as_a?)
+        names.concat(outline(JSON::Any.new(children), uri))
+      end
+
+      names
+    end
+  end
+
   private def locations(name, deadline)
     response = @client.request("workspace/symbol", {query: name}, deadline - Time.instant)
     if response.raw.nil?
