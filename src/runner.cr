@@ -25,7 +25,14 @@ module Runner
       end
 
       log = server_logs.try { |stream| ServerLog.new(name, stream) }
-      run_session(name, command, root, documents, report, output, project.name, log)
+      if name == "crystal"
+        tools = CompilerTools.new(command, root, log)
+        suite = CompilerSuite.new(tools, documents, !project.name.empty?, report.verbose? ? output : nil)
+        suite.run
+        report.add(name, suite, project.name)
+      else
+        run_session(name, command, root, documents, report, output, project.name, log)
+      end
     ensure
       log.try(&.finish)
       FileUtils.rm_rf(temporary)

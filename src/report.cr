@@ -1,4 +1,5 @@
 require "./latency"
+require "./compiler_suite"
 
 class Report
   SUMMARY = [
@@ -33,11 +34,13 @@ class Report
     getter edit_pass = 0
     getter freshness = [] of Freshness
 
-    def add(suite : Suite, init_ms : Float64, peak_rss : Int32, end_rss : Int32) : Nil
-      suite.counts.each do |status, count|
-        counts[status] += count
-      end
+    getter snapshots = Hash(String, Int32).new(0)
 
+    def add(suite : CompilerSuite) : Nil
+      suite.snapshots.each { |status, count| snapshots[status] += count }
+    end
+
+    def add(suite : Suite, init_ms : Float64, peak_rss : Int32, end_rss : Int32) : Nil
       @init_ms << init_ms
       suite.first_ms.try { |value| @first_ms << value }
       @peak_rss = Math.max(@peak_rss, peak_rss)
@@ -68,6 +71,14 @@ class Report
 
   def add(name : String, suite : Suite, init_ms : Float64, peak_rss : Int32,
           end_rss : Int32, workspace : String = "") : Nil
+    aggregate(name, suite, workspace).add(suite, init_ms, peak_rss, end_rss)
+  end
+
+  def add(name : String, suite : CompilerSuite, workspace : String = "") : Nil
+    aggregate(name, suite, workspace).add(suite)
+  end
+
+  private def aggregate(name, suite, workspace)
     by_method = @features[name] ||= {} of String => Hash(String, Int32)
     suite.features.each do |feature, counts|
       combined = by_method[Protocol.method(feature)] ||= Hash(String, Int32).new(0)
@@ -79,7 +90,8 @@ class Report
     end
 
     totals = @groups[name] ||= Totals.new
-    totals.add(suite, init_ms, peak_rss, end_rss)
+    suite.counts.each { |status, count| totals.counts[status] += count }
+    totals
   end
 
   private def summary(name, totals, unobserved)
@@ -102,10 +114,20 @@ class Report
     latencies = [] of String
     details = [] of String
     rates = [] of String
+    snapshots = [] of String
 
     unobserved = @groups.values.any? { |totals| totals.counts["unobserved"] > 0 }
     @groups.each do |name, totals|
       summaries << summary(name, totals, unobserved)
+      unless totals.snapshots.empty?
+        counts = totals.snapshots
+        snapshots << row([name, counts["pass"], counts["wrong"], counts["missing"], counts["unobserved"], counts["unsupported"]])
+      end
+
+      if totals.init_ms.empty?
+        next
+      end
+
       warm = timings(totals.warm, totals.warm_pass)
       edits = timings(totals.edits, totals.edit_pass)
       latencies << row([name, *warm, *edits])
@@ -123,7 +145,11 @@ class Report
     print_table(output, headers, summaries)
     print_features(output)
 
-    unless check_only?
+    unless snapshots.empty?
+      print_table(output, ["Compiler edits and undos", "Pass", "Wrong", "Missing", "Unobserved", "Unsupported scenarios"], snapshots)
+    end
+
+    unless check_only? || latencies.empty?
       print_table(output, TIMINGS, latencies)
     end
 
