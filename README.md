@@ -100,6 +100,12 @@ starts, including `shard.yml`, templates and nested configuration files.
 Only `.cr` files are opened over LSP. Symlinks and `.git` contents are skipped.
 No manifest is generated and the runner doesn't install dependencies.
 
+Compare [catalog](fixtures/projects/catalog) without a manifest to
+[single_target](fixtures/projects/single_target) with an executable target.
+[multiple_targets](fixtures/projects/multiple_targets) has two entrypoints
+sharing a module, and [library_only](fixtures/projects/library_only) has
+a manifest without targets.
+
 The runner validates all fixtures before launching any server. It rejects
 unknown assertions, malformed markers, duplicate or unresolved labels and
 out-of-bounds positions. It does not require the source to compile.

@@ -1,0 +1,8 @@
+name: tools
+version: 0.1.0
+
+targets:
+  import:
+    main: src/import.cr
+  export:
+    main: src/export.cr

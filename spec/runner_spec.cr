@@ -102,6 +102,32 @@ describe Report do
 end
 
 describe Runner do
+  it "copies the manifest before initialization and only opens Crystal files" do
+    project = Project.load_all.find { |item| item.name == "single_target" }
+    project = project || raise "Missing single_target fixture"
+    project.support_files.should eq(["fixtures/projects/single_target/shard.yml"])
+
+    File.tempfile("session") do |session|
+      logs = IO::Memory.new
+      output = IO::Memory.new
+      command = TestServer.command(session.path)
+
+      Runner.run("mock", command, project, Report.new, output, server_logs: logs)
+
+      logs.to_s.should contain("[mock] name: catalog\n")
+      logs.to_s.should contain("[mock]     main: src/main.cr\n")
+      output.to_s.should be_empty
+
+      messages = File.read_lines(session.path).map { |line| JSON.parse(line) }
+      opened = messages.select { |message| message["method"]? == "textDocument/didOpen" }
+      opened.size.should eq(2)
+
+      opened.each do |message|
+        message["params"]["textDocument"]["uri"].as_s.should end_with(".cr")
+      end
+    end
+  end
+
   it "leaves manifest-free fixtures alone and separates logs from verbose output" do
     project = Project.new("", [Fixture.new("local.cr", "42\n# @0 hover.type: Int32")])
     logs = IO::Memory.new
