@@ -1,0 +1,6 @@
+- Use explicit classes or structs instead of `record`.
+- Avoid trailing conditionals and loops.
+- Separate logical blocks with blank lines.
+- Write thorough specs for each class and struct.
+- Run `crystal spec` and `ameba` as you work. Fix failures.
+- Preserve fixture marker alignment. Run `crystal run src/main.cr -- --validate` after fixture changes.
