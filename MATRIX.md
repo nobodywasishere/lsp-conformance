@@ -158,7 +158,7 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/completion` | request | 29 | 1 |  |
 | `textDocument/declaration` | request | 2 | 0 |  |
 | `textDocument/definition` | request | 133 | 3 |  |
-| `textDocument/diagnostic` | request | 17 | 12 |  |
+| `textDocument/diagnostic` | request | 18 | 13 |  |
 | `textDocument/didChange` | notification | 0 | 0 | Edit and undo |
 | `textDocument/didClose` | notification | 0 | 0 | Session only |
 | `textDocument/didOpen` | notification | 0 | 0 | Session only |
