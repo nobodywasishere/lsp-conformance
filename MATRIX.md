@@ -134,8 +134,8 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `$/logTrace` | notification | 0 | 0 | Lifecycle: trace levels |
 | `$/progress` | notification | 0 | 0 | Diagnostic partial results and work done |
 | `$/setTrace` | notification | 0 | 0 | Lifecycle: trace levels |
-| `callHierarchy/incomingCalls` | request | 2 | 0 |  |
-| `callHierarchy/outgoingCalls` | request | 2 | 0 |  |
+| `callHierarchy/incomingCalls` | request | 3 | 0 |  |
+| `callHierarchy/outgoingCalls` | request | 3 | 0 |  |
 | `client/registerCapability` | request | 0 | 0 | Callback handling |
 | `client/unregisterCapability` | request | 0 | 0 | Callback handling |
 | `codeAction/resolve` | request | 0 | 0 | Conditional resolution |
@@ -155,10 +155,10 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/codeAction` | request | 1 | 0 |  |
 | `textDocument/codeLens` | request | 2 | 0 |  |
 | `textDocument/colorPresentation` | request | 2 | 0 |  |
-| `textDocument/completion` | request | 28 | 1 |  |
+| `textDocument/completion` | request | 29 | 1 |  |
 | `textDocument/declaration` | request | 2 | 0 |  |
-| `textDocument/definition` | request | 120 | 3 |  |
-| `textDocument/diagnostic` | request | 6 | 2 |  |
+| `textDocument/definition` | request | 126 | 3 |  |
+| `textDocument/diagnostic` | request | 7 | 2 |  |
 | `textDocument/didChange` | notification | 0 | 0 | Edit and undo |
 | `textDocument/didClose` | notification | 0 | 0 | Session only |
 | `textDocument/didOpen` | notification | 0 | 0 | Session only |
@@ -166,10 +166,10 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/documentColor` | request | 3 | 1 |  |
 | `textDocument/documentHighlight` | request | 5 | 0 |  |
 | `textDocument/documentLink` | request | 2 | 1 |  |
-| `textDocument/documentSymbol` | request | 7 | 1 |  |
+| `textDocument/documentSymbol` | request | 8 | 1 |  |
 | `textDocument/foldingRange` | request | 3 | 0 |  |
 | `textDocument/formatting` | request | 2 | 0 |  |
-| `textDocument/hover` | request | 326 | 14 |  |
+| `textDocument/hover` | request | 332 | 14 |  |
 | `textDocument/implementation` | request | 4 | 0 |  |
 | `textDocument/inlayHint` | request | 3 | 0 |  |
 | `textDocument/inlineCompletion` | request | 2 | 0 |  |
@@ -177,7 +177,7 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/linkedEditingRange` | request | 2 | 0 |  |
 | `textDocument/moniker` | request | 7 | 0 |  |
 | `textDocument/onTypeFormatting` | request | 2 | 0 |  |
-| `textDocument/prepareCallHierarchy` | request | 4 | 0 |  |
+| `textDocument/prepareCallHierarchy` | request | 5 | 0 |  |
 | `textDocument/prepareRename` | request | 2 | 0 |  |
 | `textDocument/prepareTypeHierarchy` | request | 3 | 0 |  |
 | `textDocument/publishDiagnostics` | notification | 1 | 1 |  |
