@@ -29,6 +29,7 @@ class Client
   end
 
   @id = 0
+  @callback_deadline : Time::Instant?
   @messages = Channel(JSON::Any | Exception).new
   @published = {} of String => JSON::Any
 
@@ -136,13 +137,23 @@ class Client
     @process = Process.new(command.first, command.skip(1), chdir: root,
       input: :pipe, output: :pipe, error: log || Process::Redirect::Close)
 
-    spawn do
-      loop { @messages.send(read_frame(@process.output)) }
-    rescue ex
-      unless @messages.closed?
+    @process.input.sync = true
+    spawn read_messages
+  end
+
+  private def read_messages
+    loop do
+      message = begin
+        read_frame(@process.output)
+      rescue ex
         @messages.send(ex)
+        return
       end
+
+      @messages.send(message)
     end
+  rescue Channel::ClosedError
+    # Closing the client also wakes a sender waiting to deliver EOF.
   end
 
   private def read_frame(io)
@@ -159,32 +170,52 @@ class Client
     JSON.parse(io.read_string(length || raise "Missing Content-Length"))
   end
 
-  private def write(message)
+  private def write(message, deadline = @callback_deadline || Time.instant + 10.seconds, method = "callback")
     body = message.to_json
     io = process.input
+    remaining = deadline - Time.instant
+    if remaining <= Time::Span.zero
+      raise RequestTimeout.new("Timeout: #{method}")
+    end
 
-    io << "Content-Length: #{body.bytesize}\r\n\r\n" << body
-    io.flush
+    # A pipe can make partial progress. Bound the entire frame, including
+    # every retry, and never append another frame to a truncated one.
+    done = Channel(Exception?).new(1)
+    spawn do
+      io << "Content-Length: #{body.bytesize}\r\n\r\n" << body
+      done.send(nil)
+    rescue ex
+      done.send(ex)
+    end
+
+    select
+    when error = done.receive
+      if error
+        raise error
+      end
+    when timeout(remaining)
+      io.close
+      raise RequestTimeout.new("Timeout: #{method}")
+    end
   end
 
-  def notify(method : String, params : (NamedTuple | Hash | JSON::Any)?) : Nil
-    write({jsonrpc: "2.0", method: method, params: params})
+  def notify(method : String, params : (NamedTuple | Hash | JSON::Any)?, limit : Time::Span = 10.seconds) : Nil
+    write({jsonrpc: "2.0", method: method, params: params}, @callback_deadline || Time.instant + limit, method)
   end
 
   def request(method : String, params : (NamedTuple | JSON::Any)?, limit : Time::Span = 10.seconds,
               *, cancel : Bool = false) : JSON::Any
-    @id += 1
-    write({jsonrpc: "2.0", id: @id, method: method, params: params})
-    if cancel
-      notify("$/cancelRequest", {id: @id})
-    end
-
     deadline = Time.instant + limit
+    @id += 1
+    write({jsonrpc: "2.0", id: @id, method: method, params: params}, deadline, method)
+    if cancel
+      notify("$/cancelRequest", {id: @id}, deadline - Time.instant)
+    end
 
     loop do
       msg = receive_message(method, deadline)
 
-      if dispatch(msg)
+      if dispatch(msg, deadline)
         next
       end
 
@@ -227,7 +258,15 @@ class Client
     end
   end
 
-  private def dispatch(msg)
+  private def dispatch(msg, deadline)
+    previous = @callback_deadline
+    @callback_deadline = deadline
+    handle_message(msg)
+  ensure
+    @callback_deadline = previous
+  end
+
+  private def handle_message(msg)
     incoming = msg["method"]? || return false
     params = msg["params"]? || JSON::Any.new(nil)
     observer.try(&.call(incoming.as_s, params))
@@ -322,7 +361,7 @@ class Client
   # is outstanding. This also covers registrations sent after initialized.
   def dispatch_pending(limit : Time::Span) : Nil
     deadline = Time.instant + limit
-    loop { dispatch(receive_message("callbacks", deadline)) }
+    loop { dispatch(receive_message("callbacks", deadline), deadline) }
   rescue RequestTimeout
   end
 
@@ -335,7 +374,7 @@ class Client
         end
       end
 
-      dispatch(receive_message("textDocument/publishDiagnostics", deadline))
+      dispatch(receive_message("textDocument/publishDiagnostics", deadline), deadline)
     end
   end
 
@@ -364,7 +403,7 @@ class Client
 
   def close : Nil
     request("shutdown", nil, 1.second)
-    notify("exit", nil)
+    notify("exit", nil, 1.second)
   rescue
     # The server may already have exited.
   ensure

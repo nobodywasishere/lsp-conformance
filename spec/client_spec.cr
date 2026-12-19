@@ -46,6 +46,26 @@ describe Client do
     end
   end
 
+  it "bounds blocked requests and notifications and retires the partial frame" do
+    %w[request notify].each do |operation|
+      client = Client.new(["/bin/sleep", "3"], Dir.current)
+      payload = {text: "x" * 2_000_000}
+
+      begin
+        expect_raises(Client::RequestTimeout, /Timeout: test/) do
+          if operation == "request"
+            client.request("test", payload, 100.milliseconds)
+          else
+            client.notify("test", payload, 100.milliseconds)
+          end
+        end
+        client.process.input.closed?.should be_true
+      ensure
+        client.close
+      end
+    end
+  end
+
   it "times out when a request receives no response" do
     with_client do |client|
       client.initialize_server(Dir.current)
