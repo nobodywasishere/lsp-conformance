@@ -1,17 +1,20 @@
 require "./runner"
 require "./wire_examples"
+require "./wire_run"
 require "option_parser"
 
 verbose = false
 validate = false
 check_only = false
 server_logs = false
+wire = false
 
 OptionParser.parse do |options|
   options.banner = "Usage: lsp-conformance [options] [server ...]"
   options.on("-v", "--verbose", "Show each workspace, assertion and semantic edit") { verbose = true }
   options.on("--validate", "Validate fixtures without starting any servers") { validate = true }
   options.on("--check", "Run baseline and semantic checks without timing rounds") { check_only = true }
+  options.on("--wire", "Probe LSP response shapes separately from semantic scores") { wire = true }
   options.on("--server-logs", "Show server stderr prefixed by server name") { server_logs = true }
 
   options.on("-h", "--help", "Show this help") do
@@ -84,12 +87,26 @@ names.each do |name|
 
   command = [File.expand_path(executable)] + command.skip(1)
 
+  if wire
+    begin
+      WireRun.run(name, command, verbose, server_logs)
+    rescue ex
+      STDERR.puts "#{name}: #{ex.message}"
+      failed = true
+    end
+    next
+  end
+
   projects.each do |project|
     Runner.run(name, command, project, report, server_logs: server_logs ? STDERR : nil)
   rescue ex
     STDERR.puts "#{name} #{project.name}: #{ex.message}"
     failed = true
   end
+end
+
+if wire
+  exit(failed ? 1 : 0)
 end
 
 if report.empty?

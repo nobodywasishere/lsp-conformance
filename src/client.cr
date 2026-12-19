@@ -14,6 +14,7 @@ class Client
   @messages = Channel(JSON::Any | Exception).new
 
   getter process : Process
+  property observer : Proc(String, JSON::Any, Nil)?
 
   def self.file_uri(path : String) : String
     URI.new(scheme: "file", host: "", path: URI.encode_path(path)).to_s
@@ -29,26 +30,39 @@ class Client
       workspaceFolders: [{uri: uri, name: "fixtures"}],
       capabilities:     {
         general:      {positionEncodings: ["utf-16"]},
-        workspace:    {workspaceEdit: {documentChanges: true}, symbol: {dynamicRegistration: false}},
+        workspace:    {workspaceEdit: {documentChanges: true}, symbol: {dynamicRegistration: false, resolveSupport: {properties: ["location.range"]}}},
         textDocument: {
-          hover:             {contentFormat: ["markdown", "plaintext"]},
-          definition:        {linkSupport: true},
-          references:        {dynamicRegistration: false},
-          completion:        {completionItem: {snippetSupport: false}},
-          rename:            {prepareSupport: true},
-          declaration:       {linkSupport: true},
-          typeDefinition:    {linkSupport: true},
-          implementation:    {linkSupport: true},
-          documentSymbol:    {hierarchicalDocumentSymbolSupport: true},
-          documentHighlight: {dynamicRegistration: false},
-          selectionRange:    {dynamicRegistration: false},
-          foldingRange:      {lineFoldingOnly: true},
-          signatureHelp:     {signatureInformation: {activeParameterSupport: true}},
-          inlayHint:         {dynamicRegistration: false},
-          diagnostic:        {relatedDocumentSupport: false},
-          callHierarchy:     {dynamicRegistration: false},
-          typeHierarchy:     {dynamicRegistration: false},
-          semanticTokens:    {requests: {full: {delta: true}, range: true}, tokenTypes: Protocol::TOKEN_TYPES,
+          hover:           {contentFormat: ["markdown", "plaintext"]},
+          definition:      {linkSupport: true},
+          references:      {dynamicRegistration: false},
+          completion:      {completionItem: {snippetSupport: false, resolveSupport: {properties: ["documentation", "detail"]}}},
+          synchronization: {willSave: true, willSaveWaitUntil: true, didSave: true},
+          codeAction:      {dataSupport: true, resolveSupport: {properties: ["edit"]},
+                       codeActionLiteralSupport: {codeActionKind: {valueSet: ["", "quickfix", "refactor", "source"]}}},
+          documentLink:       {tooltipSupport: true},
+          formatting:         {dynamicRegistration: false},
+          rangeFormatting:    {dynamicRegistration: false, rangesSupport: true},
+          onTypeFormatting:   {dynamicRegistration: false},
+          codeLens:           {dynamicRegistration: false},
+          colorProvider:      {dynamicRegistration: false},
+          linkedEditingRange: {dynamicRegistration: false},
+          moniker:            {dynamicRegistration: false},
+          inlineValue:        {dynamicRegistration: false},
+          inlineCompletion:   {dynamicRegistration: false},
+          rename:             {prepareSupport: true},
+          declaration:        {linkSupport: true},
+          typeDefinition:     {linkSupport: true},
+          implementation:     {linkSupport: true},
+          documentSymbol:     {hierarchicalDocumentSymbolSupport: true},
+          documentHighlight:  {dynamicRegistration: false},
+          selectionRange:     {dynamicRegistration: false},
+          foldingRange:       {lineFoldingOnly: true},
+          signatureHelp:      {signatureInformation: {activeParameterSupport: true}},
+          inlayHint:          {dynamicRegistration: false, resolveSupport: {properties: ["tooltip"]}},
+          diagnostic:         {relatedDocumentSupport: false},
+          callHierarchy:      {dynamicRegistration: false},
+          typeHierarchy:      {dynamicRegistration: false},
+          semanticTokens:     {requests: {full: {delta: true}, range: true}, tokenTypes: Protocol::TOKEN_TYPES,
                            tokenModifiers: [] of String, formats: ["relative"]},
         },
       },
@@ -92,17 +106,21 @@ class Client
     io.flush
   end
 
-  def notify(method : String, params : (NamedTuple | Hash)?) : Nil
+  def notify(method : String, params : (NamedTuple | Hash | JSON::Any)?) : Nil
     write({jsonrpc: "2.0", method: method, params: params})
   end
 
-  def request(method : String, params : NamedTuple?, limit : Time::Span = 10.seconds) : JSON::Any
+  def request(method : String, params : (NamedTuple | JSON::Any)?, limit : Time::Span = 10.seconds) : JSON::Any
     @id += 1
     write({jsonrpc: "2.0", id: @id, method: method, params: params})
     deadline = Time.instant + limit
 
     loop do
       msg = receive_message(method, deadline)
+
+      if incoming = msg["method"]?
+        observer.try(&.call(incoming.as_s, msg["params"]? || JSON::Any.new(nil)))
+      end
 
       unless id = msg["id"]?
         next

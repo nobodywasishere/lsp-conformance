@@ -4,6 +4,15 @@ require "../src/wire_model"
 describe WireModel do
   model = WireModel.new
 
+  it "distinguishes explicit null optionals from missing or invalid required fields" do
+    compatible = WireModel.new(optional_nulls: true)
+    method = "textDocument/foldingRange"
+    value = JSON.parse(%([{"startLine":2,"endLine":4,"kind":null}]))
+    model.valid?(method, "result", value).should be_false
+    compatible.valid?(method, "result", value).should be_true
+    compatible.valid?(method, "result", JSON.parse(%([{"startLine":null,"endLine":4}]))).should be_false
+  end
+
   it "loads all LSP 3.18 requests and notifications in both directions" do
     model.methods.size.should eq(95)
     model.methods.values.count(&.["result"]?).should eq(69)

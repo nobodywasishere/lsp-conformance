@@ -6,7 +6,7 @@ class WireModel
   getter methods = {} of String => JSON::Any
   @types = {} of String => JSON::Any
 
-  def initialize(path : String = "protocol/model.json") : Nil
+  def initialize(path : String = "protocol/model.json", @optional_nulls : Bool = false) : Nil
     model = JSON.parse(File.read(path))
     %w[requests notifications].each do |section|
       model[section].as_a.each { |item| @methods[item["method"].as_s] = item }
@@ -88,7 +88,7 @@ class WireModel
 
     schema["properties"].as_a.all? do |field|
       if member = object[field["name"].as_s]?
-        accepts?(field["type"], member)
+        (@optional_nulls && member.raw.nil? && field["optional"]? == true) || accepts?(field["type"], member)
       else
         field["optional"]? == true
       end

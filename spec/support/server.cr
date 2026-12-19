@@ -52,9 +52,9 @@ module TestServer
     when "initialize"
       log_manifest
 
-      send_frame({method: "window/logMessage", params: {message: "ready"}})
+      send_frame({method: "window/logMessage", params: {type: 3, message: "ready"}})
       send_frame({id: "callback", method: "test/unsupported"})
-      send_frame({id: id, result: {capabilities: {hoverProvider: true, textDocumentSync: 2}}})
+      send_frame({id: id, result: {capabilities: capabilities}})
     when "test/echo"
       send_frame({id: id, result: message["params"]})
     when "test/ignore"
@@ -81,6 +81,31 @@ module TestServer
       end
     when "shutdown"
       send_frame({id: id, result: nil})
+    else
+      wire_response(message, id)
+    end
+  end
+
+  private def self.capabilities
+    if File.exists?("wire-test")
+      return {hoverProvider: true, textDocumentSync: {openClose: true, save: true, willSave: true},
+              completionProvider: {resolveProvider: true}, definitionProvider: true,
+              codeLensProvider: {resolveProvider: true}, documentFormattingProvider: true}
+    end
+
+    {hoverProvider: true, textDocumentSync: 2}
+  end
+
+  private def self.wire_response(message, id)
+    case message["method"]
+    when "textDocument/completion"
+      send_frame({id: id, result: {isIncomplete: false, items: [{label: "paint", data: [42]}]}})
+    when "completionItem/resolve"
+      send_frame({id: id, result: message["params"]})
+    when "textDocument/codeLens"
+      send_frame({id: id, result: [] of String})
+    when "textDocument/definition"
+      send_frame({id: id, result: {uri: "missing-range"}})
     else
       send_frame({id: id, error: {code: -32601, message: "Unknown method"}})
     end
