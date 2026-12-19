@@ -35,9 +35,18 @@ if validate
   files = projects.flat_map(&.files)
   edits = files.sum(&.after_checks.size)
   support = projects.sum(&.support_files.size)
+  checks = files.flat_map(&.checks)
+  features = checks.group_by(&.feature)
   puts "#{files.size} Crystal files, #{support} supporting files, " \
-       "#{files.sum(&.checks.size)} baseline assertions, " \
+       "#{checks.size} baseline assertions, #{features.size} LSP requests, " \
        "#{edits} semantic edits, #{projects.size} workspaces"
+
+  if verbose
+    features.keys.sort!.each do |feature|
+      puts "#{Protocol.method(feature)}: #{features[feature].size}"
+    end
+  end
+
   exit
 end
 
