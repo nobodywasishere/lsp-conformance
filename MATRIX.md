@@ -168,7 +168,7 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/documentLink` | request | 3 | 1 |  |
 | `textDocument/documentSymbol` | request | 8 | 1 |  |
 | `textDocument/foldingRange` | request | 3 | 0 |  |
-| `textDocument/formatting` | request | 2 | 0 |  |
+| `textDocument/formatting` | request | 3 | 0 |  |
 | `textDocument/hover` | request | 333 | 14 |  |
 | `textDocument/implementation` | request | 4 | 0 |  |
 | `textDocument/inlayHint` | request | 3 | 0 |  |
@@ -176,13 +176,13 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/inlineValue` | request | 3 | 0 |  |
 | `textDocument/linkedEditingRange` | request | 4 | 0 |  |
 | `textDocument/moniker` | request | 8 | 0 |  |
-| `textDocument/onTypeFormatting` | request | 2 | 0 |  |
+| `textDocument/onTypeFormatting` | request | 3 | 0 |  |
 | `textDocument/prepareCallHierarchy` | request | 6 | 0 |  |
 | `textDocument/prepareRename` | request | 2 | 0 |  |
 | `textDocument/prepareTypeHierarchy` | request | 3 | 0 |  |
 | `textDocument/publishDiagnostics` | notification | 1 | 1 |  |
-| `textDocument/rangeFormatting` | request | 2 | 0 |  |
-| `textDocument/rangesFormatting` | request | 1 | 0 |  |
+| `textDocument/rangeFormatting` | request | 3 | 0 |  |
+| `textDocument/rangesFormatting` | request | 2 | 0 |  |
 | `textDocument/references` | request | 26 | 1 |  |
 | `textDocument/rename` | request | 24 | 1 |  |
 | `textDocument/selectionRange` | request | 2 | 0 |  |
@@ -192,7 +192,7 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/signatureHelp` | request | 13 | 1 |  |
 | `textDocument/typeDefinition` | request | 8 | 1 |  |
 | `textDocument/willSave` | notification | 0 | 0 | Save notification only |
-| `textDocument/willSaveWaitUntil` | request | 2 | 0 |  |
+| `textDocument/willSaveWaitUntil` | request | 3 | 0 |  |
 | `typeHierarchy/subtypes` | request | 4 | 0 |  |
 | `typeHierarchy/supertypes` | request | 5 | 1 |  |
 | `window/logMessage` | notification | 0 | 0 | Lifecycle: messages and telemetry |
