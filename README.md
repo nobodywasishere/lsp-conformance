@@ -1,7 +1,7 @@
 # Crystal LSP conformance
 
 Run the same annotated Crystal files against language servers over stdio.
-The suite scores 31 LSP methods across Crystal language examples,
+The suite scores 42 baseline LSP methods across Crystal language examples,
 editor operations and unsaved changes. See [coverage](COVERAGE.md) for
 the specification references, fixture map and limits of the scores.
 It uses only the Crystal standard library (tested with Crystal 1.22.3 on macOS).
@@ -13,11 +13,15 @@ crystal run src/main.cr                       # all installed servers
 crystal run src/main.cr -- microlite lattice  # selected servers
 crystal run src/main.cr -- --check            # skip the 32 timing rounds
 crystal run src/main.cr -- --wire -v          # independent protocol shape checks
+crystal run src/main.cr -- --lifecycle        # in-memory edits, callbacks, progress and workspace events
 crystal run src/main.cr -- -v microlite       # workspace and assertion details
 crystal run src/main.cr -- --server-logs liger # show prefixed server logs
 crystal run src/main.cr -- --validate         # fixtures only, no server
 crystal run src/main.cr -- -v --validate      # counts by LSP method
-crystal run tools/verify_language.cr          # compiler-check language examples
+crystal run tools/verify_language.cr          # compiler-check native and cross-target examples
+crystal run tools/verify_language.cr -- --targets-only # only the three cross-target builds
+crystal run tools/verify_language.cr -- --privacy-only # file-local visibility across require
+crystal run tools/update_matrix.cr            # rebuild the coverage matrix
 crystal spec                                 # test the harness
 ```
 
@@ -44,6 +48,11 @@ The method table pools workspaces per server, including in verbose mode.
 Each cell shows passes divided by tested assertions (pass, wrong or missing).
 Unsupported checks appear separately. Compare rows to see performance on
 less frequent operations without letting the many hover examples dominate.
+When advertised and needed, `documentLink/resolve`, `codeLens/resolve`,
+`completionItem/resolve`, `workspaceSymbol/resolve` and `inlayHint/resolve`
+get additional rows for actual baseline follow-ups.
+The overall score counts each fixture marker once, whether the response
+arrives complete or needs resolution.
 
 ## Add a check
 
@@ -81,7 +90,9 @@ declared after their uses. They replace numeric definition line numbers.
 | `definition: method` | Exact set of target labels |
 | `references: declaration, usage` | Exact set of locations, including the declaration |
 | `completion.includes: size, empty?` | Both completion labels appear |
+| `completion.documentation: tracking_number -> parcel tracking number` | The named completion documents this phrase |
 | `completion.excludes: secret` | No item has that label |
+| `completion.visible: parcel_summary -> parcel_secret, parcel_expand` | The public name appears and neither hidden name appears in the same response |
 | `definition.empty: true` | Null or empty result |
 | `rename: total -> declaration, usage` | Replace exactly the two labeled identifiers with `total` |
 | `declaration: method` | Declaration locations |
@@ -95,6 +106,13 @@ declared after their uses. They replace numeric definition line numbers.
 | `signatureHelp.includes: points` | Substring in the active signature's label |
 | `documentSymbol.includes: Invoice, total` | Names in a flat or hierarchical document outline |
 | `workspaceSymbol: Invoice` | Query `Invoice` returns an exact name match |
+| `workspaceSymbol.location: ShippingManifest -> manifest` | The named symbol's location covers the labeled declaration |
+| `linkedEditingRange: opening, closing` | The returned spans match these local labels in any order |
+| `moniker.same: east` | The cursor and labeled declaration share a symbol identity |
+| `moniker.different: west` | Their identifiers differ within a common scheme |
+| `inlineCompletion: puts fee_total` | Explicitly request a suggestion at the line end and check the completed line |
+| `inlineCompletion.automatic: puts unit_price` | Use the automatic trigger and check the completed line |
+| `inlineValue: fee_total -> 42` | Mark the start of the local variable and specify its integer value |
 | `prepareCallHierarchy: total` | A call hierarchy item with this name |
 | `prepareTypeHierarchy: Invoice` | A type hierarchy item with this name |
 | `incomingCalls: caller` | A prepared item has a caller with this name |
@@ -102,17 +120,76 @@ declared after their uses. They replace numeric definition line numbers.
 | `supertypes: Base` | Immediate supertype of a prepared type |
 | `subtypes: Derived` | Immediate subtype of a prepared type |
 | `inlayHint.includes: Int32` | Hint at this exact position contains the text, including multipart labels |
+| `documentLink: red` | A link covering the cursor targets the file containing label `red` |
+| `codeLens: actionable` | A single-line lens on this line supplies a nonblank title and command ID |
+| `documentColor: #18a0fb80` | RGBA channels and range match the marked hex color |
+| `colorPresentation: #00ff00` | A proposed change produces this color and preserves surrounding source |
 | `semanticTokens: class` | Full relative token stream identifies the cursor as `class` using the server's legend |
 | `semanticTokensRange: class` | Same token check on a range response |
 | `semanticTokensDelta: class` | Same check after applying a delta or accepting a full replacement |
 | `diagnostic: error` | A pulled diagnostic with this severity starts on the cursor line |
-| `diagnostic.empty: true` | A full pull report has no diagnostics in this document |
+| `diagnostic.empty: true` | A document pull establishes that this file has no diagnostics |
+| `diagnostic.noErrors: true` | A document pull has no errors; warnings, information and hints are allowed |
+| `diagnostic.related: amount -> error` | Pull the file containing label `amount` and check its related report for an error on this line |
+| `workspaceDiagnostic: error` | A workspace pull reports an error on the marked line in this file |
+| `workspaceDiagnostic.empty: true` | A workspace report explicitly establishes that this file is clean |
+| `workspaceDiagnostic.noErrors: true` | A workspace report has no errors; warnings, information and hints are allowed |
 | `publishDiagnostics: error` | A published error starts on this line |
 | `publishDiagnostics.empty: true` | An explicit publication clears the document's diagnostics |
 | `formatting: total = 1 + 2` | Whole-document formatting produces the specified replacement line |
+| `onTypeFormatting: ) -> puts(1 + 2)` | Check the line immediately after typing `)` |
+| `onTypeFormatting: \n -> puts(1 + 2)` | Check the preceding line after typing a newline |
+| `willSaveWaitUntil: total = 1 + 2` | Check the proposed edits before a manual save |
+| `willSaveWaitUntil.unchanged: puts 1` | Check that clean source stays unchanged |
 | `rangeFormatting: total = 1 + 2` | Format the marked line |
 | `rangesFormatting: total = 1 + 2` | Format via the multiple-ranges provider |
 | `codeAction.fix: puts greeting` | An enabled quick fix produces the specified replacement line |
+
+The [search examples](fixtures/protocol/search_items.cr) accept completion
+arrays or lists, plain or Markdown documentation, and identifier or declaration
+ranges. Only matching items missing the requested detail are resolved.
+The client forwards opaque `data`, including inherited list defaults. If a
+matching item still lacks the optional detail, the result is `unobserved`.
+
+For [linked editing](fixtures/protocol/linked.cr), label distinct occurrences
+of the same text, including the cursor. For [monikers](fixtures/protocol/monikers.cr),
+the runner compares opaque identifiers within each shared scheme. It ignores
+import/export differences and excludes document-scoped identifiers across
+files. Without a common scheme, both comparisons are `unobserved`.
+
+For [inline completions](fixtures/protocol/inline.cr), omit leading indentation
+from the expectation. The runner checks all suggestions in arrays or lists.
+It accepts insertion or word replacement when the range is omitted and
+checks explicit ranges and filter prefixes. Simple snippet placeholders
+use their initial text. Suggestions requiring editor variables or transforms
+are `unobserved` when no other suggestion matches. Commands never run.
+
+Inline values use a synthetic stopped frame at the marked local. The server
+can return the number, a named value such as `fee_total = 42`, a variable
+lookup, or an expression identifying that local. The runner checks the
+UTF-16 span and uses the source identifier for omitted names or expressions.
+It never evaluates server expressions. Run `crystal run tools/verify_inline.cr`
+to compile and execute the checked-in source and its expected completions,
+checking the integer values in both versions.
+
+For [document links](fixtures/projects/links/main.cr), mark a character inside
+the path. The check compares local file destinations after URI decoding,
+ignoring fragments. [Code lenses](fixtures/projects/lenses/spec/price_spec.cr)
+can use any language, icon or command ID. Live runs never execute commands.
+Only the [mock command specs](spec/execute_command_spec.cr) send `workspace/executeCommand`.
+If a server advertises resolution, the runner passes incomplete links and
+lenses back unchanged, including opaque `data`. It checks that the response
+retains the range. A marked hint with `data` and no tooltip can also be
+resolved; its position and visible text must survive the round trip.
+
+For [colors](fixtures/protocol/colors.cr), mark the `#` in a hex string.
+Write the expectation as `#RRGGBB` or `#RRGGBBAA`. The document color
+range can include both quotes. Each channel must be in 0–1 and within
+half an 8-bit step of the expected value. Presentation requests specify a
+new color at the range reported by the server. Without a matching range the
+presentation is unobserved. The runner applies `textEdit` or the label
+plus any additional edits in memory, accepting equivalent short or long
+hex and numeric or percentage `rgb()`/`rgba()` spellings.
 
 For `codeAction.fix`, use `# @0` on the diagnostic line. The runner sends
 available diagnostics from the server and requests quick fixes. It resolves
@@ -121,10 +198,25 @@ title. Command-only suggestions are unobserved because commands are never
 executed. An empty response without diagnostic context is also unobserved.
 Quick fixes run once outside the timing rounds.
 
-Use `# @0` for formatting. The runner applies simultaneous edits in memory
+Use `# @0` for whole-line formatting and save checks. The runner applies simultaneous edits in memory
 and checks the entire document against the expected line replacement.
 CRLF, final blank lines, and removal of the benchmark's leading blank line
 are allowed. The examples follow `crystal tool format` with two spaces.
+
+For [on-type formatting](fixtures/protocol/format_events.cr), put the caret
+at the end of the source line. The request uses the cursor after the trigger,
+including column zero of the next line for `\n`. Only triggers in the server's
+`firstTriggerCharacter` or `moreTriggerCharacter` are tested. The editor
+buffer already contains the typed character when the request is sent.
+
+`willSaveWaitUntil` runs once per marker outside the timing rounds, preceded
+by `willSave` if advertised. The runner inspects the proposed edits in memory
+and stops before saving. A null or empty proposal passes the
+[clean example](fixtures/protocol/save_clean.cr) and is `unobserved` when
+the fixture asks for formatting. Servers can offer other save actions;
+formatting on save is a behavior tested here, not an LSP requirement.
+Run `crystal run tools/verify_format_events.cr` to compare the expectations
+with Crystal's formatter and compile both source versions.
 
 Push checks require document open/close synchronization. The runner waits
 up to two seconds for a matching baseline, ignoring other URIs and stale
@@ -133,6 +225,32 @@ from the method denominator. The [push project](fixtures/projects/push/main.cr)
 checks a type error, its removal and undo. Notifications do not enter
 request timing rounds. Unversioned publications cannot prove which edit
 triggered the report.
+
+[Document pulls](fixtures/projects/document_diagnostics) require a
+`diagnosticProvider`. The runner sends its identifier when supplied and
+tracks `previousResultId` separately for each URI in the session. It accepts
+full replacements or `unchanged` reports backed by a cached list. A full
+report without a result ID retires that file's previous ID. Diagnostics
+can arrive in the response or in progress messages with the request's
+partial-result token. Failed pulls do not update the cache.
+
+For `diagnostic.related`, mark the expected error in the affected file
+and name a label in the file to request. The related check and cross-file
+edit require `interFileDependencies`. If the server omits the optional
+related report, the check is `unobserved`; the direct pull is assessed
+separately. The example repairs an imported method's return value, then
+undoes the repair and checks that the original error returns.
+
+[Workspace diagnostics](fixtures/projects/workspace_diagnostics) require
+`diagnosticProvider.workspaceDiagnostics`. After opening the project, the
+runner combines partial reports for the request token with the final reply.
+It sends the provider identifier when present and returns each file's opaque
+result ID on subsequent pulls. A full report can replace the previous result
+without issuing an ID. An unchanged report needs a cached result for that URI.
+Missing files and stale document versions provide no evidence of recovery.
+The cross-file edit requires `interFileDependencies` and change synchronization.
+It changes `invoice_amount` from a string to an integer, checks that the
+importing file clears its type error, then undoes the change.
 
 `completion`, `documentSymbol`, `documentHighlight`, `definition`,
 `declaration`, `typeDefinition`, `implementation` and `references` compare unordered sets by
@@ -143,11 +261,20 @@ A plain navigation location may span a declaration when it fully covers
 one unambiguous label on its first line. References still use exact starts.
 Hover sections are a convention for testing common server output; LSP
 doesn't specify a Crystal type field. Hover type checks accept equivalent
-simple union and nilable spellings, positional tuple braces and simple
+simple union and nilable spellings (including within generic arguments),
+positional tuple braces and simple
 proc arrows, `Int32[2]` and `UInt8*`. They do not resolve arbitrary aliases
 or evaluate Crystal. A hover that only repeats an assignment does not
 establish the inferred type. Name checks accept trailing parameter lists
 on method labels while preserving owner qualification and `?` or `!`.
+
+For [file-local visibility](fixtures/projects/file_privacy/main.cr), place
+the cursor after a shared prefix. `completion.visible` accepts arrays and
+completion lists, ignoring unrelated items and order. It checks labels and
+explicit insertion text, accepting `::` qualification, parameter lists and
+type annotations. A hidden suggestion is `wrong` even on an incomplete
+list. Without a leak, an incomplete list is `unobserved`; a complete list
+without the visible name is `missing`.
 
 Document-local range checks require labels in the same file. Put an
 inlay hint marker on the insertion point, e.g. just after a local name.
@@ -223,7 +350,17 @@ puts quantity
 The replacement is literal Crystal source, including the quotes. Surrounding
 whitespace is stripped. An empty `edit:` deletes the suffix; a caret just
 past the last character appends text. Both operations preserve line numbers.
-Keep the query and any labels outside the replaced text.
+Keep labels outside the replaced text. Only `semanticTokensDelta` can
+query inside it: the same UTF-16 offset must point to a character in both
+versions. See the [literal](fixtures/protocol/token_literal.cr) and
+[comment](fixtures/protocol/token_comment.cr) examples.
+
+For token changes, the runner obtains a full stream and its opaque result ID
+before `didChange`. It applies returned edits to the prior integer array,
+or accepts a replacement stream. The server's legend determines the token
+kind at the cursor. The runner carries the updated stream and ID into undo.
+If the response has no ID it requests a fresh snapshot before undo. Without
+a usable pre-change ID, the measurement is `unobserved` and skipped.
 
 Each standalone fixture or isolated project can specify one edit and one
 before/after pair. Use the same feature and cursor, with expectations that
@@ -248,8 +385,9 @@ RSS is the highest sampled value across sessions.
 - **Missing** means null or empty. **Wrong** means a nonempty response
   failed the check or the server returned a request error. **Unsupported**
   means the capability wasn't advertised
-  at initialization. Dynamic registration isn't handled. **Unobserved**
-  means the runner lacked evidence to evaluate a push or quick-fix check.
+  at initialization. Dynamic registration runs separately under `--lifecycle`.
+  **Unobserved**
+  means the runner lacked evidence to evaluate a check.
   This column appears only when needed.
 
 The first table scores one full pass over the fixtures. **Init** measures
@@ -257,8 +395,8 @@ launch through the `initialize` response. **First query** starts at the first
 `didOpen` and ends at the first supported query's response. This captures
 indexing that blocks that answer. Background indexing can continue afterward.
 
-The timing table excludes that first pass, push notifications and quick
-fixes. Documents stay open for two phases:
+The timing table excludes that first pass, push notifications, workspace
+diagnostics, save requests and quick fixes. Documents stay open for two phases:
 
 - **Warm:** repeat the suite 16 times without changing the documents.
 - **Edit:** repeat it 16 more times, timing each `didChange` through the

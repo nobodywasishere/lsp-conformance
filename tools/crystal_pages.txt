@@ -1,0 +1,115 @@
+index - Reference introduction
+the_program methods/root_lookup Absolute method and macro lookup under shadowing
+comments navigation/comments Rename ignores comment text
+documenting_code navigation/docs Method documentation; directives and inherited docs still open
+literals/index - Literal overview
+literals/nil literals/scalars Nil type
+literals/bool literals/scalars Boolean type
+literals/integers literals/boundaries Negative widening and explicit unsigned high bit
+literals/floats literals/numbers Float32 and exponent notation
+literals/char literals/scalars Non-BMP escape
+literals/string literals/strings Interpolation, percent forms and heredocs
+literals/symbol literals/scalars Quoted symbol
+literals/array literals/mixed Inferred and declared element unions
+literals/hash literals/mixed Independent key and value unions
+literals/range literals/ranges Open endpoints and exclusivity syntax
+literals/regex literals/escapes Interpolation and optional captures
+literals/tuple literals/collections Heterogeneous tuple
+literals/named_tuple literals/escapes Quoted key lookup
+literals/proc methods/procs Typed literal and bound method
+literals/command literals/strings Type only; no execution
+assignment flow/assignments Reassignment, splat and compound operators
+local_variables flow/assignments Local type after swap
+control_expressions - Control flow overview
+truthy_and_falsey_values flow/conditions Double negation type; runtime truth table untested
+if flow/conditions Branch narrowing
+as_a_suffix flow/postfix Postfix if and unless: narrowing, assignments, early returns and loop exits
+as_an_expression types/unions Implicit nil when no branch matches
+ternary_if types/unions Heterogeneous branches
+if_var flow/conditions Assignment guard
+if_varis_a flow/conditions Type guard
+if_varresponds_to flow/conditions Method guard
+if_var_nil flow/guards Early return
+not flow/conditions Negated predicate
+unless flow/conditions Nil exclusion
+case flow/case Exhaustive pattern branches
+select flow/channels Channel selection
+while flow/loops Local inside loop
+break flow/loops Loop result
+next flow/loops Block return
+until flow/loops Context only: no marker inside until
+and flow/guards Nilable result
+or flow/conditions Fallback result
+requiring_files projects/relative/main Relative dependency
+types_and_methods - Types overview
+everything_is_an_object methods/lifecycle Type object from allocation
+classes_and_methods methods/initialization Construction and fields
+new%2C_initialize_and_allocate methods/lifecycle Constructor and allocation
+methods_and_instance_variables methods/initialization Field inference
+type_inference types/unions Control flow joins
+union_types types/unions Nilable and mixed unions
+overloading methods/dispatch Most specific overload and block dispatch
+default_and_named_arguments methods/parameters Default and named calls
+splats_and_tuples methods/splats Variadic arguments
+type_restrictions types/restrictions Restricted calls
+return_types methods/recursion Recursive method result
+default_values_named_arguments_splats_tuples_and_overloading methods/named_dispatch Named overload selection
+operators methods/operators Operator methods
+visibility projects/file_privacy/main File-local classes, methods, macros and constants across require; same-name shadowing
+inheritance methods/inheritance Super dispatch
+virtual_and_abstract_types methods/inheritance Concrete subclasses through abstract base
+class_methods methods/lifecycle Class method target
+class_variables methods/lifecycle Shared counter
+finalize methods/lifecycle Context only: finalizer invocation untested
+modules methods/reopening Extended method lookup
+generics types/generics Type parameter specialization
+structs methods/structs Value type methods
+constants types/constants Qualified constant shadowing
+enum types/enums Enum member types
+blocks_and_procs methods/blocks Yielded parameter types
+capturing_blocks methods/blocks Captured proc
+proc_literal methods/procs Bound method literal
+block_forwarding methods/blocks Forwarded arguments
+closures methods/procs Rename captured variable
+alias types/aliases Alias expansion
+exception_handling flow/exceptions Rescue and ensure
+type_grammar types/grammar Type syntax
+type_reflection types/reflection Reflection predicates
+is_a types/reflection Narrowing
+nil_question types/reflection Nil predicate
+responds_to types/reflection Method predicate
+as types/reflection Explicit cast
+as_question types/unions Fallible cast
+typeof types/reflection Metaclass
+autocasting types/autocast Contextual conversions
+macros/index macros/generation Generated methods
+macros/macro_methods macros/reflection Expansion in generic method
+macros/hooks macros/hooks Included, extended and inherited
+macros/fresh_variables macros/generation Temporary variable hygiene
+annotations/index macros/reflection Annotation lookup and navigation
+annotations/built_in_annotations macros/annotations Context only: packed layout and deprecation warnings untested
+low_level_primitives - Primitives overview
+pointerof primitives/pointers Pointee type and navigation
+sizeof primitives/layout Result type only
+instance_sizeof primitives/layout Result type only
+alignof primitives/layout Result type only
+instance_alignof primitives/layout Result type only
+offsetof primitives/layout Result type only
+declare_var primitives/pointers Storage declaration
+asm primitives/assembly Method containing assembly; no code generation
+compile_time_flags macros/flags Target flag branches
+cross-compilation protocol/targets/conditional Compiler-verified OS and CPU branches; opt-in scoped hover comparison
+c_bindings/index - Bindings overview
+c_bindings/lib bindings/functions Library calls
+c_bindings/fun bindings/functions Foreign declaration lookup
+c_bindings/out bindings/functions Output argument type
+c_bindings/to_unsafe bindings/functions Native argument conversion
+c_bindings/struct bindings/layout Field type
+c_bindings/union bindings/layout Field reinterpretation type
+c_bindings/enum bindings/layout Foreign enum member
+c_bindings/variables bindings/functions External variable type
+c_bindings/constants bindings/layout Library constant type
+c_bindings/type bindings/functions Opaque handle
+c_bindings/alias bindings/layout Alias navigation
+c_bindings/callbacks bindings/callbacks Callback types
+unsafe primitives/pointers Unchecked slice operations
