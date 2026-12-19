@@ -39,11 +39,22 @@ unless ARGV.includes?("--targets-only")
   examples << {Fixture.new(privacy, File.read(privacy)), nil}
 end
 
-examples.each do |file, triple|
-  path = file.path
-  lines = file.text.lines
+configurations = examples.flat_map do |file, triple|
+  versions = [{file, triple, file.text, file.checks}]
+  if edit = file.edit
+    target = file.after_checks.first
+    before = target.baseline(file.checks)
+    checks = file.checks.map { |check| check == before ? target : check }
+    versions << {file, triple, edit.change(file.text, false, false)[:text], checks}
+  end
+  versions
+end
 
-  file.checks.select(&.assertion.==("hover.type")).each do |check|
+configurations.each do |file, triple, text, checks|
+  path = file.path
+  lines = text.lines
+
+  checks.select(&.assertion.==("hover.type")).each do |check|
     line = lines[check.line]
     match = line.match(/\A(\s*(?:p|puts) )(\w+)( (?:if|unless) .+)?\z/)
 
@@ -79,13 +90,13 @@ examples.each do |file, triple|
     end
 
     unless result.success?
-      STDERR.puts "Failed: #{path}"
+      STDERR.puts "Failed: #{path} (#{text == file.text ? "baseline" : "edited"})"
       failures += 1
     end
   end
 end
 
-puts "#{examples.size} source configurations, #{targets.size} cross-target builds, #{probes} type probes, #{failures} failed builds"
+puts "#{configurations.size} source configurations, #{targets.size} cross-target builds, #{probes} type probes, #{failures} failed builds"
 
 unless failures.zero?
   exit 1
