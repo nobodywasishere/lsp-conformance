@@ -1,0 +1,21 @@
+[
+  {
+    "params": {"command":"crystalFixture.echo","arguments":[{"label":"💎","values":[null,false,3.5]},0,"0",true,0]},
+    "results": [
+      [{"values":[null,false,3.5],"label":"💎"},0,"0",true,0],
+      {"echo":[{"values":[null,false,3.5],"label":"💎"},0,"0",true,0]}
+    ]
+  },
+  {
+    "params": {"command":"crystalFixture.echo","arguments":[]},
+    "results": [[],{"echo":[]}]
+  },
+  {
+    "params": {"command":"crystalFixture.noop"},
+    "results": [null]
+  },
+  {
+    "params": {"command":"crystalFixture.noop","arguments":[]},
+    "results": [null]
+  }
+]
