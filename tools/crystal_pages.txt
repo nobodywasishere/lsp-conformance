@@ -1,7 +1,7 @@
 index - Reference introduction
 the_program methods/root_lookup Absolute method and macro lookup under shadowing
 comments navigation/comments Rename ignores comment text
-documenting_code navigation/docs Method documentation; directives and inherited docs still open
+documenting_code methods/documentation Copied and inherited documentation, hidden documentation directive
 literals/index - Literal overview
 literals/nil literals/scalars Nil type
 literals/bool literals/scalars Boolean type
@@ -37,7 +37,7 @@ select flow/channels Channel selection
 while flow/loops Local inside loop
 break flow/loops Loop result
 next flow/loops Block return
-until flow/loops Context only: no marker inside until
+until flow/until Nil inside the loop and String after exit
 and flow/guards Nilable result
 or flow/conditions Fallback result
 requiring_files projects/relative/main Relative dependency
@@ -54,13 +54,13 @@ splats_and_tuples methods/splats Variadic arguments
 type_restrictions types/restrictions Restricted calls
 return_types methods/recursion Recursive method result
 default_values_named_arguments_splats_tuples_and_overloading methods/named_dispatch Named overload selection
-operators methods/operators Operator methods
+operators methods/indexed_write Indexed writes, optional reads and setter resolution
 visibility projects/file_privacy/main File-local classes, methods, macros and constants across require; same-name shadowing
 inheritance methods/inheritance Super dispatch
 virtual_and_abstract_types methods/inheritance Concrete subclasses through abstract base
-class_methods methods/lifecycle Class method target
-class_variables methods/lifecycle Shared counter
-finalize methods/lifecycle Context only: finalizer invocation untested
+class_methods methods/virtual_metaclass Dispatch through a virtual metaclass
+class_variables methods/class_storage Inherited class method and class variable types
+finalize methods/finalizer Outline, field lookup and call edges inside finalize; runtime invocation excluded
 modules methods/reopening Extended method lookup
 generics types/generics Type parameter specialization
 structs methods/structs Value type methods
@@ -87,7 +87,7 @@ macros/macro_methods macros/reflection Expansion in generic method
 macros/hooks macros/hooks Included, extended and inherited
 macros/fresh_variables macros/generation Temporary variable hygiene
 annotations/index macros/reflection Annotation lookup and navigation
-annotations/built_in_annotations macros/annotations Context only: packed layout and deprecation warnings untested
+annotations/built_in_annotations macros/deprecation Deprecated method navigation, hover and warning
 low_level_primitives - Primitives overview
 pointerof primitives/pointers Pointee type and navigation
 sizeof primitives/layout Result type only
@@ -96,7 +96,7 @@ alignof primitives/layout Result type only
 instance_alignof primitives/layout Result type only
 offsetof primitives/layout Result type only
 declare_var primitives/pointers Storage declaration
-asm primitives/assembly Method containing assembly; no code generation
+asm primitives/operands Assembly input binding, references and rename; no code generation
 compile_time_flags macros/flags Target flag branches
 cross-compilation protocol/targets/conditional Compiler-verified OS and CPU branches; opt-in scoped hover comparison
 c_bindings/index - Bindings overview

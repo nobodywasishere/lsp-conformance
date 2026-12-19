@@ -56,6 +56,7 @@ class CoverageMatrix
       io.puts
       crystal(io)
       protocol(io)
+      inventory(io)
     end
   end
 
@@ -87,6 +88,24 @@ class CoverageMatrix
       io.puts "| #{reference} | #{sample} | #{note} |"
     end
     io.puts
+  end
+
+  private def inventory(io)
+    io.puts
+    io.puts "## Language examples by editor feature"
+    io.puts
+    io.puts "Search for a marker name such as `rename` or `signatureHelp.activeParameter`. Each cell lists distinct assertions, independent of server support. Files without markers can supply declarations for other files."
+    io.puts
+    io.puts "| Fixture | Baseline assertions | After edit |"
+    io.puts "|---|---|---|"
+    @files.sort_by(&.path).each do |file|
+      name = file.path.lchop("fixtures/").rchop(".cr")
+      io.puts "| [#{name}](#{file.path}) | #{assertions(file.checks)} | #{assertions(file.after_checks)} |"
+    end
+  end
+
+  private def assertions(checks)
+    checks.map(&.assertion).uniq!.sort!.join(", ") { |name| "`#{name}`" }
   end
 
   private def counts(checks)

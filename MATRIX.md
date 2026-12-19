@@ -11,7 +11,7 @@ Each row links to a reference page and one representative fixture. The note desc
 | [index](https://crystal-lang.org/reference/1.22/syntax_and_semantics/index.html) | Overview | Reference introduction |
 | [the_program](https://crystal-lang.org/reference/1.22/syntax_and_semantics/the_program.html) | [methods/root_lookup](fixtures/language/methods/root_lookup.cr) | Absolute method and macro lookup under shadowing |
 | [comments](https://crystal-lang.org/reference/1.22/syntax_and_semantics/comments.html) | [navigation/comments](fixtures/navigation/comments.cr) | Rename ignores comment text |
-| [documenting_code](https://crystal-lang.org/reference/1.22/syntax_and_semantics/documenting_code.html) | [navigation/docs](fixtures/navigation/docs.cr) | Method documentation; directives and inherited docs still open |
+| [documenting_code](https://crystal-lang.org/reference/1.22/syntax_and_semantics/documenting_code.html) | [methods/documentation](fixtures/language/methods/documentation.cr) | Copied and inherited documentation, hidden documentation directive |
 | [literals/index](https://crystal-lang.org/reference/1.22/syntax_and_semantics/literals/index.html) | Overview | Literal overview |
 | [literals/nil](https://crystal-lang.org/reference/1.22/syntax_and_semantics/literals/nil.html) | [literals/scalars](fixtures/language/literals/scalars.cr) | Nil type |
 | [literals/bool](https://crystal-lang.org/reference/1.22/syntax_and_semantics/literals/bool.html) | [literals/scalars](fixtures/language/literals/scalars.cr) | Boolean type |
@@ -47,7 +47,7 @@ Each row links to a reference page and one representative fixture. The note desc
 | [while](https://crystal-lang.org/reference/1.22/syntax_and_semantics/while.html) | [flow/loops](fixtures/language/flow/loops.cr) | Local inside loop |
 | [break](https://crystal-lang.org/reference/1.22/syntax_and_semantics/break.html) | [flow/loops](fixtures/language/flow/loops.cr) | Loop result |
 | [next](https://crystal-lang.org/reference/1.22/syntax_and_semantics/next.html) | [flow/loops](fixtures/language/flow/loops.cr) | Block return |
-| [until](https://crystal-lang.org/reference/1.22/syntax_and_semantics/until.html) | [flow/loops](fixtures/language/flow/loops.cr) | Context only: no marker inside until |
+| [until](https://crystal-lang.org/reference/1.22/syntax_and_semantics/until.html) | [flow/until](fixtures/language/flow/until.cr) | Nil inside the loop and String after exit |
 | [and](https://crystal-lang.org/reference/1.22/syntax_and_semantics/and.html) | [flow/guards](fixtures/language/flow/guards.cr) | Nilable result |
 | [or](https://crystal-lang.org/reference/1.22/syntax_and_semantics/or.html) | [flow/conditions](fixtures/language/flow/conditions.cr) | Fallback result |
 | [requiring_files](https://crystal-lang.org/reference/1.22/syntax_and_semantics/requiring_files.html) | [projects/relative/main](fixtures/projects/relative/main.cr) | Relative dependency |
@@ -64,13 +64,13 @@ Each row links to a reference page and one representative fixture. The note desc
 | [type_restrictions](https://crystal-lang.org/reference/1.22/syntax_and_semantics/type_restrictions.html) | [types/restrictions](fixtures/language/types/restrictions.cr) | Restricted calls |
 | [return_types](https://crystal-lang.org/reference/1.22/syntax_and_semantics/return_types.html) | [methods/recursion](fixtures/language/methods/recursion.cr) | Recursive method result |
 | [default_values_named_arguments_splats_tuples_and_overloading](https://crystal-lang.org/reference/1.22/syntax_and_semantics/default_values_named_arguments_splats_tuples_and_overloading.html) | [methods/named_dispatch](fixtures/language/methods/named_dispatch.cr) | Named overload selection |
-| [operators](https://crystal-lang.org/reference/1.22/syntax_and_semantics/operators.html) | [methods/operators](fixtures/language/methods/operators.cr) | Operator methods |
+| [operators](https://crystal-lang.org/reference/1.22/syntax_and_semantics/operators.html) | [methods/indexed_write](fixtures/language/methods/indexed_write.cr) | Indexed writes, optional reads and setter resolution |
 | [visibility](https://crystal-lang.org/reference/1.22/syntax_and_semantics/visibility.html) | [projects/file_privacy/main](fixtures/projects/file_privacy/main.cr) | File-local classes, methods, macros and constants across require; same-name shadowing |
 | [inheritance](https://crystal-lang.org/reference/1.22/syntax_and_semantics/inheritance.html) | [methods/inheritance](fixtures/language/methods/inheritance.cr) | Super dispatch |
 | [virtual_and_abstract_types](https://crystal-lang.org/reference/1.22/syntax_and_semantics/virtual_and_abstract_types.html) | [methods/inheritance](fixtures/language/methods/inheritance.cr) | Concrete subclasses through abstract base |
-| [class_methods](https://crystal-lang.org/reference/1.22/syntax_and_semantics/class_methods.html) | [methods/lifecycle](fixtures/language/methods/lifecycle.cr) | Class method target |
-| [class_variables](https://crystal-lang.org/reference/1.22/syntax_and_semantics/class_variables.html) | [methods/lifecycle](fixtures/language/methods/lifecycle.cr) | Shared counter |
-| [finalize](https://crystal-lang.org/reference/1.22/syntax_and_semantics/finalize.html) | [methods/lifecycle](fixtures/language/methods/lifecycle.cr) | Context only: finalizer invocation untested |
+| [class_methods](https://crystal-lang.org/reference/1.22/syntax_and_semantics/class_methods.html) | [methods/virtual_metaclass](fixtures/language/methods/virtual_metaclass.cr) | Dispatch through a virtual metaclass |
+| [class_variables](https://crystal-lang.org/reference/1.22/syntax_and_semantics/class_variables.html) | [methods/class_storage](fixtures/language/methods/class_storage.cr) | Inherited class method and class variable types |
+| [finalize](https://crystal-lang.org/reference/1.22/syntax_and_semantics/finalize.html) | [methods/finalizer](fixtures/language/methods/finalizer.cr) | Outline, field lookup and call edges inside finalize; runtime invocation excluded |
 | [modules](https://crystal-lang.org/reference/1.22/syntax_and_semantics/modules.html) | [methods/reopening](fixtures/language/methods/reopening.cr) | Extended method lookup |
 | [generics](https://crystal-lang.org/reference/1.22/syntax_and_semantics/generics.html) | [types/generics](fixtures/language/types/generics.cr) | Type parameter specialization |
 | [structs](https://crystal-lang.org/reference/1.22/syntax_and_semantics/structs.html) | [methods/structs](fixtures/language/methods/structs.cr) | Value type methods |
@@ -97,7 +97,7 @@ Each row links to a reference page and one representative fixture. The note desc
 | [macros/hooks](https://crystal-lang.org/reference/1.22/syntax_and_semantics/macros/hooks.html) | [macros/hooks](fixtures/language/macros/hooks.cr) | Included, extended and inherited |
 | [macros/fresh_variables](https://crystal-lang.org/reference/1.22/syntax_and_semantics/macros/fresh_variables.html) | [macros/generation](fixtures/language/macros/generation.cr) | Temporary variable hygiene |
 | [annotations/index](https://crystal-lang.org/reference/1.22/syntax_and_semantics/annotations/index.html) | [macros/reflection](fixtures/language/macros/reflection.cr) | Annotation lookup and navigation |
-| [annotations/built_in_annotations](https://crystal-lang.org/reference/1.22/syntax_and_semantics/annotations/built_in_annotations.html) | [macros/annotations](fixtures/language/macros/annotations.cr) | Context only: packed layout and deprecation warnings untested |
+| [annotations/built_in_annotations](https://crystal-lang.org/reference/1.22/syntax_and_semantics/annotations/built_in_annotations.html) | [macros/deprecation](fixtures/language/macros/deprecation.cr) | Deprecated method navigation, hover and warning |
 | [low_level_primitives](https://crystal-lang.org/reference/1.22/syntax_and_semantics/low_level_primitives.html) | Overview | Primitives overview |
 | [pointerof](https://crystal-lang.org/reference/1.22/syntax_and_semantics/pointerof.html) | [primitives/pointers](fixtures/language/primitives/pointers.cr) | Pointee type and navigation |
 | [sizeof](https://crystal-lang.org/reference/1.22/syntax_and_semantics/sizeof.html) | [primitives/layout](fixtures/language/primitives/layout.cr) | Result type only |
@@ -106,7 +106,7 @@ Each row links to a reference page and one representative fixture. The note desc
 | [instance_alignof](https://crystal-lang.org/reference/1.22/syntax_and_semantics/instance_alignof.html) | [primitives/layout](fixtures/language/primitives/layout.cr) | Result type only |
 | [offsetof](https://crystal-lang.org/reference/1.22/syntax_and_semantics/offsetof.html) | [primitives/layout](fixtures/language/primitives/layout.cr) | Result type only |
 | [declare_var](https://crystal-lang.org/reference/1.22/syntax_and_semantics/declare_var.html) | [primitives/pointers](fixtures/language/primitives/pointers.cr) | Storage declaration |
-| [asm](https://crystal-lang.org/reference/1.22/syntax_and_semantics/asm.html) | [primitives/assembly](fixtures/language/primitives/assembly.cr) | Method containing assembly; no code generation |
+| [asm](https://crystal-lang.org/reference/1.22/syntax_and_semantics/asm.html) | [primitives/operands](fixtures/language/primitives/operands.cr) | Assembly input binding, references and rename; no code generation |
 | [compile_time_flags](https://crystal-lang.org/reference/1.22/syntax_and_semantics/compile_time_flags.html) | [macros/flags](fixtures/language/macros/flags.cr) | Target flag branches |
 | [cross-compilation](https://crystal-lang.org/reference/1.22/syntax_and_semantics/cross-compilation.html) | [protocol/targets/conditional](protocol/targets/conditional.cr) | Compiler-verified OS and CPU branches; opt-in scoped hover comparison |
 | [c_bindings/index](https://crystal-lang.org/reference/1.22/syntax_and_semantics/c_bindings/index.html) | Overview | Bindings overview |
@@ -225,3 +225,225 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `workspace/willRenameFiles` | request | 0 | 0 | Lifecycle: folders and files |
 | `workspace/workspaceFolders` | request | 0 | 0 | Callback handling |
 | `workspaceSymbol/resolve` | request | 0 | 0 | Conditional resolution |
+
+## Language examples by editor feature
+
+Search for a marker name such as `rename` or `signatureHelp.activeParameter`. Each cell lists distinct assertions, independent of server support. Files without markers can supply declarations for other files.
+
+| Fixture | Baseline assertions | After edit |
+|---|---|---|
+| [edits/alias](fixtures/edits/alias.cr) | `hover.type` | `hover.type` |
+| [edits/closure](fixtures/edits/closure.cr) | `hover.type` | `hover.type` |
+| [edits/completion](fixtures/edits/completion.cr) | `completion.includes` | `completion.includes` |
+| [edits/conditional](fixtures/edits/conditional.cr) | `hover.type` | `hover.type` |
+| [edits/diagnostic](fixtures/edits/diagnostic.cr) | `diagnostic.empty` | `diagnostic` |
+| [edits/generic](fixtures/edits/generic.cr) | `hover.type` | `hover.type` |
+| [edits/include](fixtures/edits/include.cr) | `definition` | `definition` |
+| [edits/incomplete](fixtures/edits/incomplete.cr) | `hover.type` | `hover.type` |
+| [edits/inheritance](fixtures/edits/inheritance.cr) | `definition` | `definition` |
+| [edits/local](fixtures/edits/local.cr) | `hover.type` | `hover.type` |
+| [edits/macro](fixtures/edits/macro.cr) | `hover.type` | `hover.type` |
+| [edits/overload](fixtures/edits/overload.cr) | `definition` | `definition` |
+| [edits/remove_overload](fixtures/edits/remove_overload.cr) | `hover.type` | `hover.type` |
+| [edits/return_type](fixtures/edits/return_type.cr) | `hover.type` | `hover.type` |
+| [edits/signature](fixtures/edits/signature.cr) | `signatureHelp.includes` | `signatureHelp.includes` |
+| [edits/symbols](fixtures/edits/symbols.cr) | `documentSymbol.includes` | `documentSymbol.includes` |
+| [edits/tuple](fixtures/edits/tuple.cr) | `hover.type` | `hover.type` |
+| [edits/type_definition](fixtures/edits/type_definition.cr) | `typeDefinition` | `typeDefinition` |
+| [errors/abstract_method](fixtures/errors/abstract_method.cr) | `diagnostic` | `diagnostic.noErrors` |
+| [errors/ambiguous_cast](fixtures/errors/ambiguous_cast.cr) | `diagnostic` | `diagnostic.noErrors` |
+| [errors/block_result](fixtures/errors/block_result.cr) | `diagnostic` | `diagnostic.noErrors` |
+| [errors/class_storage](fixtures/errors/class_storage.cr) | `diagnostic` | `diagnostic.noErrors` |
+| [errors/generic](fixtures/errors/generic.cr) | `workspaceDiagnostic` | `workspaceDiagnostic.noErrors` |
+| [errors/initialization](fixtures/errors/initialization.cr) | `diagnostic` | `diagnostic.noErrors` |
+| [errors/misspelled_local](fixtures/errors/misspelled_local.cr) | `codeAction.fix`, `diagnostic` | `diagnostic.noErrors` |
+| [errors/named_argument](fixtures/errors/named_argument.cr) | `diagnostic` | `diagnostic.noErrors` |
+| [errors/nilable](fixtures/errors/nilable.cr) | `publishDiagnostics` | `publishDiagnostics.empty` |
+| [errors/non_exhaustive](fixtures/errors/non_exhaustive.cr) | `diagnostic` | `diagnostic.noErrors` |
+| [errors/overloads](fixtures/errors/overloads.cr) | `diagnostic` | `diagnostic.noErrors` |
+| [errors/restriction](fixtures/errors/restriction.cr) | `diagnostic` | `diagnostic.noErrors` |
+| [errors/visibility](fixtures/errors/visibility.cr) | `diagnostic` | `diagnostic.noErrors` |
+| [generic](fixtures/generic.cr) | `hover.type` |  |
+| [inference/array](fixtures/inference/array.cr) | `hover.type` |  |
+| [inference/block](fixtures/inference/block.cr) | `definition`, `hover.type` |  |
+| [inference/closure](fixtures/inference/closure.cr) | `definition`, `references`, `rename` |  |
+| [inference/named_tuple](fixtures/inference/named_tuple.cr) | `hover.type` |  |
+| [inference/narrowing](fixtures/inference/narrowing.cr) | `hover.type` |  |
+| [inference/nil_guard](fixtures/inference/nil_guard.cr) | `hover.excludes`, `hover.type` |  |
+| [inference/proc](fixtures/inference/proc.cr) | `hover.type` |  |
+| [inference/tuple](fixtures/inference/tuple.cr) | `definition`, `hover.type` |  |
+| [language/bindings/callbacks](fixtures/language/bindings/callbacks.cr) | `definition`, `hover.type` |  |
+| [language/bindings/extern](fixtures/language/bindings/extern.cr) | `completion.includes`, `definition`, `documentSymbol.includes`, `hover.type`, `signatureHelp.includes`, `typeDefinition` |  |
+| [language/bindings/functions](fixtures/language/bindings/functions.cr) | `definition`, `hover.type` |  |
+| [language/bindings/layout](fixtures/language/bindings/layout.cr) | `definition`, `hover.type` |  |
+| [language/bindings/variadic](fixtures/language/bindings/variadic.cr) | `hover.type` |  |
+| [language/flow/assignments](fixtures/language/flow/assignments.cr) | `hover.type` |  |
+| [language/flow/block_exits](fixtures/language/flow/block_exits.cr) | `hover.type` |  |
+| [language/flow/case](fixtures/language/flow/case.cr) | `hover.type` |  |
+| [language/flow/channels](fixtures/language/flow/channels.cr) | `hover.type` |  |
+| [language/flow/closure_mutation](fixtures/language/flow/closure_mutation.cr) | `documentHighlight`, `hover.type`, `references`, `rename` |  |
+| [language/flow/conditions](fixtures/language/flow/conditions.cr) | `hover.type` |  |
+| [language/flow/exceptions](fixtures/language/flow/exceptions.cr) | `hover.type` |  |
+| [language/flow/exhaustive_enum](fixtures/language/flow/exhaustive_enum.cr) | `completion.includes`, `definition`, `documentSymbol.includes`, `hover.type`, `semanticTokens`, `semanticTokensRange`, `typeDefinition` |  |
+| [language/flow/field_guards](fixtures/language/flow/field_guards.cr) | `completion.includes`, `definition`, `hover.type`, `references` |  |
+| [language/flow/guards](fixtures/language/flow/guards.cr) | `hover.type` |  |
+| [language/flow/inline_narrowing](fixtures/language/flow/inline_narrowing.cr) | `inlineCompletion`, `inlineValue` |  |
+| [language/flow/loop_join](fixtures/language/flow/loop_join.cr) | `hover.type` |  |
+| [language/flow/loops](fixtures/language/flow/loops.cr) | `definition`, `hover.type` |  |
+| [language/flow/operators](fixtures/language/flow/operators.cr) | `hover.type` |  |
+| [language/flow/postfix](fixtures/language/flow/postfix.cr) | `hover.type` |  |
+| [language/flow/rescue_scope](fixtures/language/flow/rescue_scope.cr) | `completion.includes`, `definition`, `hover.type`, `references`, `rename` |  |
+| [language/flow/tuple_patterns](fixtures/language/flow/tuple_patterns.cr) | `hover.type` |  |
+| [language/flow/until](fixtures/language/flow/until.cr) | `completion.includes`, `definition`, `foldingRange`, `hover.type`, `references` |  |
+| [language/literals/boundaries](fixtures/language/literals/boundaries.cr) | `hover.type` |  |
+| [language/literals/collections](fixtures/language/literals/collections.cr) | `hover.type` |  |
+| [language/literals/escapes](fixtures/language/literals/escapes.cr) | `hover.type` |  |
+| [language/literals/interpolated_palette](fixtures/language/literals/interpolated_palette.cr) | `colorPresentation`, `definition`, `documentColor`, `hover.type`, `linkedEditingRange`, `references`, `rename` |  |
+| [language/literals/mixed](fixtures/language/literals/mixed.cr) | `hover.type` |  |
+| [language/literals/numbers](fixtures/language/literals/numbers.cr) | `hover.type` |  |
+| [language/literals/ranges](fixtures/language/literals/ranges.cr) | `hover.type` |  |
+| [language/literals/scalars](fixtures/language/literals/scalars.cr) | `hover.type` |  |
+| [language/literals/special_variables](fixtures/language/literals/special_variables.cr) | `hover.type` |  |
+| [language/literals/strings](fixtures/language/literals/strings.cr) | `definition`, `hover.type` |  |
+| [language/literals/token_change](fixtures/language/literals/token_change.cr) | `semanticTokensDelta` | `semanticTokensDelta` |
+| [language/macros/annotations](fixtures/language/macros/annotations.cr) | `hover.type` |  |
+| [language/macros/arity](fixtures/language/macros/arity.cr) | `definition`, `hover.type` | `hover.type` |
+| [language/macros/block_dispatch](fixtures/language/macros/block_dispatch.cr) | `definition`, `hover.type` |  |
+| [language/macros/builtins](fixtures/language/macros/builtins.cr) | `hover.type` |  |
+| [language/macros/deprecation](fixtures/language/macros/deprecation.cr) | `definition`, `diagnostic`, `hover.includes`, `hover.type` |  |
+| [language/macros/end_line](fixtures/language/macros/end_line.cr) | `definition`, `hover.type`, `signatureHelp.includes` |  |
+| [language/macros/expansion](fixtures/language/macros/expansion.cr) | `hover.type` |  |
+| [language/macros/flags](fixtures/language/macros/flags.cr) | `hover.type` |  |
+| [language/macros/generation](fixtures/language/macros/generation.cr) | `completion.includes`, `hover.type` |  |
+| [language/macros/hooks](fixtures/language/macros/hooks.cr) | `hover.type` |  |
+| [language/macros/late_hooks](fixtures/language/macros/late_hooks.cr) | `hover.type` |  |
+| [language/macros/metadata](fixtures/language/macros/metadata.cr) | `hover.type` |  |
+| [language/macros/named_overloads](fixtures/language/macros/named_overloads.cr) | `definition`, `documentSymbol.includes`, `hover.type`, `semanticTokensRange`, `signatureHelp.includes` | `hover.type` |
+| [language/macros/reflection](fixtures/language/macros/reflection.cr) | `definition`, `hover.type` |  |
+| [language/macros/verbatim](fixtures/language/macros/verbatim.cr) | `completion.includes`, `definition`, `hover.type`, `semanticTokens` |  |
+| [language/methods/block_contracts](fixtures/language/methods/block_contracts.cr) | `definition`, `hover.type`, `signatureHelp.includes` |  |
+| [language/methods/blocks](fixtures/language/methods/blocks.cr) | `hover.type` |  |
+| [language/methods/call_edges](fixtures/language/methods/call_edges.cr) | `incomingCalls`, `outgoingCalls`, `prepareCallHierarchy` | `outgoingCalls` |
+| [language/methods/class_storage](fixtures/language/methods/class_storage.cr) | `completion.includes`, `definition`, `hover.type` |  |
+| [language/methods/delegation](fixtures/language/methods/delegation.cr) | `completion.includes`, `definition`, `hover.type`, `inlayHint.includes`, `signatureHelp.activeParameter`, `signatureHelp.includes` |  |
+| [language/methods/direct_fields](fixtures/language/methods/direct_fields.cr) | `definition`, `documentHighlight`, `hover.type`, `references` |  |
+| [language/methods/dispatch](fixtures/language/methods/dispatch.cr) | `definition`, `definition.excludes`, `hover.type` |  |
+| [language/methods/documentation](fixtures/language/methods/documentation.cr) | `completion.documentation`, `definition`, `hover.documentation`, `hover.excludes` |  |
+| [language/methods/finalizer](fixtures/language/methods/finalizer.cr) | `definition`, `documentSymbol.includes`, `hover.type`, `incomingCalls`, `outgoingCalls`, `prepareCallHierarchy` |  |
+| [language/methods/format_named](fixtures/language/methods/format_named.cr) | `formatting`, `onTypeFormatting`, `rangeFormatting`, `rangesFormatting`, `willSaveWaitUntil` |  |
+| [language/methods/indexed_write](fixtures/language/methods/indexed_write.cr) | `definition`, `hover.type` |  |
+| [language/methods/inheritance](fixtures/language/methods/inheritance.cr) | `definition`, `hover.type` |  |
+| [language/methods/initialization](fixtures/language/methods/initialization.cr) | `hover.type` |  |
+| [language/methods/lifecycle](fixtures/language/methods/lifecycle.cr) | `definition`, `hover.type` |  |
+| [language/methods/named_contract](fixtures/language/methods/named_contract.cr) | `definition`, `hover.type`, `references`, `references.includes`, `rename`, `signatureHelp.activeParameter`, `signatureHelp.includes` |  |
+| [language/methods/named_dispatch](fixtures/language/methods/named_dispatch.cr) | `definition`, `hover.type` |  |
+| [language/methods/operators](fixtures/language/methods/operators.cr) | `hover.type` |  |
+| [language/methods/parameters](fixtures/language/methods/parameters.cr) | `definition`, `hover.type` |  |
+| [language/methods/procs](fixtures/language/methods/procs.cr) | `definition`, `hover.type`, `rename` |  |
+| [language/methods/rebind_highlights](fixtures/language/methods/rebind_highlights.cr) | `definition`, `documentHighlight` | `documentHighlight` |
+| [language/methods/rebind_references](fixtures/language/methods/rebind_references.cr) | `definition`, `references` | `references` |
+| [language/methods/rebind_rename](fixtures/language/methods/rebind_rename.cr) | `definition`, `rename` | `rename` |
+| [language/methods/recursion](fixtures/language/methods/recursion.cr) | `hover.type` |  |
+| [language/methods/reopening](fixtures/language/methods/reopening.cr) | `definition`, `hover.type` |  |
+| [language/methods/root_lookup](fixtures/language/methods/root_lookup.cr) | `definition`, `hover.type` |  |
+| [language/methods/scoped_yield](fixtures/language/methods/scoped_yield.cr) | `definition`, `hover.type` |  |
+| [language/methods/shadowed_call](fixtures/language/methods/shadowed_call.cr) | `definition`, `documentHighlight`, `hover.type`, `incomingCalls`, `moniker.same`, `outgoingCalls`, `prepareCallHierarchy`, `prepareRename`, `references`, `rename`, `semanticTokens` |  |
+| [language/methods/splats](fixtures/language/methods/splats.cr) | `hover.type` |  |
+| [language/methods/structs](fixtures/language/methods/structs.cr) | `hover.type` |  |
+| [language/methods/type_edges](fixtures/language/methods/type_edges.cr) | `subtypes`, `supertypes` | `supertypes` |
+| [language/methods/union_dispatch](fixtures/language/methods/union_dispatch.cr) | `definition`, `hover.type` | `hover.type` |
+| [language/methods/virtual_metaclass](fixtures/language/methods/virtual_metaclass.cr) | `completion.includes`, `definition`, `hover.type`, `prepareTypeHierarchy`, `subtypes`, `supertypes`, `workspaceSymbol.location` |  |
+| [language/methods/visibility](fixtures/language/methods/visibility.cr) | `completion.excludes`, `completion.includes`, `definition`, `hover.type` |  |
+| [language/primitives/assembly](fixtures/language/primitives/assembly.cr) | `definition`, `hover.type` |  |
+| [language/primitives/layout](fixtures/language/primitives/layout.cr) | `hover.type` |  |
+| [language/primitives/operands](fixtures/language/primitives/operands.cr) | `definition`, `hover.type`, `references`, `rename`, `semanticTokensRange` |  |
+| [language/primitives/pointers](fixtures/language/primitives/pointers.cr) | `definition`, `hover.type` |  |
+| [language/types/aliases](fixtures/language/types/aliases.cr) | `definition`, `hover.type` |  |
+| [language/types/autocast](fixtures/language/types/autocast.cr) | `hover.type` |  |
+| [language/types/constants](fixtures/language/types/constants.cr) | `definition`, `hover.type` |  |
+| [language/types/enums](fixtures/language/types/enums.cr) | `definition`, `documentSymbol.includes`, `hover.type` |  |
+| [language/types/generics](fixtures/language/types/generics.cr) | `hover.type` |  |
+| [language/types/grammar](fixtures/language/types/grammar.cr) | `hover.type` |  |
+| [language/types/reflection](fixtures/language/types/reflection.cr) | `hover.type` |  |
+| [language/types/remapping](fixtures/language/types/remapping.cr) | `completion.includes`, `definition`, `hover.type`, `implementation.includes`, `prepareCallHierarchy`, `prepareTypeHierarchy`, `subtypes`, `supertypes`, `typeDefinition` |  |
+| [language/types/restrictions](fixtures/language/types/restrictions.cr) | `hover.type` |  |
+| [language/types/specializations](fixtures/language/types/specializations.cr) | `completion.documentation`, `declaration`, `definition`, `documentSymbol.includes`, `foldingRange`, `hover.documentation`, `hover.type`, `moniker.same`, `references`, `rename`, `selectionRange`, `workspaceSymbol.location` | `hover.type` |
+| [language/types/unions](fixtures/language/types/unions.cr) | `hover.type` |  |
+| [language/types/variadic](fixtures/language/types/variadic.cr) | `hover.type` |  |
+| [local](fixtures/local.cr) | `definition`, `hover.type`, `references`, `rename` |  |
+| [navigation/arguments](fixtures/navigation/arguments.cr) | `definition`, `rename` |  |
+| [navigation/comments](fixtures/navigation/comments.cr) | `definition`, `references`, `rename` |  |
+| [navigation/constants](fixtures/navigation/constants.cr) | `definition`, `references.includes` |  |
+| [navigation/destructuring](fixtures/navigation/destructuring.cr) | `definition`, `references`, `rename` |  |
+| [navigation/docs](fixtures/navigation/docs.cr) | `definition`, `hover.documentation`, `hover.signature` |  |
+| [navigation/include](fixtures/navigation/include.cr) | `definition` |  |
+| [navigation/inheritance](fixtures/navigation/inheritance.cr) | `definition` |  |
+| [navigation/named_argument](fixtures/navigation/named_argument.cr) | `rename` |  |
+| [navigation/namespace](fixtures/navigation/namespace.cr) | `definition` |  |
+| [navigation/nested_blocks](fixtures/navigation/nested_blocks.cr) | `definition`, `rename` |  |
+| [navigation/overrides](fixtures/navigation/overrides.cr) | `definition`, `definition.excludes` |  |
+| [navigation/owner](fixtures/navigation/owner.cr) | `definition`, `references`, `rename` |  |
+| [navigation/shadowing](fixtures/navigation/shadowing.cr) | `references`, `references.excludes`, `rename` |  |
+| [navigation/specialization](fixtures/navigation/specialization.cr) | `completion.excludes`, `completion.includes`, `definition`, `typeDefinition` |  |
+| [navigation/unicode](fixtures/navigation/unicode.cr) | `definition`, `rename` |  |
+| [navigation/unresolved](fixtures/navigation/unresolved.cr) | `definition.empty` |  |
+| [navigation/visibility](fixtures/navigation/visibility.cr) | `completion.excludes`, `completion.includes` |  |
+| [overload](fixtures/overload.cr) | `definition`, `hover.type` |  |
+| [projects/catalog/main](fixtures/projects/catalog/main.cr) | `definition`, `references`, `rename` |  |
+| [projects/catalog/product](fixtures/projects/catalog/product.cr) |  |  |
+| [projects/dependency/main](fixtures/projects/dependency/main.cr) | `hover.type` | `hover.type` |
+| [projects/dependency/settings](fixtures/projects/dependency/settings.cr) |  |  |
+| [projects/document_diagnostics/amount](fixtures/projects/document_diagnostics/amount.cr) | `diagnostic.noErrors` |  |
+| [projects/document_diagnostics/main](fixtures/projects/document_diagnostics/main.cr) | `diagnostic`, `diagnostic.related` | `diagnostic.noErrors` |
+| [projects/file_privacy/main](fixtures/projects/file_privacy/main.cr) | `completion.visible`, `definition`, `hover.type` |  |
+| [projects/file_privacy/parcel](fixtures/projects/file_privacy/parcel.cr) | `completion.includes`, `definition` |  |
+| [projects/lenses/spec/price_spec](fixtures/projects/lenses/spec/price_spec.cr) | `codeLens` |  |
+| [projects/library_only/src/greetings](fixtures/projects/library_only/src/greetings.cr) | `definition` |  |
+| [projects/links/lib/blue shade](fixtures/projects/links/lib/blue shade.cr) |  |  |
+| [projects/links/lib/green](fixtures/projects/links/lib/green.cr) |  |  |
+| [projects/links/lib/red](fixtures/projects/links/lib/red.cr) |  |  |
+| [projects/links/main](fixtures/projects/links/main.cr) | `documentLink` | `documentLink` |
+| [projects/monikers/gate](fixtures/projects/monikers/gate.cr) |  |  |
+| [projects/monikers/main](fixtures/projects/monikers/main.cr) | `moniker.same`, `workspaceSymbol.location` |  |
+| [projects/multiple_targets/src/export](fixtures/projects/multiple_targets/src/export.cr) | `definition` |  |
+| [projects/multiple_targets/src/import](fixtures/projects/multiple_targets/src/import.cr) | `definition` |  |
+| [projects/multiple_targets/src/shared](fixtures/projects/multiple_targets/src/shared.cr) |  |  |
+| [projects/push/main](fixtures/projects/push/main.cr) | `publishDiagnostics` | `publishDiagnostics.empty` |
+| [projects/quick_fix/main](fixtures/projects/quick_fix/main.cr) | `codeAction.fix` |  |
+| [projects/relative/main](fixtures/projects/relative/main.cr) | `completion.excludes`, `completion.includes`, `definition` |  |
+| [projects/relative/models/product](fixtures/projects/relative/models/product.cr) |  |  |
+| [projects/require_once/main](fixtures/projects/require_once/main.cr) | `definition`, `references`, `rename` |  |
+| [projects/require_once/parts/base](fixtures/projects/require_once/parts/base.cr) |  |  |
+| [projects/require_once/parts/extension](fixtures/projects/require_once/parts/extension.cr) |  |  |
+| [projects/single_target/src/main](fixtures/projects/single_target/src/main.cr) | `definition`, `references`, `rename` |  |
+| [projects/single_target/src/product](fixtures/projects/single_target/src/product.cr) |  |  |
+| [projects/typed_catalog/spec/catalog_spec](fixtures/projects/typed_catalog/spec/catalog_spec.cr) | `codeLens`, `definition`, `documentLink`, `moniker.same`, `outgoingCalls`, `references`, `rename` |  |
+| [projects/typed_catalog/src/catalog](fixtures/projects/typed_catalog/src/catalog.cr) | `incomingCalls` |  |
+| [projects/wildcard/main](fixtures/projects/wildcard/main.cr) | `definition` |  |
+| [projects/wildcard/widgets/button](fixtures/projects/wildcard/widgets/button.cr) |  |  |
+| [projects/wildcard/widgets/icons/icon](fixtures/projects/wildcard/widgets/icons/icon.cr) |  |  |
+| [projects/workspace_diagnostics/amount](fixtures/projects/workspace_diagnostics/amount.cr) | `workspaceDiagnostic.noErrors` |  |
+| [projects/workspace_diagnostics/main](fixtures/projects/workspace_diagnostics/main.cr) | `workspaceDiagnostic` | `workspaceDiagnostic.noErrors` |
+| [protocol/calls](fixtures/protocol/calls.cr) | `diagnostic.empty`, `inlayHint.includes`, `prepareCallHierarchy`, `signatureHelp.activeParameter`, `signatureHelp.includes` |  |
+| [protocol/colors](fixtures/protocol/colors.cr) | `colorPresentation`, `documentColor` | `documentColor` |
+| [protocol/errors](fixtures/protocol/errors.cr) | `diagnostic` |  |
+| [protocol/format_events](fixtures/protocol/format_events.cr) | `onTypeFormatting`, `willSaveWaitUntil` |  |
+| [protocol/format_string](fixtures/protocol/format_string.cr) | `formatting`, `rangeFormatting` |  |
+| [protocol/formatting](fixtures/protocol/formatting.cr) | `formatting`, `rangeFormatting`, `rangesFormatting` |  |
+| [protocol/hierarchy](fixtures/protocol/hierarchy.cr) | `incomingCalls`, `outgoingCalls`, `semanticTokensDelta`, `semanticTokensRange`, `subtypes`, `supertypes` |  |
+| [protocol/implementations](fixtures/protocol/implementations.cr) | `definition`, `implementation.includes`, `typeDefinition` |  |
+| [protocol/inline](fixtures/protocol/inline.cr) | `inlineCompletion`, `inlineCompletion.automatic`, `inlineValue` |  |
+| [protocol/linked](fixtures/protocol/linked.cr) | `linkedEditingRange` |  |
+| [protocol/monikers](fixtures/protocol/monikers.cr) | `moniker.different`, `moniker.same` |  |
+| [protocol/outline](fixtures/protocol/outline.cr) | `declaration`, `definition`, `documentSymbol.includes`, `prepareCallHierarchy`, `prepareTypeHierarchy`, `semanticTokens`, `typeDefinition`, `workspaceSymbol` |  |
+| [protocol/ranges](fixtures/protocol/ranges.cr) | `documentHighlight`, `foldingRange`, `inlayHint.includes`, `prepareRename`, `selectionRange`, `semanticTokens` |  |
+| [protocol/save_clean](fixtures/protocol/save_clean.cr) | `willSaveWaitUntil.unchanged` |  |
+| [protocol/search_items](fixtures/protocol/search_items.cr) | `completion.documentation`, `workspaceSymbol.location` |  |
+| [protocol/token_comment](fixtures/protocol/token_comment.cr) | `semanticTokensDelta` | `semanticTokensDelta` |
+| [protocol/token_literal](fixtures/protocol/token_literal.cr) | `semanticTokensDelta` | `semanticTokensDelta` |
+| [recovery/block](fixtures/recovery/block.cr) | `hover.type` | `hover.type` |
+| [recovery/generic](fixtures/recovery/generic.cr) | `documentSymbol.includes` | `documentSymbol.includes` |
+| [recovery/interpolation](fixtures/recovery/interpolation.cr) | `semanticTokensDelta` | `semanticTokensDelta` |
+| [recovery/macro](fixtures/recovery/macro.cr) | `outgoingCalls` | `outgoingCalls` |
+| [recovery/string](fixtures/recovery/string.cr) | `signatureHelp.includes` | `signatureHelp.includes` |
+| [uncalled](fixtures/uncalled.cr) | `definition`, `hover.type` |  |

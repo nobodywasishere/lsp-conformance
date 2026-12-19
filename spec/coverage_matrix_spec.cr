@@ -31,6 +31,22 @@ describe CoverageMatrix do
     matrix.should contain("| `workspace/textDocumentContent` | request | 0 | 0 | Lifecycle: virtual document |")
   end
 
+  it "indexes each file and distinguishes baseline assertions from edit expectations" do
+    inventory = CoverageMatrix.new.render.partition("## Language examples by editor feature").last
+    files = Project.load_all.flat_map(&.files)
+    inventory.lines.count(&.starts_with?("| [")).should eq(files.size)
+    inventory.should contain("| [errors/ambiguous_cast](fixtures/errors/ambiguous_cast.cr) | `diagnostic` | `diagnostic.noErrors` |")
+    inventory.should contain("| [recovery/string](fixtures/recovery/string.cr) | `signatureHelp.includes` | `signatureHelp.includes` |")
+  end
+
+  it "exercises every scored method in language, project, error or recovery examples" do
+    files = Project.load_all.flat_map(&.files)
+    examples = files.select { |file| file.path.split('/')[1].in?("language", "projects", "errors", "recovery") }
+    all = files.flat_map(&.checks).map(&.feature).uniq!
+    exercised = examples.flat_map(&.checks).map(&.feature).uniq!
+    (all - exercised).should be_empty
+  end
+
   it "rejects a different edition or incomplete reference navigation" do
     matrix = CoverageMatrix.new
     expect_raises(Exception, /1.22/) { matrix.verify_reference("release/1.21") }
