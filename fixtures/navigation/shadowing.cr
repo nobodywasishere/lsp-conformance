@@ -4,7 +4,7 @@ def print_left(value : String) : Nil
   #    ^ label: usage
   #    ^ references: left, usage
   #    ^ references.excludes: right
-  #    ^ rename: input -> left=value input, usage
+  #    ^ rename: input -> left=value input, usage | left, usage
 end
 
 def print_right(value : Int32) : Nil

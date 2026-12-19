@@ -97,6 +97,15 @@ example, `rename: guest -> parameter=name guest, usage` expects the external
 argument name `name` to stay available to callers. See
 [arguments.cr](fixtures/navigation/arguments.cr).
 
+Separate complete alternatives with `|` when more than one edit set is
+valid. For example, [named_argument.cr](fixtures/navigation/named_argument.cr)
+uses `rename: guest -> parameter=name guest, usage | parameter, usage, caller`.
+The first option preserves the external name `name` and renames the local
+parameter to `guest`. The second changes both names and updates the named
+caller to `guest:`. The response must match one whole option exactly.
+These checks cover the fixture's callers only; changing an external name
+can still break callers outside the workspace.
+
 ### Multiple files
 
 Put related `.cr` files in `fixtures/projects/<name>/`. Their relative paths
