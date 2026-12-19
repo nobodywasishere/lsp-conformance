@@ -29,7 +29,8 @@ module Matcher
       hover(check, result["contents"])
     when "completion"
       items = result.as_a? || result["items"].as_a
-      check.match_set(items.map(&.["label"].as_s), check.names)
+      labels = items.map { |item| EditorResults.display_name(item["label"].as_s) }
+      check.match_set(labels, check.names)
     when "rename"
       TextEdits.rename(check, result, documents)
     else
@@ -98,6 +99,18 @@ module Matcher
   end
 
   private def self.expanded_type(type)
+    unless type.includes?('"') || type.includes?('\'')
+      type = type.gsub(/\s*,\s*/, ", ").gsub(/\s*\|\s*/, " | ")
+    end
+
+    if fixed = type.match(/\A([A-Z]\w*(?:::[A-Z]\w*)*)\[(\d+)\]\z/)
+      return "StaticArray(#{fixed[1]}, #{fixed[2]})"
+    end
+
+    if pointer = type.match(/\A([A-Z]\w*(?:::[A-Z]\w*)*)\*\z/)
+      return "Pointer(#{pointer[1]})"
+    end
+
     # Do not treat a named tuple or a quoted key as a positional tuple.
     if type.includes?('{') && type.matches?(/\A[\w\s{},()]+\z/)
       return type.gsub("{", "Tuple(").gsub("}", ")").gsub(/,\s*/, ", ")

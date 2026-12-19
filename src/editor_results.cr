@@ -9,7 +9,8 @@ module EditorResults
   def self.judge(check : Check, result : JSON::Any, doc : Document?, caps : JSON::Any?) : String
     case check.feature
     when "documentSymbol"
-      check.match_set(symbol_names(result), check.names)
+      names = symbol_names(result).map { |name| display_name(name) }
+      check.match_set(names, check.names)
     when "workspaceSymbol", "prepareCallHierarchy", "prepareTypeHierarchy",
          "incomingCalls", "outgoingCalls", "supertypes", "subtypes"
       hierarchy(check, result)
@@ -33,10 +34,16 @@ module EditorResults
              when "outgoingCalls" then entry["to"]
              else                      entry
              end
-      item["name"].as_s
+      display_name(item["name"].as_s)
     end
 
     status(names.empty?, names.includes?(check.expected))
+  end
+
+  # Some outlines and hierarchy items include a method's parameters.
+  # Keep any owner qualification and instance/class separator intact.
+  def self.display_name(name : String) : String
+    name.sub(/\A([\p{L}_][\p{L}\p{N}_]*[?!]?)\(.*\)\z/, "\\1")
   end
 
   private def self.status(empty, matched)
@@ -70,7 +77,7 @@ module EditorResults
       return "missing"
     end
 
-    index = result["activeSignature"]?.try(&.as_i) || 0
+    index = result["activeSignature"]?.try(&.as_i?) || 0
     active = signatures[index.in?(0...signatures.size) ? index : 0]
 
     if check.operator == "includes"
@@ -112,12 +119,30 @@ module EditorResults
         return "wrong"
       end
 
-      span(result["range"]? || result) == target(doc, check.expected) ? "pass" : "wrong"
+      expected = target(doc, check.expected)
+      if result["defaultBehavior"]? == true && !result["range"]?
+        return default_identifier(doc, check) == expected ? "pass" : "wrong"
+      end
+
+      span(result["range"]? || result) == expected ? "pass" : "wrong"
     when "selectionRange"
       selection(check, result, doc)
     else
       folding(check, result, doc)
     end
+  end
+
+  private def self.default_identifier(doc, check)
+    line = doc.current_text.lines[check.line]
+    line.scan(/[\p{L}_][\p{L}\p{N}_]*/) do |match|
+      start = line[0...match.begin].to_utf16.size
+      finish = start + match[0].to_utf16.size
+      if check.character.in?(start...finish)
+        return { {check.line, start}, {check.line, finish} }
+      end
+    end
+
+    nil
   end
 
   private def self.folding(check, result, doc)

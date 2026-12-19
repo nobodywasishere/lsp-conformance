@@ -83,7 +83,7 @@ declared after their uses. They replace numeric definition line numbers.
 | `typeDefinition: klass` | Type definition locations for the expression |
 | `implementation.includes: derived` | Implementations include the labeled declaration |
 | `documentHighlight: binding, use` | Exact identifier spans in this file |
-| `prepareRename: use` | Exact identifier range, with or without a placeholder |
+| `prepareRename: use` | Exact identifier range, placeholder range or matching client default word |
 | `selectionRange: use` | Nested selection chain contains this identifier span |
 | `foldingRange: finish` | Fold starts on the cursor line and ends at the label; a closing `end` can remain visible |
 | `signatureHelp.activeParameter: 1` | Second parameter of the active signature (zero-based) |
@@ -113,7 +113,10 @@ one unambiguous label on its first line. References still use exact starts.
 Hover sections are a convention for testing common server output; LSP
 doesn't specify a Crystal type field. Hover type checks accept equivalent
 simple union and nilable spellings, positional tuple braces and simple
-proc arrows. They do not resolve arbitrary aliases or evaluate Crystal.
+proc arrows, `Int32[2]` and `UInt8*`. They do not resolve arbitrary aliases
+or evaluate Crystal. A hover that only repeats an assignment does not
+establish the inferred type. Name checks accept trailing parameter lists
+on method labels while preserving owner qualification and `?` or `!`.
 
 Document-local range checks require labels in the same file. Put an
 inlay hint marker on the insertion point, e.g. just after a local name.

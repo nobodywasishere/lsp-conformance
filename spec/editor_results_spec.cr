@@ -14,6 +14,15 @@ private def score(key : String, expected : String, response, offset : Int32 = 0)
 end
 
 describe EditorResults do
+  it "accepts display parameters on symbols without confusing receiver or suffix" do
+    items = [{name: "paint(color : String)"}]
+    score("documentSymbol.includes", "paint", items).should eq("pass")
+    score("outgoingCalls", "paint", [{to: items.first}]).should eq("pass")
+    score("incomingCalls", "paint", [{from: {name: "paint?()"}}]).should eq("wrong")
+    score("workspaceSymbol", "paint", [{name: "Brush.paint()"}]).should eq("wrong")
+    score("completion.includes", "paint", [{label: "paint(color)"}]).should eq("pass")
+  end
+
   it "matches flat and nested symbols, hierarchy items and workspace queries" do
     symbols = [{name: "Outer", children: [{name: "Inner"}]}]
     score("documentSymbol", "Inner, Outer", symbols).should eq("pass")
@@ -43,7 +52,9 @@ describe EditorResults do
     outer = {start: {line: 1, character: 0}, end: {line: 2, character: 3}}
     score("prepareRename", "name", range, 1).should eq("pass")
     score("prepareRename", "name", {range: range, placeholder: "xy"}, 1).should eq("pass")
-    score("prepareRename", "name", {defaultBehavior: true}, 1).should eq("wrong")
+    score("prepareRename", "name", {defaultBehavior: true}, 1).should eq("pass")
+    score("prepareRename", "last", {defaultBehavior: true}, 1).should eq("wrong")
+    score("prepareRename", "name", {defaultBehavior: false}, 1).should eq("wrong")
     score("documentHighlight", "name", [{range: range}], 1).should eq("pass")
     score("documentHighlight", "name", [{range: outer}], 1).should eq("wrong")
     score("selectionRange", "name", [{range: range, parent: {range: outer}}], 1).should eq("pass")

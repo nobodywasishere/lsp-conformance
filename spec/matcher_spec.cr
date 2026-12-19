@@ -7,6 +7,21 @@ private def judge(key : String, expected : String, payload : String) : String
 end
 
 describe Matcher do
+  it "preserves fixed-array sizes and pointer element types across shorthand spellings" do
+    array = {contents: "matrix : Int32[2]"}.to_json
+    judge("hover.type", "StaticArray(Int32, 2)", array).should eq("pass")
+    judge("hover.type", "StaticArray(Int32, 3)", array).should eq("wrong")
+    pointer = {contents: "ptr : LibC::Char*"}.to_json
+    judge("hover.type", "Pointer(LibC::Char)", pointer).should eq("pass")
+    judge("hover.type", "Pointer(Char)", pointer).should eq("wrong")
+  end
+
+  it "accepts spacing differences in generic type arguments" do
+    result = {contents: "value : Hash(String,Array(Int32|Nil))"}.to_json
+    judge("hover.type", "Hash(String, Array(Int32 | Nil))", result).should eq("pass")
+    judge("hover.type", "Hash(String, Array(Int32))", result).should eq("wrong")
+  end
+
   it "expands positional tuples and simple proc arrows without losing argument order" do
     tuple = {contents: "pair : {Char, {Int32,Int32}, Bool}"}.to_json
     judge("hover.type", "Tuple(Char, Tuple(Int32, Int32), Bool)", tuple).should eq("pass")

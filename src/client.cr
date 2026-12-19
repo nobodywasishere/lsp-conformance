@@ -49,7 +49,7 @@ class Client
           moniker:            {dynamicRegistration: false},
           inlineValue:        {dynamicRegistration: false},
           inlineCompletion:   {dynamicRegistration: false},
-          rename:             {prepareSupport: true},
+          rename:             {prepareSupport: true, prepareSupportDefaultBehavior: 1},
           declaration:        {linkSupport: true},
           typeDefinition:     {linkSupport: true},
           implementation:     {linkSupport: true},
