@@ -1,6 +1,7 @@
 require "./runner"
 require "./wire_examples"
 require "./wire_run"
+require "./lifecycle_run"
 require "option_parser"
 
 verbose = false
@@ -8,6 +9,7 @@ validate = false
 check_only = false
 server_logs = false
 wire = false
+lifecycle = false
 
 OptionParser.parse do |options|
   options.banner = "Usage: lsp-conformance [options] [server ...]"
@@ -15,6 +17,7 @@ OptionParser.parse do |options|
   options.on("--validate", "Validate fixtures without starting any servers") { validate = true }
   options.on("--check", "Run baseline and semantic checks without timing rounds") { check_only = true }
   options.on("--wire", "Probe LSP response shapes separately from semantic scores") { wire = true }
+  options.on("--lifecycle", "Exercise registrations and workspace lifecycle events") { lifecycle = true }
   options.on("--server-logs", "Show server stderr prefixed by server name") { server_logs = true }
 
   options.on("-h", "--help", "Show this help") do
@@ -87,9 +90,13 @@ names.each do |name|
 
   command = [File.expand_path(executable)] + command.skip(1)
 
-  if wire
+  if wire || lifecycle
     begin
-      WireRun.run(name, command, verbose, server_logs)
+      if lifecycle
+        LifecycleRun.run(name, command, server_logs)
+      else
+        WireRun.run(name, command, verbose, server_logs)
+      end
     rescue ex
       STDERR.puts "#{name}: #{ex.message}"
       failed = true
@@ -105,7 +112,7 @@ names.each do |name|
   end
 end
 
-if wire
+if wire || lifecycle
   exit(failed ? 1 : 0)
 end
 
