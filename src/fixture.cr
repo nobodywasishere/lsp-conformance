@@ -1,9 +1,11 @@
-require "./check"
+require "./semantic_edit"
 
 class Fixture
   getter path : String
   getter text : String
   getter checks = [] of Check
+  getter after_checks = [] of Check
+  getter edit : SemanticEdit?
   getter labels = {} of String => Label
   getter project : String
 
@@ -35,7 +37,7 @@ class Fixture
   private def parse_marker(body, code, line, column)
     key, _, value = body.partition(':')
 
-    if value.blank?
+    if value.blank? && key.strip != "edit"
       raise "Expected assertion: value"
     end
 
@@ -44,10 +46,27 @@ class Fixture
     end
 
     position = code[0, column].to_utf16.size
-    check = Check.new(line, position, key.strip, value.strip)
+
+    if key.strip == "edit"
+      if @edit || !body.includes?(':')
+        raise "Expected one edit: replacement"
+      end
+
+      @edit = SemanticEdit.new(line, position, code[column..], value.strip)
+      return
+    end
+
+    assertion = key.strip.lchop("after.")
+    check = Check.new(line, position, assertion, value.strip)
     check.validate(code[column..])
 
-    if check.assertion == "label"
+    if key.starts_with?("after.")
+      if assertion == "label"
+        raise "Labels must be stable across edits"
+      end
+
+      after_checks << check
+    elsif check.assertion == "label"
       add_label(check, code, column)
     else
       checks << check
@@ -109,6 +128,7 @@ class Project
   end
 
   private def validate_labels(group)
+    validate_edit(group)
     labels = Set(String).new
 
     group.each do |file|
@@ -120,13 +140,48 @@ class Project
     end
 
     group.each do |file|
-      file.checks.select(&.location_check?).each do |check|
+      (file.checks + file.after_checks).select(&.location_check?).each do |check|
         check.names.each do |key|
           unless labels.includes?(key)
             raise "#{file.path}:#{check.line + 1}: unresolved label #{key}"
           end
         end
       end
+    end
+  end
+
+  private def validate_edit(group)
+    sources = group.select(&.edit)
+    queries = group.select { |file| !file.after_checks.empty? }
+
+    if sources.empty? && queries.empty?
+      return
+    end
+
+    if sources.size != 1 || group.sum(&.after_checks.size) != 1
+      raise "Expected one edit and one after assertion per fixture"
+    end
+
+    validate_pair(sources.first, queries.first)
+  rescue ex
+    raise "#{group.first.path}: #{ex.message}"
+  end
+
+  private def validate_pair(source, query)
+    edit = source.edit || raise "Missing edit"
+    target = query.after_checks.first
+    before = target.baseline(query.checks)
+
+    if source == query && edit.line == target.line && edit.column <= target.character
+      raise "#{source.path}: query must be outside the edited suffix"
+    end
+
+    if source.labels.values.any? { |label| label.line == edit.line && label.column + label.width > edit.column }
+      raise "#{source.path}: labels must be outside the edited suffix"
+    end
+
+    if before.feature == "rename" && before.replacement != target.replacement
+      raise "#{query.path}: rename must request the same new name before and after"
     end
   end
 end

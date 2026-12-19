@@ -22,6 +22,22 @@ struct Check
     assertion.partition('.').first
   end
 
+  def baseline(checks : Array(Check)) : Check
+    matches = checks.select do |check|
+      check.line == line && check.character == character && check.feature == feature
+    end
+
+    if matches.size != 1
+      raise "Expected one baseline #{feature} at line #{line + 1}, column #{character}"
+    end
+
+    if matches.first == self
+      raise "After assertion must differ from baseline"
+    end
+
+    matches.first
+  end
+
   def operator : String
     assertion.rpartition('.').last
   end
