@@ -12,9 +12,21 @@ module Matcher
     when "completion"
       items = result.as_a? || result["items"].as_a
       check.match_set(items.map(&.["label"].as_s), check.names)
+    when "rename"
+      actual = edits(result)
+
+      if actual.empty?
+        return "missing"
+      end
+
+      matched = check.rename_options.any? do |option|
+        actual.to_set == targets(documents, option.keys, option).to_set
+      end
+
+      matched ? "pass" : "wrong"
     else
-      actual = check.feature == "rename" ? edits(result) : locations(result)
-      wanted = check.location_check? ? targets(documents, check) : [] of String
+      actual = locations(result)
+      wanted = check.location_check? ? targets(documents, check.names) : [] of String
       check.match_set(actual, wanted)
     end
   end
@@ -119,15 +131,15 @@ module Matcher
     end
   end
 
-  private def self.targets(documents, check)
-    check.names.map do |name|
+  private def self.targets(documents, names, replacements = nil)
+    names.map do |name|
       doc = documents.find(&.labels.has_key?(name)) || raise "Unresolved label #{name}"
       label = doc.labels[name]
       line = label.line + doc.offset
       position = "#{doc.uri}:#{line}:#{label.column}"
 
-      if check.feature == "rename"
-        position += "-#{line}:#{label.column + label.width}=#{check.replacement_for(name)}"
+      if replacements
+        position += "-#{line}:#{label.column + label.width}=#{replacements[name]}"
       end
 
       position

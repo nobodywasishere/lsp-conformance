@@ -44,7 +44,7 @@ struct Check
 
   def names : Array(String)
     if feature == "rename"
-      rename_targets.map(&.partition('=').first.strip)
+      rename_options.flat_map(&.keys).uniq!
     else
       expected.split(',').map(&.strip)
     end
@@ -54,20 +54,30 @@ struct Check
     expected.partition("->").first.strip
   end
 
-  private def rename_targets
-    expected.partition("->").last.split(',').map(&.strip)
-  end
+  # Each alternative describes a complete workspace edit. Keep overrides
+  # local to their alternative, even when the same label occurs in both.
+  def rename_options : Array(Hash(String, String))
+    expected.partition("->").last.split('|').map do |option|
+      targets = {} of String => String
 
-  def replacement_for(name : String) : String
-    rename_targets.each do |entry|
-      key, separator, value = entry.partition('=')
+      option.split(',').each do |entry|
+        name, separator, value = entry.strip.partition('=')
+        name = name.strip
+        text = separator.empty? ? replacement : value.strip
 
-      if key.strip == name && !separator.empty?
-        return value.strip
+        if !name.matches?(/\A[a-zA-Z_]\w*\z/) || text.empty? || text.includes?('=')
+          raise "Invalid rename target #{entry}"
+        end
+
+        if targets.has_key?(name)
+          raise "Duplicate rename target #{name}"
+        end
+
+        targets[name] = text
       end
-    end
 
-    replacement
+      targets
+    end
   end
 
   def validate(source : String) : Nil
@@ -103,13 +113,7 @@ struct Check
       raise "Expected new_name -> labels"
     end
 
-    rename_targets.each do |entry|
-      unless entry.matches?(/\A\w+(\s*=\s*[^=,\s][^=,]*)?\z/)
-        raise "Invalid rename target #{entry}"
-      end
-    end
-
-    validate_names
+    rename_options
   end
 
   private def validate_names

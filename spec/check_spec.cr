@@ -18,8 +18,27 @@ describe Check do
 
     check.names.should eq(["parameter", "use"])
     check.replacement.should eq("guest")
-    check.replacement_for("parameter").should eq("name guest")
-    check.replacement_for("use").should eq("guest")
+    check.rename_options.should eq([{"parameter" => "name guest", "use" => "guest"}])
+  end
+
+  it "validates labels across all complete rename alternatives" do
+    check = Check.new(0, 0, "rename", "guest -> arg=name guest, use | arg, use, call")
+    check.validate("name")
+    check.names.should eq(["arg", "use", "call"])
+    check.rename_options.last.should eq({"arg" => "guest", "use" => "guest", "call" => "guest"})
+
+    file = Fixture.new("a.cr", "x = 1\n# @0 label: x\n# @0 rename: y -> x | x, unknown")
+    expect_raises(Exception, /unresolved label unknown/) do
+      Project.new("", [file]).validate
+    end
+  end
+
+  it "rejects empty alternatives, duplicate targets and malformed overrides" do
+    ["a |", "| a", "a || b", "a | b, b", "a | b=", "a | b=c=d"].each do |targets|
+      expect_raises(Exception, /rename target/) do
+        Check.new(0, 0, "rename", "guest -> #{targets}").validate("name")
+      end
+    end
   end
 
   it "distinguishes empty assertions from named locations" do

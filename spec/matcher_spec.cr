@@ -137,6 +137,32 @@ describe Matcher do
     Matcher.judge(check, both, [doc]).should eq("wrong")
   end
 
+  it "accepts either complete parameter rename and rejects partial or mixed edits" do
+    labels = {"arg" => Label.new(0, 0, 4), "use" => Label.new(1, 0, 4), "call" => Label.new(2, 0, 4)}
+    doc = Document.new("a.cr", "file:///a", "name\nname\nname", [] of Check, labels)
+    check = Check.new(1, 0, "rename", "guest -> arg=name guest, use | arg, use, call")
+    edits = (0..2).map do |line|
+      range = {start: {line: line, character: 0}, end: {line: line, character: 4}}
+      {range: range, newText: "guest"}
+    end
+    preserved = edits.first.merge(newText: "name guest")
+    arg, usage, call = edits
+
+    cases = [
+      {[usage, preserved], "pass"},
+      {[call, arg, usage], "pass"},
+      {[arg, usage], "wrong"},
+      {[preserved, usage, call], "wrong"},
+      {[preserved, usage, usage], "wrong"},
+      {edits.first(0), "missing"},
+    ]
+
+    cases.each do |(changes, status)|
+      result = JSON.parse({changes: {doc.uri => changes}}.to_json)
+      Matcher.judge(check, result, [doc]).should eq(status)
+    end
+  end
+
   it "checks exact rename ranges and replacements in both workspace edit forms" do
     labels = {"arg" => Label.new(0, 0, 1)}
     doc = Document.new("a.cr", "file:///a", "x", [] of Check, labels)
