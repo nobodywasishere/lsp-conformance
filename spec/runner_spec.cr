@@ -3,6 +3,21 @@ require "../src/runner"
 require "./support/server"
 
 describe Report do
+  it "excludes inconclusive evidence from denominators while keeping it visible in totals" do
+    with_client do |client|
+      suite = Suite.new(client, JSON.parse("{}"), [] of Document, false)
+      suite.counts["unobserved"] = 1
+      suite.features["publishDiagnostics"]["unobserved"] = 1
+      report = Report.new(check_only: true)
+      report.add("one", suite, 1.0, 0, 0)
+      output = IO::Memory.new
+      report.print(output)
+      output.to_s.should contain("| Unsupported | Unobserved | Init ms |")
+      output.to_s.should contain("| one | 0 | 0 | 0 | 0 | 1 | 1.0 |")
+      output.to_s.should contain("| textDocument/publishDiagnostics | 1 unobserved |")
+    end
+  end
+
   it "shows one method row across workspaces with separate denominators for each server" do
     with_client do |client|
       report = Report.new(verbose: true, check_only: true)

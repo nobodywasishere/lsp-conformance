@@ -234,7 +234,8 @@ The edit and query may live in different files within a project, as in
 
 ## Reading the tables
 
-By default each table has one row per server. `-v` or `--verbose` separates
+The summary, timing and freshness tables default to one row per server.
+The method table keeps one column per server. `-v` or `--verbose` separates
 the standalone workspace and each isolated project, prints individual
 assertions and shows each semantic edit and undo. Both modes run the same
 checks in the same workspaces.
@@ -247,14 +248,17 @@ RSS is the highest sampled value across sessions.
 - **Missing** means null or empty. **Wrong** means a nonempty response
   failed the check or the server returned a request error. **Unsupported**
   means the capability wasn't advertised
-  at initialization. Dynamic registration isn't handled.
+  at initialization. Dynamic registration isn't handled. **Unobserved**
+  means the runner lacked evidence to evaluate a push or quick-fix check.
+  This column appears only when needed.
 
 The first table scores one full pass over the fixtures. **Init** measures
 launch through the `initialize` response. **First query** starts at the first
 `didOpen` and ends at the first supported query's response. This captures
 indexing that blocks that answer. Background indexing can continue afterward.
 
-The second table excludes that first pass. Documents stay open for two phases:
+The timing table excludes that first pass, push notifications and quick
+fixes. Documents stay open for two phases:
 
 - **Warm:** repeat the suite 16 times without changing the documents.
 - **Edit:** repeat it 16 more times, timing each `didChange` through the
@@ -270,7 +274,8 @@ For example, seven supported checks yield 112 samples per phase.
 ### Freshness after semantic edits
 
 After the warm and line-shift benchmarks, the runner rechecks the original
-answer. If the server lacks the feature or change support, or the response
+answer. For push diagnostics it uses the observed baseline and waits for
+new notifications after each edit. If the server lacks the feature or change support, or the response
 doesn't uniquely match the original expectation, it skips that scenario.
 
 The runner sends one unsaved change, queries immediately, then retries
