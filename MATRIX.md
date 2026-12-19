@@ -172,8 +172,8 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/hover` | request | 333 | 14 |  |
 | `textDocument/implementation` | request | 4 | 0 |  |
 | `textDocument/inlayHint` | request | 3 | 0 |  |
-| `textDocument/inlineCompletion` | request | 2 | 0 |  |
-| `textDocument/inlineValue` | request | 2 | 0 |  |
+| `textDocument/inlineCompletion` | request | 3 | 0 |  |
+| `textDocument/inlineValue` | request | 3 | 0 |  |
 | `textDocument/linkedEditingRange` | request | 4 | 0 |  |
 | `textDocument/moniker` | request | 8 | 0 |  |
 | `textDocument/onTypeFormatting` | request | 2 | 0 |  |
