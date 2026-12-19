@@ -134,8 +134,8 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `$/logTrace` | notification | 0 | 0 | Lifecycle: trace levels |
 | `$/progress` | notification | 0 | 0 | Diagnostic partial results and work done |
 | `$/setTrace` | notification | 0 | 0 | Lifecycle: trace levels |
-| `callHierarchy/incomingCalls` | request | 1 | 0 |  |
-| `callHierarchy/outgoingCalls` | request | 1 | 0 |  |
+| `callHierarchy/incomingCalls` | request | 2 | 0 |  |
+| `callHierarchy/outgoingCalls` | request | 2 | 0 |  |
 | `client/registerCapability` | request | 0 | 0 | Callback handling |
 | `client/unregisterCapability` | request | 0 | 0 | Callback handling |
 | `codeAction/resolve` | request | 0 | 0 | Conditional resolution |
@@ -155,46 +155,46 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/codeAction` | request | 1 | 0 |  |
 | `textDocument/codeLens` | request | 2 | 0 |  |
 | `textDocument/colorPresentation` | request | 2 | 0 |  |
-| `textDocument/completion` | request | 22 | 1 |  |
+| `textDocument/completion` | request | 23 | 1 |  |
 | `textDocument/declaration` | request | 1 | 0 |  |
-| `textDocument/definition` | request | 98 | 3 |  |
+| `textDocument/definition` | request | 104 | 3 |  |
 | `textDocument/diagnostic` | request | 6 | 2 |  |
 | `textDocument/didChange` | notification | 0 | 0 | Edit and undo |
 | `textDocument/didClose` | notification | 0 | 0 | Session only |
 | `textDocument/didOpen` | notification | 0 | 0 | Session only |
 | `textDocument/didSave` | notification | 0 | 0 | Save notification only |
 | `textDocument/documentColor` | request | 3 | 1 |  |
-| `textDocument/documentHighlight` | request | 4 | 0 |  |
+| `textDocument/documentHighlight` | request | 5 | 0 |  |
 | `textDocument/documentLink` | request | 2 | 1 |  |
 | `textDocument/documentSymbol` | request | 4 | 1 |  |
 | `textDocument/foldingRange` | request | 2 | 0 |  |
 | `textDocument/formatting` | request | 2 | 0 |  |
-| `textDocument/hover` | request | 304 | 11 |  |
+| `textDocument/hover` | request | 311 | 12 |  |
 | `textDocument/implementation` | request | 2 | 0 |  |
 | `textDocument/inlayHint` | request | 2 | 0 |  |
 | `textDocument/inlineCompletion` | request | 2 | 0 |  |
 | `textDocument/inlineValue` | request | 2 | 0 |  |
 | `textDocument/linkedEditingRange` | request | 2 | 0 |  |
-| `textDocument/moniker` | request | 5 | 0 |  |
+| `textDocument/moniker` | request | 6 | 0 |  |
 | `textDocument/onTypeFormatting` | request | 2 | 0 |  |
-| `textDocument/prepareCallHierarchy` | request | 2 | 0 |  |
-| `textDocument/prepareRename` | request | 1 | 0 |  |
-| `textDocument/prepareTypeHierarchy` | request | 1 | 0 |  |
+| `textDocument/prepareCallHierarchy` | request | 3 | 0 |  |
+| `textDocument/prepareRename` | request | 2 | 0 |  |
+| `textDocument/prepareTypeHierarchy` | request | 2 | 0 |  |
 | `textDocument/publishDiagnostics` | notification | 1 | 1 |  |
 | `textDocument/rangeFormatting` | request | 2 | 0 |  |
 | `textDocument/rangesFormatting` | request | 1 | 0 |  |
-| `textDocument/references` | request | 18 | 0 |  |
-| `textDocument/rename` | request | 17 | 0 |  |
+| `textDocument/references` | request | 20 | 0 |  |
+| `textDocument/rename` | request | 19 | 0 |  |
 | `textDocument/selectionRange` | request | 1 | 0 |  |
-| `textDocument/semanticTokens/full` | request | 4 | 0 |  |
+| `textDocument/semanticTokens/full` | request | 5 | 0 |  |
 | `textDocument/semanticTokens/full/delta` | request | 3 | 2 |  |
 | `textDocument/semanticTokens/range` | request | 3 | 0 |  |
 | `textDocument/signatureHelp` | request | 5 | 1 |  |
 | `textDocument/typeDefinition` | request | 6 | 1 |  |
 | `textDocument/willSave` | notification | 0 | 0 | Save notification only |
 | `textDocument/willSaveWaitUntil` | request | 2 | 0 |  |
-| `typeHierarchy/subtypes` | request | 1 | 0 |  |
-| `typeHierarchy/supertypes` | request | 1 | 0 |  |
+| `typeHierarchy/subtypes` | request | 2 | 0 |  |
+| `typeHierarchy/supertypes` | request | 2 | 0 |  |
 | `window/logMessage` | notification | 0 | 0 | Lifecycle: messages and telemetry |
 | `window/showDocument` | request | 0 | 0 | Lifecycle: document display |
 | `window/showMessage` | notification | 0 | 0 | Lifecycle: messages and telemetry |
@@ -217,7 +217,7 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `workspace/inlayHint/refresh` | request | 0 | 0 | Lifecycle: refresh |
 | `workspace/inlineValue/refresh` | request | 0 | 0 | Lifecycle: refresh |
 | `workspace/semanticTokens/refresh` | request | 0 | 0 | Lifecycle: refresh |
-| `workspace/symbol` | request | 3 | 0 |  |
+| `workspace/symbol` | request | 4 | 0 |  |
 | `workspace/textDocumentContent` | request | 0 | 0 | Lifecycle: virtual document |
 | `workspace/textDocumentContent/refresh` | request | 0 | 0 | Lifecycle: virtual document |
 | `workspace/willCreateFiles` | request | 0 | 0 | Lifecycle: folders and files |
