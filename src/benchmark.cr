@@ -1,5 +1,6 @@
 require "./client"
 require "./matcher"
+require "./freshness"
 
 class MemorySampler
   getter peak = 0

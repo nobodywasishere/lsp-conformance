@@ -69,3 +69,71 @@ describe SemanticEdit do
     end
   end
 end
+
+describe Freshness do
+  it "reports equal first and correct latencies for an immediate hit" do
+    sample = Freshness.new("a.cr")
+    start = Time.instant
+
+    sample.measure(start, 1.second, Time::Span.zero) do
+      {"pass", start + 2.milliseconds}
+    end
+
+    sample.attempts.should eq(1)
+    sample.first_ms.should eq(2.0)
+    sample.correct_ms.should eq(2.0)
+  end
+
+  it "preserves the first miss when an intermediate answer is stale" do
+    sample = Freshness.new("a.cr")
+    start = Time.instant
+    statuses = ["missing", "stale", "pass"]
+
+    sample.measure(start, 1.second, Time::Span.zero) do
+      {statuses.shift, start + sample.attempts.milliseconds}
+    end
+
+    sample.first_status.should eq("missing")
+    sample.first_ms.should eq(1.0)
+    sample.correct_ms.should eq(3.0)
+  end
+
+  it "rejects responses after the deadline and handles RPC timeouts" do
+    sample = Freshness.new("a.cr")
+    start = Time.instant
+
+    sample.measure(start, 1.second, Time::Span.zero) do
+      {"pass", start + 2.seconds}
+    end
+
+    sample.first_status.should eq("timeout")
+    sample.first_ms.should be_nil
+    sample.correct_ms.should be_nil
+
+    timeout = Freshness.new("b.cr")
+    timeout.measure(Time.instant, 1.second, Time::Span.zero) do
+      raise Client::RequestTimeout.new("no response")
+    end
+
+    timeout.attempts.should eq(1)
+    timeout.correct_ms.should be_nil
+  end
+
+  it "retains the first stale response when a retry times out" do
+    sample = Freshness.new("a.cr")
+    start = Time.instant
+
+    sample.measure(start, 1.second, Time::Span.zero) do
+      if sample.attempts > 1
+        raise Client::RequestTimeout.new("retry timed out")
+      end
+
+      {"stale", start + 4.milliseconds}
+    end
+
+    sample.first_status.should eq("stale")
+    sample.first_ms.should eq(4.0)
+    sample.correct_ms.should be_nil
+    sample.attempts.should eq(2)
+  end
+end

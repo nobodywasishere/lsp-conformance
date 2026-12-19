@@ -5,6 +5,9 @@ class Client
   class ResponseError < Exception
   end
 
+  class RequestTimeout < Exception
+  end
+
   @id = 0
   @messages = Channel(JSON::Any | Exception).new
 
@@ -104,7 +107,7 @@ class Client
     remaining = deadline - Time.instant
 
     if remaining <= Time::Span.zero
-      raise "Timeout: #{method}"
+      raise RequestTimeout.new("Timeout: #{method}")
     end
 
     select
@@ -115,7 +118,7 @@ class Client
 
       msg
     when timeout(remaining)
-      raise "Timeout: #{method}"
+      raise RequestTimeout.new("Timeout: #{method}")
     end
   end
 
