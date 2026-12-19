@@ -5,6 +5,7 @@ class Report
     "Server", "Pass", "Wrong", "Missing", "Unsupported",
     "Init ms", "First query ms", "Peak RSS MiB", "End RSS MiB",
   ]
+
   TIMINGS = [
     "Server",
     "Warm pass", "Warm p50 ms", "Warm p95 ms", "Warm p99 ms",
@@ -20,6 +21,7 @@ class Report
 
   def add(name : String, suite : Suite, init_ms : Float64, peak_rss : Int32, end_rss : Int32) : Nil
     counts = suite.counts
+
     @summary << row([
       name,
       counts["pass"], counts["wrong"], counts["missing"], counts["unsupported"],
@@ -29,12 +31,13 @@ class Report
 
     warm = timings(suite.warm, suite.warm_pass)
     edits = timings(suite.edits, suite.edit_pass)
+
     @timings << row([name, *warm, *edits])
   end
 
-  def print : Nil
-    print_table(SUMMARY, @summary)
-    print_table(TIMINGS, @timings)
+  def print(output : IO = STDOUT) : Nil
+    print_table(output, SUMMARY, @summary)
+    print_table(output, TIMINGS, @timings)
   end
 
   private def memory_mib(kibibytes)
@@ -50,10 +53,10 @@ class Report
     "| #{cells.join(" | ")} |"
   end
 
-  private def print_table(headers, rows)
-    puts
-    puts row(headers)
-    puts "|---|" + "---:|" * (headers.size - 1)
-    puts rows.join("\n")
+  private def print_table(output, headers, rows)
+    output.puts
+    output.puts row(headers)
+    output.puts "|---|" + "---:|" * (headers.size - 1)
+    output.puts rows.join("\n")
   end
 end
