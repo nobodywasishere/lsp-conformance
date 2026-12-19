@@ -1,0 +1,5 @@
+{
+  "x86_64-unknown-linux-gnu":  {"platform":"String?",        "processor":"Int64"},
+  "aarch64-unknown-linux-gnu": {"platform":"String?",        "processor":"UInt64"},
+  "x86_64-apple-macosx12.0":   {"platform":"Int32 | Symbol", "processor":"Int64"}
+}

@@ -29,6 +29,10 @@ OptionParser.parse do |options|
 end
 
 begin
+  LifecycleFixture.validate
+  RefreshRun.validate
+  ContentRun.sources
+  ConfigurationRun.documents(Dir.current)
   projects = Project.load_all
 rescue ex
   abort "Invalid fixture: #{ex.message}"
@@ -41,6 +45,11 @@ end
 if validate
   examples = WireExamples.new
   puts "#{examples.model.methods.size} LSP wire examples validated"
+  puts "#{LifecycleFixture::SOURCES.size} lifecycle sources validated"
+  puts "#{Client::REFRESH.size} refresh scenarios validated"
+  puts "1 virtual document and refresh pair validated"
+  puts "2 configuration scopes validated"
+  puts "#{TargetFixture.load.size} Crystal target profiles validated"
   files = projects.flat_map(&.files)
   edits = files.sum(&.after_checks.size)
   support = projects.sum(&.support_files.size)
