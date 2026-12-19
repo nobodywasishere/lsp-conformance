@@ -98,12 +98,27 @@ module Matcher
       return false
     end
 
-    if actual == expected
+    if actual == expected || expanded_type(actual) == expanded_type(expected)
       return true
     end
 
     wanted = union_members(expected)
     !wanted.nil? && wanted == union_members(actual)
+  end
+
+  private def self.expanded_type(type)
+    # Do not treat a named tuple or a quoted key as a positional tuple.
+    if type.includes?('{') && type.matches?(/\A[\w\s{},()]+\z/)
+      return type.gsub("{", "Tuple(").gsub("}", ")").gsub(/,\s*/, ", ")
+    end
+
+    if proc_type = type.match(/\A((?:[A-Z]\w*(?:,\s*[A-Z]\w*)*)?)\s*->\s*([A-Z]\w*)\z/)
+      types = proc_type[1].split(',', remove_empty: true).map(&.strip)
+      types << proc_type[2]
+      return "Proc(#{types.join(", ")})"
+    end
+
+    type
   end
 
   private def self.union_members(type)

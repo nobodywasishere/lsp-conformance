@@ -7,6 +7,18 @@ private def judge(key : String, expected : String, payload : String) : String
 end
 
 describe Matcher do
+  it "expands positional tuples and simple proc arrows without losing argument order" do
+    tuple = {contents: "pair : {Char, {Int32,Int32}, Bool}"}.to_json
+    judge("hover.type", "Tuple(Char, Tuple(Int32, Int32), Bool)", tuple).should eq("pass")
+    judge("hover.type", "Tuple(Char, Int32, Int32, Bool)", tuple).should eq("wrong")
+    named = {contents: "point : {x: Int32, y: Int32}"}.to_json
+    judge("hover.type", "Tuple(Int32, Int32)", named).should eq("wrong")
+    callback = {contents: "fn : Int32, String -> Bool"}.to_json
+    judge("hover.type", "Proc(Int32, String, Bool)", callback).should eq("pass")
+    judge("hover.type", "Proc(String, Int32, Bool)", callback).should eq("wrong")
+    judge("hover.type", "Proc(String)", {contents: "fn : -> String"}.to_json).should eq("pass")
+  end
+
   it "normalizes nilable and unordered simple unions without matching a subset" do
     ["value : String?", "(String | Nil)", "Nil | String"].each do |text|
       result = {contents: text}.to_json
