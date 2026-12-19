@@ -16,6 +16,9 @@ module Protocol
 
   def self.supported?(caps : JSON::Any, feature : String) : Bool
     case feature
+    when "publishDiagnostics"
+      sync = caps["textDocumentSync"]?
+      sync.try(&.as_h?).try(&.["openClose"]?) == true || !!sync.try(&.as_i?).try(&.in?(1, 2))
     when "prepareRename"
       caps["renameProvider"]?.try(&.as_h?).try(&.["prepareProvider"]?) == true
     when "semanticTokens", "semanticTokensDelta", "semanticTokensRange"

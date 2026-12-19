@@ -54,7 +54,7 @@ crystal build --no-codegen --cross-compile --target x86_64-unknown-linux-gnu fix
 
 ## LSP
 
-See the [marker reference](README.md#assertions) for the 26 scored methods.
+See the [marker reference](README.md#assertions) for the scored methods.
 Capability checks use the initialization response. The client uses UTF-16,
 opens clean buffers, sends full or incremental changes, closes documents
 and performs shutdown and exit. Those lifecycle operations enable the

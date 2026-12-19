@@ -1,7 +1,7 @@
 # Crystal LSP conformance
 
 Run the same annotated Crystal files against language servers over stdio.
-The suite scores 26 LSP methods across Crystal language examples,
+The suite scores 27 LSP methods across Crystal language examples,
 editor operations and unsaved changes. See [coverage](COVERAGE.md) for
 the specification references, fixture map and limits of the scores.
 It uses only the Crystal standard library (tested with Crystal 1.22.3 on macOS).
@@ -107,6 +107,16 @@ declared after their uses. They replace numeric definition line numbers.
 | `semanticTokensDelta: class` | Same check after applying a delta or accepting a full replacement |
 | `diagnostic: error` | A pulled diagnostic with this severity starts on the cursor line |
 | `diagnostic.empty: true` | A full pull report has no diagnostics in this document |
+| `publishDiagnostics: error` | A published error starts on this line |
+| `publishDiagnostics.empty: true` | An explicit publication clears the document's diagnostics |
+
+Push checks require document open/close synchronization. The runner waits
+up to two seconds for a matching baseline, ignoring other URIs and stale
+versions. Servers may omit the version. Silence is **unobserved**, excluded
+from the method denominator. The [push project](fixtures/projects/push/main.cr)
+checks a type error, its removal and undo. Notifications do not enter
+request timing rounds. Unversioned publications cannot prove which edit
+triggered the report.
 
 `completion`, `documentSymbol`, `documentHighlight`, `definition`,
 `declaration`, `typeDefinition`, `implementation` and `references` compare unordered sets by

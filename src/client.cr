@@ -12,6 +12,7 @@ class Client
 
   @id = 0
   @messages = Channel(JSON::Any | Exception).new
+  @published = {} of String => JSON::Any
 
   getter process : Process
   property observer : Proc(String, JSON::Any, Nil)?
@@ -60,6 +61,7 @@ class Client
           signatureHelp:      {signatureInformation: {activeParameterSupport: true}},
           inlayHint:          {dynamicRegistration: false, resolveSupport: {properties: ["tooltip"]}},
           diagnostic:         {relatedDocumentSupport: false},
+          publishDiagnostics: {versionSupport: true},
           callHierarchy:      {dynamicRegistration: false},
           typeHierarchy:      {dynamicRegistration: false},
           semanticTokens:     {requests: {full: {delta: true}, range: true}, tokenTypes: Protocol::TOKEN_TYPES,
@@ -118,17 +120,11 @@ class Client
     loop do
       msg = receive_message(method, deadline)
 
-      if incoming = msg["method"]?
-        observer.try(&.call(incoming.as_s, msg["params"]? || JSON::Any.new(nil)))
-      end
-
-      unless id = msg["id"]?
+      if dispatch(msg)
         next
       end
 
-      if msg["method"]?
-        write({jsonrpc: "2.0", id: id, error: {code: -32601, message: "Unsupported client method"}})
-      elsif id.as_i? == @id
+      if msg["id"]?.try(&.as_i?) == @id
         if error = msg["error"]?
           raise ResponseError.new("RPC: #{error}")
         end
@@ -136,6 +132,39 @@ class Client
         return msg["result"]
       end
     end
+  end
+
+  private def dispatch(msg)
+    incoming = msg["method"]? || return false
+    params = msg["params"]? || JSON::Any.new(nil)
+    observer.try(&.call(incoming.as_s, params))
+
+    if id = msg["id"]?
+      write({jsonrpc: "2.0", id: id, error: {code: -32601, message: "Unsupported client method"}})
+    elsif incoming == "textDocument/publishDiagnostics"
+      if uri = params.as_h?.try(&.["uri"]?).try(&.as_s?)
+        @published[uri] = params
+      end
+    end
+
+    true
+  end
+
+  def publication(uri : String, version : Int32, limit : Time::Span) : JSON::Any
+    deadline = Time.instant + limit
+    loop do
+      if params = @published.delete(uri)
+        unless params["version"]? && params["version"] != version
+          return params
+        end
+      end
+
+      dispatch(receive_message("textDocument/publishDiagnostics", deadline))
+    end
+  end
+
+  def discard_publication(uri : String) : Nil
+    @published.delete(uri)
   end
 
   private def receive_message(method, deadline)

@@ -3,7 +3,7 @@ require "./check"
 module EditorResults
   FEATURES = %w[documentSymbol workspaceSymbol prepareCallHierarchy prepareTypeHierarchy
     signatureHelp documentHighlight selectionRange foldingRange prepareRename inlayHint
-    diagnostic semanticTokens semanticTokensRange semanticTokensDelta
+    diagnostic publishDiagnostics semanticTokens semanticTokensRange semanticTokensDelta
     incomingCalls outgoingCalls supertypes subtypes]
 
   def self.judge(check : Check, result : JSON::Any, doc : Document?, caps : JSON::Any?) : String
@@ -16,7 +16,7 @@ module EditorResults
       hierarchy(check, result)
     when "signatureHelp"
       signature(check, result)
-    when "diagnostic"
+    when "diagnostic", "publishDiagnostics"
       diagnostics(check, result)
     when "semanticTokens", "semanticTokensDelta", "semanticTokensRange"
       tokens(check, result, caps)
@@ -195,11 +195,13 @@ module EditorResults
   end
 
   private def self.diagnostics(check, result)
-    unless result["kind"] == "full"
+    if check.feature == "publishDiagnostics"
+      items = result["diagnostics"].as_a
+    elsif result["kind"] == "full"
+      items = result["items"].as_a
+    else
       return "wrong"
     end
-
-    items = result["items"].as_a
 
     if check.operator == "empty"
       return items.empty? ? "pass" : "wrong"

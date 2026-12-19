@@ -82,15 +82,19 @@ class Report
     totals.add(suite, init_ms, peak_rss, end_rss)
   end
 
-  private def summary(name, totals)
+  private def summary(name, totals, unobserved)
     counts = totals.counts
 
-    row([
+    cells = [
       name,
       counts["pass"], counts["wrong"], counts["missing"], counts["unsupported"],
       median(totals.init_ms, 1), median(totals.first_ms),
       memory_mib(totals.peak_rss), median(totals.end_mib, 1),
-    ])
+    ]
+    if unobserved
+      cells.insert(5, counts["unobserved"])
+    end
+    row(cells)
   end
 
   def print(output : IO = STDOUT) : Nil
@@ -99,8 +103,9 @@ class Report
     details = [] of String
     rates = [] of String
 
+    unobserved = @groups.values.any? { |totals| totals.counts["unobserved"] > 0 }
     @groups.each do |name, totals|
-      summaries << summary(name, totals)
+      summaries << summary(name, totals, unobserved)
       warm = timings(totals.warm, totals.warm_pass)
       edits = timings(totals.edits, totals.edit_pass)
       latencies << row([name, *warm, *edits])
@@ -114,7 +119,8 @@ class Report
       end
     end
 
-    print_table(output, SUMMARY, summaries)
+    headers = unobserved ? SUMMARY.dup.insert(5, "Unobserved") : SUMMARY
+    print_table(output, headers, summaries)
     print_features(output)
 
     unless check_only?

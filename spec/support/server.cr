@@ -28,6 +28,10 @@ module TestServer
         break
       end
 
+      if message["method"]?.in?("textDocument/didOpen", "textDocument/didChange")
+        publish(message["params"]["textDocument"])
+      end
+
       if message["method"]? == "textDocument/didChange"
         text = message["params"]["contentChanges"][0]["text"].as_s
 
@@ -42,6 +46,26 @@ module TestServer
       if message["method"]? && message["id"]?
         respond(message)
       end
+    end
+  end
+
+  private def self.publish(document)
+    uri = document["uri"].as_s
+    unless uri.ends_with?("/push.cr")
+      return
+    end
+
+    version = document["version"].as_i
+    range = {start: {line: 0, character: 19}, end: {line: 0, character: 26}}
+    errors = [{range: range, severity: 1, message: "Expected an integer"}]
+    diagnostics = version.even? ? errors.first(0) : errors
+    method = "textDocument/publishDiagnostics"
+    send_frame({method: method, params: {uri: "file:///other.cr", diagnostics: errors}})
+    send_frame({method: method, params: {uri: uri, version: version - 1, diagnostics: errors}})
+    if version == 2
+      send_frame({method: method, params: {uri: uri, diagnostics: diagnostics}})
+    else
+      send_frame({method: method, params: {uri: uri, version: version, diagnostics: diagnostics}})
     end
   end
 

@@ -43,7 +43,7 @@ class Document
   getter edit : SemanticEdit?
   getter after_checks : Array(Check)
 
-  @version = 1
+  getter version = 1
   @changed_text : String?
 
   def current_text : String
@@ -98,6 +98,7 @@ class Suite
   getter warm_pass = 0
   getter edit_pass = 0
   getter freshness = [] of Freshness
+  @push_baselines = {} of String => String
 
   def initialize(@client : Client, @caps : JSON::Any, @docs : Array(Document),
                  @shared_labels : Bool, @output : IO? = STDOUT) : Nil
@@ -123,6 +124,10 @@ class Suite
   end
 
   private def request(doc, check, limit = 10.seconds)
+    if check.feature == "publishDiagnostics"
+      return @client.publication(doc.uri, doc.version, limit)
+    end
+
     Protocol.request(@client, doc.uri, check, limit)
   end
 
@@ -155,7 +160,12 @@ class Suite
   private def run_check(doc, check, start)
     detail = ""
 
-    if supported?(check)
+    if !supported?(check)
+      status = "unsupported"
+    elsif check.feature == "publishDiagnostics"
+      status = await_baseline(doc, check)
+      @push_baselines[doc.uri] = status
+    else
       status, elapsed, result = query(doc, check, start)
       @first_ms ||= elapsed
       detail = " #{elapsed.round(2)}ms"
@@ -163,14 +173,28 @@ class Suite
       if status == "wrong"
         detail += " #{result.to_json[0, 180]}"
       end
-    else
-      status = "unsupported"
     end
 
     counts[status] += 1
     features[check.feature][status] += 1
     location = "#{doc.path}:#{check.line + 1}"
     @output.try &.puts "  #{location} #{check.assertion} → #{check.expected}: #{status}#{detail}"
+  end
+
+  # A server may publish an empty report before completing its analysis.
+  # Silence is inconclusive: LSP has no push provider capability.
+  private def await_baseline(doc, check)
+    status = nil
+    deadline = Time.instant + 2.seconds
+    loop do
+      result = request(doc, check, deadline - Time.instant)
+      status = judge(doc, check, result)
+      if status == "pass"
+        return status
+      end
+    end
+  rescue Client::RequestTimeout
+    status || "unobserved"
   end
 
   private def measure_warm_queries
@@ -247,6 +271,10 @@ class Suite
   end
 
   private def verified_baseline?(doc, baseline, target)
+    if baseline.feature == "publishDiagnostics"
+      return @push_baselines[doc.uri]? == "pass"
+    end
+
     classify(doc, baseline, target, 10.seconds).first == "pass"
   rescue Client::RequestTimeout
     false
@@ -257,6 +285,7 @@ class Suite
     freshness << sample
 
     change = source.semantic_change(sync_kind == 2, restore)
+    @client.discard_publication(doc.uri)
     start = Time.instant
     @client.notify("textDocument/didChange", change)
 
@@ -290,7 +319,7 @@ class Suite
         checks = round.odd? && doc.checks.size.even? ? doc.checks.reverse : doc.checks
 
         checks.each do |check|
-          if supported?(check)
+          if check.feature != "publishDiagnostics" && supported?(check)
             yield doc, check
           end
         end

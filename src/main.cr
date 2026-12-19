@@ -44,7 +44,7 @@ if validate
   checks = files.flat_map(&.checks)
   features = checks.group_by(&.feature)
   puts "#{files.size} Crystal files, #{support} supporting files, " \
-       "#{checks.size} baseline assertions, #{features.size} LSP requests, " \
+       "#{checks.size} baseline assertions, #{features.size} LSP methods, " \
        "#{edits} semantic edits, #{projects.size} workspaces"
 
   if verbose

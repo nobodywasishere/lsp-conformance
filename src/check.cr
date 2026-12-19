@@ -126,11 +126,11 @@ struct Check
          "prepareCallHierarchy", "prepareTypeHierarchy",
          "incomingCalls", "outgoingCalls", "supertypes", "subtypes"
       return
-    when "diagnostic"
+    when "diagnostic", "publishDiagnostics"
       unless expected.in?("error", "warning", "information", "hint")
         raise "Expected a diagnostic severity"
       end
-    when "prepareRename.empty", "signatureHelp.empty", "diagnostic.empty"
+    when "prepareRename.empty", "signatureHelp.empty", "diagnostic.empty", "publishDiagnostics.empty"
       validate_empty
     else
       raise "Unknown assertion #{assertion}"
