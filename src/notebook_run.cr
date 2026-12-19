@@ -1,4 +1,5 @@
 require "./lifecycle_symbols"
+require "./lifecycle_fixture"
 
 class NotebookRun
   TYPE   = "jupyter-notebook"
@@ -13,9 +14,9 @@ class NotebookRun
   @book : String
   @cell : String
   @extra : String
-  @draft = File.read("protocol/lifecycle/open.cr")
-  @published = File.read("protocol/lifecycle/changed.cr")
-  @appendix = File.read("protocol/lifecycle/inserted.cr")
+  @draft = LifecycleFixture.load("open")
+  @published = LifecycleFixture.load("changed")
+  @appendix = LifecycleFixture.load("inserted")
 
   def initialize(@client : Client, @registry : Registrations, @symbols : LifecycleSymbols,
                  root : String, @results : Hash(String, String)) : Nil
@@ -31,10 +32,10 @@ class NotebookRun
       return
     end
 
-    persist(@draft)
+    persist(@draft.text)
     notebook = {uri: @book, notebookType: TYPE, version: 1, cells: [cell(@cell)]}
-    @client.notify(OPEN, {notebookDocument: notebook, cellTextDocuments: [document(@cell, @draft)]})
-    @results[OPEN] = @symbols.cell(@cell, name(@draft))
+    @client.notify(OPEN, {notebookDocument: notebook, cellTextDocuments: [document(@cell, @draft.text)]})
+    @results[OPEN] = @symbols.cell(@cell, @draft.symbol)
 
     if enabled?
       change_text
@@ -59,10 +60,6 @@ class NotebookRun
     {uri: uri, languageId: "crystal", version: 1, text: text}
   end
 
-  private def name(text)
-    text.lines.first.lchop("class ")
-  end
-
   private def persist(text)
     metadata = {language_info: {name: "crystal"}}
     code = {cell_type: "code", execution_count: nil, metadata: {} of String => String,
@@ -71,17 +68,17 @@ class NotebookRun
   end
 
   private def change_text
-    content = {document: {uri: @cell, version: 2}, changes: [{text: @published}]}
+    content = {document: {uri: @cell, version: 2}, changes: [{text: @published.text}]}
     @client.notify(EDIT, {notebookDocument: {uri: @book, version: 2}, change: {cells: {textContent: [content]}}})
-    @results[EDIT] = @symbols.cell(@cell, name(@published), name(@draft))
+    @results[EDIT] = @symbols.cell(@cell, @published.symbol, @draft.symbol)
   end
 
   private def change_structure
     insert = {array:   {start: 1, deleteCount: 0, cells: [cell(@extra)]},
-              didOpen: [document(@extra, @appendix)]}
+              didOpen: [document(@extra, @appendix.text)]}
     @client.notify(EDIT, {notebookDocument: {uri: @book, version: 3}, change: {cells: {structure: insert}}})
-    @results[INSERT] = @symbols.cell(@extra, name(@appendix))
-    indexed = @symbols.indexed?(name(@appendix), @extra)
+    @results[INSERT] = @symbols.cell(@extra, @appendix.symbol)
+    indexed = @symbols.indexed?(@appendix.symbol, @extra)
 
     unless enabled?
       return
@@ -89,20 +86,20 @@ class NotebookRun
 
     remove = {array: {start: 1, deleteCount: 1}, didClose: [{uri: @extra}]}
     @client.notify(EDIT, {notebookDocument: {uri: @book, version: 4}, change: {cells: {structure: remove}}})
-    @results[REMOVE] = indexed ? @symbols.workspace(name(@appendix), nil, @extra) : "unobserved"
+    @results[REMOVE] = indexed ? @symbols.workspace(@appendix.symbol, nil, @extra) : "unobserved"
   end
 
   private def save_and_close
     if @registry.notebook?(@path, TYPE, save: true)
-      persist(@published)
+      persist(@published.text)
       @client.notify(SAVE, {notebookDocument: {uri: @book}})
-      @results[SAVE] = @symbols.cell(@cell, name(@published), name(@draft))
+      @results[SAVE] = @symbols.cell(@cell, @published.symbol, @draft.symbol)
     end
 
-    indexed = @symbols.indexed?(name(@published), @cell)
+    indexed = @symbols.indexed?(@published.symbol, @cell)
     if enabled?
       @client.notify(CLOSE, {notebookDocument: {uri: @book}, cellTextDocuments: [{uri: @cell}]})
-      @results[CLOSE] = indexed ? @symbols.workspace(name(@published), nil, @cell) : "unobserved"
+      @results[CLOSE] = indexed ? @symbols.workspace(@published.symbol, nil, @cell) : "unobserved"
     end
   end
 end

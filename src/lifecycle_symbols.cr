@@ -6,12 +6,12 @@ class LifecycleSymbols
   def initialize(@client : Client, @caps : JSON::Any, @budget : Time::Span = 1.second) : Nil
   end
 
-  def indexed?(name : String, uri : String) : Bool?
+  def indexed?(name : String, uri : String, limit : Time::Span = @budget) : Bool?
     unless Protocol.supported?(@caps, "workspaceSymbol")
       return
     end
 
-    locations(name, Time.instant + @budget).includes?(identity(uri))
+    locations(name, Time.instant + limit).includes?(identity(uri))
   rescue Client::ResponseError | Client::RequestTimeout | KeyError | TypeCastError
     nil
   end

@@ -1,0 +1,2 @@
+class OrchardInventory
+end
