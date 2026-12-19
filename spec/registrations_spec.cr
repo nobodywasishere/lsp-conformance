@@ -3,6 +3,20 @@ require "../src/registrations"
 require "./support/server"
 
 describe Registrations do
+  it "checks relative watcher globs, bitmasks and revocation" do
+    registry = Registrations.new("/project")
+    glob = {baseUri: {name: "src", uri: "file:///project/src"}, pattern: "*.cr"}
+    options = {watchers: [{globPattern: glob, kind: 5}]}
+    item = {id: "watch", method: Registrations::WATCH, registerOptions: options}
+    registry.update(Registrations::REGISTER, JSON.parse({registrations: [item]}.to_json)).should be_true
+    registry.watched?("/project/src/file.cr", 1).should be_true
+    registry.watched?("/project/src/file.cr", 2).should be_false
+    registry.watched?("/project/src/file.cr", 4).should be_true
+    registry.watched?("/project/other/file.cr", 4).should be_false
+    registry.update(Registrations::UNREGISTER, JSON.parse({unregisterations: [item]}.to_json)).should be_true
+    registry.watched?("/project/src/file.cr", 1).should be_false
+  end
+
   it "acknowledges dynamic requests between messages and during an outstanding client request" do
     File.tempfile("registry") do |log|
       client = Client.new(LifecycleServer.command(log.path), Dir.current)

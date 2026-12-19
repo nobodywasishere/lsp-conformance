@@ -4,6 +4,11 @@ require "json"
 # extensions are welcome, required fields and present optionals must typecheck.
 class WireModel
   getter methods = {} of String => JSON::Any
+
+  def self.request_id?(id : JSON::Any) : Bool
+    id.raw.is_a?(String) || !!id.as_i64?.try(&.in?(Int32::MIN..Int32::MAX))
+  end
+
   @types = {} of String => JSON::Any
 
   def initialize(path : String = "protocol/model.json", @optional_nulls : Bool = false) : Nil

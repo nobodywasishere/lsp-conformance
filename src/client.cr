@@ -5,6 +5,18 @@ require "./protocol"
 require "./registrations"
 
 class Client
+  REFRESH = {
+    "workspace/diagnostic/refresh"     => "diagnostic",
+    "workspace/semanticTokens/refresh" => "semanticTokens",
+    "workspace/inlayHint/refresh"      => "inlayHint",
+    "workspace/codeLens/refresh"       => "codeLens",
+    "workspace/foldingRange/refresh"   => "foldingRange",
+    "workspace/inlineValue/refresh"    => "inlineValue",
+  }
+
+  getter refreshes = Set(String).new
+  getter content_refreshes = Set(String).new
+
   class ResponseError < Exception
     getter code : Int32?
 
@@ -23,6 +35,8 @@ class Client
   getter process : Process
   property observer : Proc(String, JSON::Any, Nil)?
   property registrations : Registrations?
+  getter workspace_folders = [] of NamedTuple(uri: String, name: String)
+  getter folder_queries = 0
 
   def self.file_uri(path : String) : String
     URI.new(scheme: "file", host: "", path: URI.encode_path(path)).to_s
@@ -37,13 +51,15 @@ class Client
       rootPath:         root,
       workspaceFolders: [{uri: uri, name: "fixtures"}],
       capabilities:     {
-        general:      {positionEncodings: ["utf-16"]},
-        workspace:    {workspaceEdit: {documentChanges: true}, symbol: {dynamicRegistration: false, resolveSupport: {properties: ["location.range"]}}},
+        general:   {positionEncodings: ["utf-16"]},
+        workspace: {workspaceEdit: {documentChanges: true}, symbol: {dynamicRegistration: false, resolveSupport: {properties: ["location.range"]}},
+                    diagnostics: {refreshSupport: false}},
         textDocument: {
-          hover:           {contentFormat: ["markdown", "plaintext"]},
-          definition:      {linkSupport: true},
-          references:      {dynamicRegistration: false},
-          completion:      {completionItem: {snippetSupport: false, resolveSupport: {properties: ["documentation", "detail"]}}},
+          hover:      {contentFormat: ["markdown", "plaintext"]},
+          definition: {linkSupport: true},
+          references: {dynamicRegistration: false},
+          completion: {completionItem: {snippetSupport: false, resolveSupport: {properties: ["documentation", "detail"]}},
+                       completionList: {itemDefaults: ["data"]}},
           synchronization: {willSave: true, willSaveWaitUntil: true, didSave: true},
           codeAction:      {dataSupport: true, resolveSupport: {properties: ["edit"]},
                        codeActionLiteralSupport: {codeActionKind: {valueSet: ["", "quickfix", "refactor", "source"]}}},
@@ -67,7 +83,7 @@ class Client
           foldingRange:       {lineFoldingOnly: true},
           signatureHelp:      {signatureInformation: {activeParameterSupport: true}},
           inlayHint:          {dynamicRegistration: false, resolveSupport: {properties: ["tooltip"]}},
-          diagnostic:         {relatedDocumentSupport: false},
+          diagnostic:         {relatedDocumentSupport: true},
           publishDiagnostics: {versionSupport: true},
           callHierarchy:      {dynamicRegistration: false},
           typeHierarchy:      {dynamicRegistration: false},
@@ -78,11 +94,33 @@ class Client
     }
 
     if registry = registrations
+      workspace_folders.replace(params[:workspaceFolders])
       expanded = JSON.parse(params.to_json)
+      expanded.as_h["trace"] = JSON::Any.new("off")
       caps = expanded["capabilities"]
+      caps.as_h["window"] = JSON.parse({
+        workDoneProgress: true,
+        showDocument:     {support: true},
+        showMessage:      {messageActionItem: {additionalPropertiesSupport: true}},
+      }.to_json)
+      caps["workspace"].as_h["workspaceFolders"] = JSON::Any.new(true)
+      caps["workspace"].as_h["applyEdit"] = JSON::Any.new(true)
+      caps["workspace"].as_h["workspaceEdit"] = JSON.parse({
+        documentChanges: true, failureHandling: "transactional", normalizesLineEndings: true,
+        changeAnnotationSupport: {groupsOnLabel: false},
+      }.to_json)
+      caps["workspace"].as_h["configuration"] = JSON::Any.new(true)
+      caps["workspace"].as_h["didChangeConfiguration"] = JSON.parse({dynamicRegistration: true}.to_json)
+      caps["workspace"].as_h["textDocumentContent"] = JSON.parse({dynamicRegistration: true}.to_json)
+      %w[diagnostics semanticTokens inlayHint codeLens foldingRange inlineValue].each do |provider|
+        caps["workspace"].as_h[provider] = JSON.parse(%({"refreshSupport":true}))
+      end
       caps["workspace"].as_h["fileOperations"] = JSON.parse({
         dynamicRegistration: true, willCreate: true, didCreate: true,
         willRename: true, didRename: true, willDelete: true, didDelete: true,
+      }.to_json)
+      caps["workspace"].as_h["didChangeWatchedFiles"] = JSON.parse({
+        dynamicRegistration: true, relativePatternSupport: true,
       }.to_json)
       caps.as_h["notebookDocument"] = JSON.parse({synchronization: {dynamicRegistration: true}}.to_json)
       response = request("initialize", expanded)
@@ -160,13 +198,54 @@ class Client
     end
   end
 
+  def diagnostic_chunks(method : String, params : JSON::Any, limit : Time::Span) : Array(JSON::Any)
+    chunks = [] of JSON::Any
+    previous = observer
+    token = params["partialResultToken"]
+    self.observer = ->(incoming : String, payload : JSON::Any) : Nil do
+      previous.try(&.call(incoming, payload))
+      if incoming == "$/progress" && payload.as_h?.try(&.["token"]?) == token
+        chunks << (payload["value"]? || JSON::Any.new(nil))
+      end
+      nil
+    end
+
+    chunks << request(method, params, limit)
+  ensure
+    self.observer = previous
+  end
+
+  private def editor_handler(method)
+    registry = registrations || return
+    case method
+    when ApplyEdit::METHOD    then registry.edits
+    when ShowDocument::METHOD then registry.display
+    else
+      if WindowMessages::METHODS.includes?(method)
+        registry.messages
+      end
+    end
+  end
+
   private def dispatch(msg)
     incoming = msg["method"]? || return false
     params = msg["params"]? || JSON::Any.new(nil)
     observer.try(&.call(incoming.as_s, params))
+    if handler = editor_handler(incoming.as_s)
+      handler.receive(msg) { |reply| write(reply) }
+      return true
+    end
+
+    if incoming == TraceRun::LOG
+      registrations.try(&.trace.receive(params, msg.as_h.has_key?("id")))
+    end
 
     if id = msg["id"]?
       callback(id, incoming.as_s, params)
+    elsif incoming == "$/progress"
+      if token = registrations.try(&.progress.receive(params))
+        notify(WorkProgress::CANCEL, {token: token})
+      end
     elsif incoming == "textDocument/publishDiagnostics"
       if uri = params.as_h?.try(&.["uri"]?).try(&.as_s?)
         @published[uri] = params
@@ -178,15 +257,64 @@ class Client
 
   private def callback(id, method, params)
     registry = registrations
-    unless registry && method.in?(Registrations::REGISTER, Registrations::UNREGISTER)
-      write({jsonrpc: "2.0", id: id, error: {code: -32601, message: "Unsupported client method"}})
+    unless registry
+      unsupported_callback(id)
       return
     end
 
+    case method
+    when WorkProgress::CREATE
+      if registry.progress.create(params)
+        write({jsonrpc: "2.0", id: id, result: nil})
+      else
+        write({jsonrpc: "2.0", id: id, error: {code: -32602, message: "Invalid or reused progress token"}})
+      end
+    when WorkspaceSettings::REQUEST
+      configuration_callback(id, registry.settings, params)
+    when "#{Registrations::CONTENT}/refresh"
+      content_callback(id, params)
+    when "workspace/workspaceFolders"
+      @folder_queries += 1
+      write({jsonrpc: "2.0", id: id, result: workspace_folders})
+    when Registrations::REGISTER, Registrations::UNREGISTER
+      registration_callback(id, registry, method, params)
+    else
+      if REFRESH.has_key?(method)
+        refreshes << method
+        write({jsonrpc: "2.0", id: id, result: nil})
+      else
+        unsupported_callback(id)
+      end
+    end
+  end
+
+  private def unsupported_callback(id)
+    write({jsonrpc: "2.0", id: id, error: {code: -32601, message: "Unsupported client method"}})
+  end
+
+  private def registration_callback(id, registry, method, params)
     if registry.update(method, params)
       write({jsonrpc: "2.0", id: id, result: nil})
     else
       write({jsonrpc: "2.0", id: id, error: {code: -32602, message: "Invalid or unsupported registration"}})
+    end
+  end
+
+  private def configuration_callback(id, settings, params)
+    if values = settings.answer(params)
+      write({jsonrpc: "2.0", id: id, result: values})
+    else
+      write({jsonrpc: "2.0", id: id, error: {code: -32602, message: "Expected configuration items"}})
+    end
+  end
+
+  private def content_callback(id, params)
+    uri = params.as_h?.try(&.["uri"]?).try(&.as_s?)
+    if uri && uri.matches?(/\A[a-zA-Z][a-zA-Z0-9+.-]*:\S+\z/) && !uri.matches?(/%(?![0-9a-f]{2})/i)
+      content_refreshes << uri
+      write({jsonrpc: "2.0", id: id, result: nil})
+    else
+      write({jsonrpc: "2.0", id: id, error: {code: -32602, message: "Expected a document URI"}})
     end
   end
 
