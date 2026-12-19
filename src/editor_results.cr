@@ -3,26 +3,40 @@ require "./check"
 module EditorResults
   FEATURES = %w[documentSymbol workspaceSymbol prepareCallHierarchy prepareTypeHierarchy
     signatureHelp documentHighlight selectionRange foldingRange prepareRename inlayHint
-    diagnostic semanticTokens]
+    diagnostic semanticTokens semanticTokensRange semanticTokensDelta
+    incomingCalls outgoingCalls supertypes subtypes]
 
   def self.judge(check : Check, result : JSON::Any, doc : Document?, caps : JSON::Any?) : String
     case check.feature
     when "documentSymbol"
       check.match_set(symbol_names(result), check.names)
-    when "workspaceSymbol", "prepareCallHierarchy", "prepareTypeHierarchy"
-      names = result.as_a.map(&.["name"].as_s)
-      status(names.empty?, names.includes?(check.expected))
+    when "workspaceSymbol", "prepareCallHierarchy", "prepareTypeHierarchy",
+         "incomingCalls", "outgoingCalls", "supertypes", "subtypes"
+      hierarchy(check, result)
     when "signatureHelp"
       signature(check, result)
     when "diagnostic"
       diagnostics(check, result)
-    when "semanticTokens"
+    when "semanticTokens", "semanticTokensDelta", "semanticTokensRange"
       tokens(check, result, caps)
     when "inlayHint"
       hints(check, result)
     else
       ranges(check, result, doc || raise "Missing current document")
     end
+  end
+
+  private def self.hierarchy(check, result)
+    names = result.as_a.map do |entry|
+      item = case check.feature
+             when "incomingCalls" then entry["from"]
+             when "outgoingCalls" then entry["to"]
+             else                      entry
+             end
+      item["name"].as_s
+    end
+
+    status(names.empty?, names.includes?(check.expected))
   end
 
   private def self.status(empty, matched)

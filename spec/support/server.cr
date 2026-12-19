@@ -50,11 +50,7 @@ module TestServer
 
     case message["method"].as_s
     when "initialize"
-      if File.file?("shard.yml")
-        STDERR.puts File.read("shard.yml")
-      else
-        STDERR.puts "shard.yml not found"
-      end
+      log_manifest
 
       send_frame({method: "window/logMessage", params: {message: "ready"}})
       send_frame({id: "callback", method: "test/unsupported"})
@@ -63,6 +59,19 @@ module TestServer
       send_frame({id: id, result: message["params"]})
     when "test/ignore"
       return
+    when "textDocument/prepareCallHierarchy"
+      send_frame({id: id, result: [{name: "root", data: {opaque: 123}}]})
+    when "callHierarchy/outgoingCalls"
+      token = message["params"]["item"]["data"]["opaque"]
+      send_frame({id: id, result: [{to: {name: "leaf#{token}"}}]})
+    when "textDocument/semanticTokens/full"
+      send_frame({id: id, result: {resultId: "original", data: [0, 2, 5, 0, 0]}})
+    when "textDocument/semanticTokens/full/delta"
+      if message["params"]["previousResultId"] == "original"
+        send_frame({id: id, result: {edits: [{start: 3, deleteCount: 1, data: [1]}]}})
+      else
+        send_frame({id: id, error: {code: -32602, message: "Missing previous result"}})
+      end
     when "textDocument/hover"
       send_frame({id: id, result: {contents: "value : #{@@hover}"}})
 
@@ -74,6 +83,14 @@ module TestServer
       send_frame({id: id, result: nil})
     else
       send_frame({id: id, error: {code: -32601, message: "Unknown method"}})
+    end
+  end
+
+  private def self.log_manifest
+    if File.file?("shard.yml")
+      STDERR.puts File.read("shard.yml")
+    else
+      STDERR.puts "shard.yml not found"
     end
   end
 

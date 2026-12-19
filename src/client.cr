@@ -48,7 +48,7 @@ class Client
           diagnostic:        {relatedDocumentSupport: false},
           callHierarchy:     {dynamicRegistration: false},
           typeHierarchy:     {dynamicRegistration: false},
-          semanticTokens:    {requests: {full: true}, tokenTypes: Protocol::TOKEN_TYPES,
+          semanticTokens:    {requests: {full: {delta: true}, range: true}, tokenTypes: Protocol::TOKEN_TYPES,
                            tokenModifiers: [] of String, formats: ["relative"]},
         },
       },

@@ -3,6 +3,34 @@ require "../src/runner"
 require "./support/server"
 
 describe Protocol do
+  it "passes hierarchy items and token result IDs back to the server unchanged" do
+    with_client do |client|
+      outgoing = Check.new(0, 2, "outgoingCalls", "leaf123")
+      delta = Check.new(0, 2, "semanticTokensDelta", "class")
+      caps = JSON.parse(<<-JSON)
+        {"callHierarchyProvider":true,"semanticTokensProvider":{
+          "legend":{"tokenTypes":["method","class"]},"full":{"delta":true},"range":true}}
+        JSON
+      Protocol.supported?(caps, "semanticTokensRange").should be_true
+      doc = Document.new("a", "file:///a", "  hello", [outgoing, delta])
+      suite = Suite.new(client, caps, [doc], false, nil)
+      suite.run(check_only: true)
+      suite.counts.should eq({"pass" => 2})
+    end
+  end
+
+  it "handles token replacement, deletion and fallback to a full result" do
+    original = JSON.parse(%({"data":[1,2,3,4,5]}))
+    response = JSON.parse(%({"edits":[{"start":1,"deleteCount":2},{"start":4,"deleteCount":1,"data":[6,7]}]}))
+    Protocol.apply_delta(original, response)["data"].should eq(JSON.parse("[1,4,6,7]"))
+    Protocol.apply_delta(original, original).should eq(original)
+    original["data"].should eq(JSON.parse("[1,2,3,4,5]"))
+
+    expect_raises(Client::ResponseError) do
+      Protocol.apply_delta(original, JSON.parse(%({"edits":[{"start":4,"deleteCount":2}]})))
+    end
+  end
+
   it "checks nested options and hierarchy providers independently" do
     caps = JSON.parse(<<-JSON)
       {"renameProvider":true,"implementationProvider":false,

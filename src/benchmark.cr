@@ -122,7 +122,7 @@ class Suite
   end
 
   private def request(doc, check, limit = 10.seconds)
-    @client.request(Protocol.method(check.feature), Protocol.params(doc.uri, check), limit)
+    Protocol.request(@client, doc.uri, check, limit)
   end
 
   private def query(doc, check, start)

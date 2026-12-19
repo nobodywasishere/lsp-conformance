@@ -122,7 +122,9 @@ struct Check
         raise "Expected a zero-based parameter index"
       end
     when "signatureHelp.includes", "workspaceSymbol", "inlayHint.includes",
-         "semanticTokens", "prepareCallHierarchy", "prepareTypeHierarchy"
+         "semanticTokens", "semanticTokensRange", "semanticTokensDelta",
+         "prepareCallHierarchy", "prepareTypeHierarchy",
+         "incomingCalls", "outgoingCalls", "supertypes", "subtypes"
       return
     when "diagnostic"
       unless expected.in?("error", "warning", "information", "hint")
