@@ -157,7 +157,7 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/colorPresentation` | request | 3 | 0 |  |
 | `textDocument/completion` | request | 29 | 1 |  |
 | `textDocument/declaration` | request | 2 | 0 |  |
-| `textDocument/definition` | request | 133 | 3 |  |
+| `textDocument/definition` | request | 137 | 3 |  |
 | `textDocument/diagnostic` | request | 18 | 13 |  |
 | `textDocument/didChange` | notification | 0 | 0 | Edit and undo |
 | `textDocument/didClose` | notification | 0 | 0 | Session only |
@@ -169,7 +169,7 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/documentSymbol` | request | 9 | 2 |  |
 | `textDocument/foldingRange` | request | 3 | 0 |  |
 | `textDocument/formatting` | request | 3 | 0 |  |
-| `textDocument/hover` | request | 334 | 15 |  |
+| `textDocument/hover` | request | 338 | 16 |  |
 | `textDocument/implementation` | request | 4 | 0 |  |
 | `textDocument/inlayHint` | request | 3 | 0 |  |
 | `textDocument/inlineCompletion` | request | 3 | 0 |  |
