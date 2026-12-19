@@ -25,6 +25,10 @@ class WireModel
     end
   end
 
+  def valid_type?(name : String, value : JSON::Any) : Bool
+    reference?(name, value)
+  end
+
   private def accepts?(schema, value) : Bool
     case schema["kind"].as_s
     when "base"          then primitive?(schema["name"].as_s, value.raw)

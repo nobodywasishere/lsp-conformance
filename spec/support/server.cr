@@ -1,5 +1,6 @@
 require "json"
 require "../../src/client"
+require "./lifecycle_server"
 
 # Run the spec executable in server mode so tests exercise the real stdio
 # transport without installing a language server or compiling a second binary.
@@ -19,14 +20,15 @@ module TestServer
       STDIN.read_line
       message = JSON.parse(STDIN.read_string(length))
 
-      if path = ENV["CONFORMANCE_TEST_SERVER"].presence
-        File.open(path, "a") do |file|
-          file.puts message.to_json
-        end
-      end
+      log_message(message)
 
       if message["method"]? == "exit"
         break
+      end
+
+      if ENV.has_key?("LIFECYCLE_TEST")
+        LifecycleServer.receive(message) { |reply| send_frame(reply) }
+        next
       end
 
       if message["method"]? == "$/cancelRequest" && message["params"]["id"] == @@cancel_id
@@ -51,6 +53,14 @@ module TestServer
 
       if message["method"]? && message["id"]?
         respond(message)
+      end
+    end
+  end
+
+  private def self.log_message(message)
+    if path = ENV["CONFORMANCE_TEST_SERVER"].presence
+      File.open(path, "a") do |file|
+        file.puts message.to_json
       end
     end
   end

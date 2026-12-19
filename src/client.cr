@@ -2,6 +2,7 @@ require "json"
 require "uri"
 require "./server_log"
 require "./protocol"
+require "./registrations"
 
 class Client
   class ResponseError < Exception
@@ -21,6 +22,7 @@ class Client
 
   getter process : Process
   property observer : Proc(String, JSON::Any, Nil)?
+  property registrations : Registrations?
 
   def self.file_uri(path : String) : String
     URI.new(scheme: "file", host: "", path: URI.encode_path(path)).to_s
@@ -29,7 +31,7 @@ class Client
   def initialize_server(root : String) : JSON::Any
     uri = Client.file_uri(root)
 
-    response = request("initialize", {
+    params = {
       processId:        Process.pid,
       rootUri:          uri,
       rootPath:         root,
@@ -73,7 +75,21 @@ class Client
                            tokenModifiers: [] of String, formats: ["relative"]},
         },
       },
-    })
+    }
+
+    if registry = registrations
+      expanded = JSON.parse(params.to_json)
+      caps = expanded["capabilities"]
+      caps["workspace"].as_h["fileOperations"] = JSON.parse({
+        dynamicRegistration: true, willCreate: true, didCreate: true,
+        willRename: true, didRename: true, willDelete: true, didDelete: true,
+      }.to_json)
+      caps.as_h["notebookDocument"] = JSON.parse({synchronization: {dynamicRegistration: true}}.to_json)
+      response = request("initialize", expanded)
+      registry.capabilities = response["capabilities"]
+    else
+      response = request("initialize", params)
+    end
 
     response["capabilities"]
   end
@@ -150,7 +166,7 @@ class Client
     observer.try(&.call(incoming.as_s, params))
 
     if id = msg["id"]?
-      write({jsonrpc: "2.0", id: id, error: {code: -32601, message: "Unsupported client method"}})
+      callback(id, incoming.as_s, params)
     elsif incoming == "textDocument/publishDiagnostics"
       if uri = params.as_h?.try(&.["uri"]?).try(&.as_s?)
         @published[uri] = params
@@ -158,6 +174,28 @@ class Client
     end
 
     true
+  end
+
+  private def callback(id, method, params)
+    registry = registrations
+    unless registry && method.in?(Registrations::REGISTER, Registrations::UNREGISTER)
+      write({jsonrpc: "2.0", id: id, error: {code: -32601, message: "Unsupported client method"}})
+      return
+    end
+
+    if registry.update(method, params)
+      write({jsonrpc: "2.0", id: id, result: nil})
+    else
+      write({jsonrpc: "2.0", id: id, error: {code: -32602, message: "Invalid or unsupported registration"}})
+    end
+  end
+
+  # Process server requests between notifications, when no client request
+  # is outstanding. This also covers registrations sent after initialized.
+  def dispatch_pending(limit : Time::Span) : Nil
+    deadline = Time.instant + limit
+    loop { dispatch(receive_message("callbacks", deadline)) }
+  rescue RequestTimeout
   end
 
   def publication(uri : String, version : Int32, limit : Time::Span) : JSON::Any
