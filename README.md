@@ -101,6 +101,8 @@ declared after their uses. They replace numeric definition line numbers.
 default. Add `.includes` or `.excludes` for partial checks. Empty results
 require an explicit `.empty: true`, also supported for `hover`. Location
 checks use URI and exact start position (`targetSelectionRange` for links).
+A plain navigation location may span a declaration when it fully covers
+one unambiguous label on its first line. References still use exact starts.
 Hover sections are a convention for testing common server output; LSP
 doesn't specify a Crystal type field. Hover type checks accept equivalent
 simple union and nilable spellings, positional tuple braces and simple
@@ -123,8 +125,9 @@ type on the next nonblank line, for example `` → `Int32` ``. This line is
 excluded from documentation checks. Types in arguments and examples in
 the documentation do not count as return types.
 
-Rename checks compare the full UTF-16 range and new text of every edit.
-They accept `changes` and `documentChanges`, without applying edits.
+Rename checks apply UTF-16 edits in memory and compare the resulting files
+with the labeled replacements. They accept `changes` and `documentChanges`,
+including edits split or combined differently, without modifying files on disk.
 Override the expected text at a particular label with `label=text`. For
 example, `rename: guest -> parameter=name guest, usage` expects the external
 argument name `name` to stay available to callers. See

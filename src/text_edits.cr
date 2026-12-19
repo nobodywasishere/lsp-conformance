@@ -1,0 +1,129 @@
+require "json"
+
+# Apply simultaneous LSP edits against the original buffer. Positions are
+# UTF-16 code units; the byte spans below never split a scalar or CRLF.
+module TextEdits
+  def self.apply(text : String, edits : Array(JSON::Any)) : String?
+    lines = text.lines(chomp: false)
+    if text.empty? || text.ends_with?('\n')
+      lines << ""
+    end
+    starts = [0]
+
+    lines.each do |line|
+      starts << starts.last + line.bytesize
+    end
+
+    spans = edits.map_with_index do |edit, index|
+      range = edit["range"]
+      left = offset(range["start"], lines, starts)
+      right = offset(range["end"], lines, starts)
+      unless left && right && left <= right
+        return
+      end
+
+      {left, right, index, edit["newText"].as_s}
+    end
+
+    cursor = 0
+    output = IO::Memory.new
+
+    spans.sort!.each do |left, right, _, replacement|
+      if left < cursor
+        return
+      end
+
+      output << text.byte_slice(cursor, left - cursor) << replacement
+      cursor = right
+    end
+
+    output << text.byte_slice(cursor)
+    output.to_s
+  end
+
+  private def self.offset(point, lines, starts)
+    line = point["line"].as_i
+    column = point["character"].as_i
+    unless line.in?(0...lines.size) && column >= 0
+      return
+    end
+
+    bytes = starts[line]
+    lines[line].chomp.each_char do |char|
+      if column.zero?
+        return bytes
+      end
+
+      column -= char.ord > 0xffff ? 2 : 1
+      bytes += char.bytesize
+    end
+
+    column.zero? ? bytes : nil
+  end
+
+  def self.rename(check : Check, result : JSON::Any, documents : Array(Document)) : String
+    changes = collect(result)
+    unless changes
+      return "wrong"
+    end
+
+    if changes.empty?
+      return "missing"
+    end
+
+    actual = {} of String => String
+    changes.each do |uri, edits|
+      doc = documents.find { |item| item.uri == uri }
+      unless doc && edits.uniq.size == edits.size && (text = apply(doc.current_text, edits))
+        return "wrong"
+      end
+
+      actual[uri] = text
+    end
+
+    check.rename_options.any? { |option| expected(documents, option) == actual } ? "pass" : "wrong"
+  end
+
+  private def self.collect(result)
+    groups = {} of String => Array(JSON::Any)
+    if changes = result["changes"]?
+      changes.as_h.each do |uri, entries|
+        groups[uri] = entries.as_a
+      end
+    end
+
+    if changes = result["documentChanges"]?
+      changes.as_a.each do |entry|
+        document = entry["textDocument"]? || return
+        uri = document["uri"].as_s
+        if groups.has_key?(uri)
+          return
+        end
+
+        groups[uri] = entry["edits"].as_a
+      end
+    end
+
+    groups.reject { |_, edits| edits.empty? }
+  end
+
+  private def self.expected(documents, option)
+    texts = {} of String => String
+    documents.each do |doc|
+      edits = option.compact_map do |name, replacement|
+        if label = doc.labels[name]?
+          line = label.line + doc.offset
+          start = {line: line, character: label.column}
+          finish = {line: line, character: label.column + label.width}
+          JSON.parse({range: {start: start, end: finish}, newText: replacement}.to_json)
+        end
+      end
+
+      unless edits.empty?
+        texts[doc.uri] = apply(doc.current_text, edits) || raise "Invalid rename expectation"
+      end
+    end
+
+    texts
+  end
+end

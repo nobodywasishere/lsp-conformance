@@ -1,5 +1,6 @@
 require "./check"
 require "./editor_results"
+require "./text_edits"
 
 module Matcher
   def self.judge(check : Check, result : JSON::Any, documents : Array(Document),
@@ -30,19 +31,9 @@ module Matcher
       items = result.as_a? || result["items"].as_a
       check.match_set(items.map(&.["label"].as_s), check.names)
     when "rename"
-      actual = edits(result)
-
-      if actual.empty?
-        return "missing"
-      end
-
-      matched = check.rename_options.any? do |option|
-        actual.to_set == targets(documents, option.keys, option).to_set
-      end
-
-      matched ? "pass" : "wrong"
+      TextEdits.rename(check, result, documents)
     else
-      actual = locations(result)
+      actual = locations(result, documents, check.feature)
       wanted = check.location_check? ? targets(documents, check.names) : [] of String
       check.match_set(actual, wanted)
     end
@@ -199,18 +190,12 @@ module Matcher
     end
   end
 
-  private def self.targets(documents, names, replacements = nil)
+  private def self.targets(documents, names)
     names.map do |name|
       doc = documents.find(&.labels.has_key?(name)) || raise "Unresolved label #{name}"
       label = doc.labels[name]
       line = label.line + doc.offset
-      position = "#{doc.uri}:#{line}:#{label.column}"
-
-      if replacements
-        position += "-#{line}:#{label.column + label.width}=#{replacements[name]}"
-      end
-
-      position
+      "#{doc.uri}:#{line}:#{label.column}"
     end
   end
 
@@ -218,46 +203,34 @@ module Matcher
     "#{point["line"].as_i}:#{point["character"].as_i}"
   end
 
-  private def self.locations(result)
+  private def self.locations(result, documents, feature)
     (result.as_a? || [result]).map do |item|
       uri = (item["targetUri"]? || item["uri"]).as_s
       range = item["targetSelectionRange"]? || item["range"]
-      "#{uri}:#{position(range["start"])}"
-    end
-  end
-
-  private def self.edits(result)
-    actual = [] of String
-
-    if changes = result["changes"]?
-      changes.as_h.each do |uri, edits|
-        collect_edits(actual, uri, edits)
-      end
-    end
-
-    if changes = result["documentChanges"]?
-      changes.as_a.each do |change|
-        unless change["textDocument"]?
-          return ["unexpected resource operation"]
-        end
-
-        collect_edits(actual, change["textDocument"]["uri"].as_s, change["edits"])
-      end
-    end
-
-    if actual.uniq != actual
-      return ["duplicate edit"]
-    end
-
-    actual
-  end
-
-  private def self.collect_edits(actual, uri, changes)
-    changes.as_a.each do |edit|
-      range = edit["range"]
       start = position(range["start"])
-      finish = position(range["end"])
-      actual << "#{uri}:#{start}-#{finish}=#{edit["newText"].as_s}"
+      if feature != "references" && !item["targetSelectionRange"]?
+        if doc = documents.find { |candidate| candidate.uri == uri }
+          start = declaration_start(doc, range) || start
+        end
+      end
+
+      "#{uri}:#{start}"
+    end
+  end
+
+  # Locations can select the whole declaration. Never infer a target
+  # from a label in the body or from an ambiguous declaration line.
+  private def self.declaration_start(doc, range)
+    finish = range["end"]? || return
+    line = range["start"]["line"].as_i
+    column = range["start"]["character"].as_i
+    labels = doc.labels.values.select do |label|
+      label.line + doc.offset == line && column <= label.column &&
+        {finish["line"].as_i, finish["character"].as_i} >= {line, label.column + label.width}
+    end
+
+    if labels.size == 1
+      "#{line}:#{labels.first.column}"
     end
   end
 end

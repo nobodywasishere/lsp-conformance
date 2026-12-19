@@ -44,6 +44,11 @@ class Document
   getter after_checks : Array(Check)
 
   @version = 1
+  @changed_text : String?
+
+  def current_text : String
+    @changed_text || (offset.zero? ? text : "\n" + text)
+  end
 
   def initialize(@path : String, @uri : String, @text : String,
                  @checks : Array(Check), @labels : Hash(String, Label) = {} of String => Label,
@@ -53,6 +58,7 @@ class Document
   def semantic_change(incremental : Bool, restore : Bool) : NamedTuple
     edit = @edit || raise "Missing edit in #{path}"
     change = edit.change(text, incremental, restore)
+    @changed_text = restore ? nil : edit.change(text, false, false)[:text]
     @version += 1
 
     {textDocument: {uri: uri, version: @version}, contentChanges: [change]}

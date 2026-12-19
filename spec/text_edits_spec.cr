@@ -1,0 +1,56 @@
+require "spec"
+require "../src/benchmark"
+
+private def change_span(first : Int32, last : Int32, replacement : String, line : Int32 = 0) : JSON::Any
+  range = {start: {line: line, character: first}, end: {line: line, character: last}}
+  JSON.parse({range: range, newText: replacement}.to_json)
+end
+
+describe TextEdits do
+  it "applies UTF-16 spans against original lines, preserving CRLF and insertion order" do
+    edits = [
+      change_span(0, 1, "next", 1),
+      change_span(2, 2, "a"),
+      change_span(2, 2, "b"),
+      change_span(2, 3, "c"),
+    ]
+    TextEdits.apply("😀x\r\ny", edits).should eq("😀abc\r\nnext")
+    TextEdits.apply("a\n", [change_span(0, 0, "b", 1)]).should eq("a\nb")
+  end
+
+  it "rejects overlapping edits, split surrogates, reversed and invalid spans" do
+    TextEdits.apply("abc", [change_span(0, 2, ""), change_span(1, 3, "")]).should be_nil
+    TextEdits.apply("😀", [change_span(1, 2, "")]).should be_nil
+    TextEdits.apply("a", [change_span(1, 0, "")]).should be_nil
+    TextEdits.apply("a", [change_span(0, 0, "", 1)]).should be_nil
+    TextEdits.apply("a", [change_span(0, 2, "")]).should be_nil
+  end
+
+  it "accepts coalesced edits only when the complete resulting document matches" do
+    doc = Document.new("a", "file:///a", "a + a", [] of Check,
+      {"first" => Label.new(0, 0, 1), "second" => Label.new(0, 4, 1)})
+    check = Check.new(0, 0, "rename", "b -> first, second")
+    doc.change(true)
+
+    ["b + b", "b - b"].each do |text|
+      edits = [change_span(0, 5, text, 1)]
+      result = JSON.parse({changes: {doc.uri => edits}}.to_json)
+      TextEdits.rename(check, result, [doc]).should eq(text == "b + b" ? "pass" : "wrong")
+    end
+  end
+end
+
+describe Matcher do
+  it "accepts a declaration range but keeps references and explicit link selections precise" do
+    doc = Document.new("a", "file:///a", "def foo\nend", [] of Check,
+      {"foo" => Label.new(0, 4, 3), "end" => Label.new(1, 0, 3)})
+    range = {start: {line: 0, character: 0}, end: {line: 1, character: 3}}
+    result = JSON.parse({uri: doc.uri, range: range}.to_json)
+    link = JSON.parse([{targetUri: doc.uri, targetSelectionRange: range}].to_json)
+    check = Check.new(0, 4, "definition", "foo")
+    Matcher.judge(check, result, [doc]).should eq("pass")
+    Matcher.judge(check, link, [doc]).should eq("wrong")
+    Matcher.judge(Check.new(0, 4, "references", "foo"), result, [doc]).should eq("wrong")
+    Matcher.judge(Check.new(0, 4, "definition", "end"), result, [doc]).should eq("wrong")
+  end
+end
