@@ -182,7 +182,9 @@ class Report
   end
 
   private def freshness_rates(name, samples)
-    skipped = samples.count(&.first_status.in?("unsupported", "baseline failed", "unobserved"))
+    skipped = samples.count do |sample|
+      sample.attempts.zero? && sample.first_status.in?("unsupported", "baseline failed", "unobserved")
+    end
     correct = samples.count(&.correct_ms)
     replies = samples.count(&.first_ms)
     stale = samples.count(&.first_status.==("stale"))

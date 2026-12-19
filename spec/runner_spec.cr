@@ -41,6 +41,31 @@ describe Report do
     end
   end
 
+  it "counts attempted edits with inconclusive first replies even when a retry succeeds" do
+    with_client do |client|
+      suite = Suite.new(client, JSON.parse("{}"), [] of Document, true)
+      suite.freshness << Freshness.new("skipped.cr", "unobserved")
+
+      recovered = Freshness.new("recovered.cr")
+      recovered.measure(Time.instant, 1.second, 1.millisecond) do
+        {recovered.attempts == 1 ? "unobserved" : "pass", Time.instant}
+      end
+      suite.freshness << recovered
+
+      inconclusive = Freshness.new("inconclusive.cr")
+      inconclusive.measure(Time.instant, 1.second, 1.second) do
+        {"unobserved", Time.instant}
+      end
+      suite.freshness << inconclusive
+
+      report = Report.new
+      report.add("test", suite, 1.0, 0, 0)
+      output = IO::Memory.new
+      report.print(output)
+      output.to_s.should contain("| test | 1/2 | 0/2 | 0.0% | 1 |")
+    end
+  end
+
   it "computes freshness rates from all responses and omits unobserved latencies" do
     with_client do |client|
       suite = Suite.new(client, JSON.parse("{}"), [] of Document, true)
