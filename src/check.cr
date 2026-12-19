@@ -100,6 +100,10 @@ struct Check
     when "hover", "hover.type", "hover.signature", "hover.documentation", "hover.docs",
          "hover.includes", "hover.excludes", "hover.equals"
       return
+    when "formatting", "rangeFormatting", "rangesFormatting"
+      unless character.zero? && source != expected
+        raise "Use @0 and specify the changed line"
+      end
     when "rename"      then validate_rename
     when "hover.empty" then validate_empty
     else                    validate_editor

@@ -16,6 +16,12 @@ module Protocol
 
   def self.supported?(caps : JSON::Any, feature : String) : Bool
     case feature
+    when "formatting"
+      !!caps["documentFormattingProvider"]?.try(&.raw)
+    when "rangeFormatting"
+      !!caps["documentRangeFormattingProvider"]?.try(&.raw)
+    when "rangesFormatting"
+      caps["documentRangeFormattingProvider"]?.try(&.as_h?).try(&.["rangesSupport"]?) == true
     when "publishDiagnostics"
       sync = caps["textDocumentSync"]?
       sync.try(&.as_h?).try(&.["openClose"]?) == true || !!sync.try(&.as_i?).try(&.in?(1, 2))
@@ -69,6 +75,8 @@ module Protocol
     params = {textDocument: document, position: point}
 
     case check.feature
+    when "formatting", "rangeFormatting", "rangesFormatting"
+      formatting_params(document, check)
     when "references"
       params.merge(context: {includeDeclaration: true})
     when "rename"
@@ -84,6 +92,17 @@ module Protocol
       {textDocument: document, range: range}
     else
       params
+    end
+  end
+
+  private def self.formatting_params(document, check)
+    options = {tabSize: 2, insertSpaces: true}
+    params = {textDocument: document, options: options}
+    range = {start: {line: check.line, character: 0}, end: {line: check.line + 1, character: 0}}
+    case check.feature
+    when "rangeFormatting"  then params.merge(range: range)
+    when "rangesFormatting" then params.merge(ranges: [range])
+    else                         params
     end
   end
 

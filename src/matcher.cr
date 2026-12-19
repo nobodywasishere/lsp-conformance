@@ -17,6 +17,10 @@ module Matcher
       return EditorResults.judge(check, result, current || documents.first?, caps)
     end
 
+    if check.feature.in?("formatting", "rangeFormatting", "rangesFormatting")
+      return TextEdits.formatting(check, result, current || documents.first)
+    end
+
     basic_result(check, result, documents)
   rescue KeyError | TypeCastError | IndexError | OverflowError
     # A malformed result should fail this check without losing the session.

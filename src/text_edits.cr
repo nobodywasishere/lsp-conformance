@@ -3,6 +3,37 @@ require "json"
 # Apply simultaneous LSP edits against the original buffer. Positions are
 # UTF-16 code units; the byte spans below never split a scalar or CRLF.
 module TextEdits
+  def self.formatting(check : Check, result : JSON::Any, doc : Document) : String
+    if result.as_a.empty?
+      return "missing"
+    end
+
+    matches_line?(doc, check, result.as_a) ? "pass" : "wrong"
+  end
+
+  private def self.matches_line?(doc, check, edits)
+    text = doc.current_text
+    actual = apply(text, edits) || return false
+    expected = text.lines
+    expected[check.line] = check.expected
+
+    # Marker lines are blank. A formatter can trim trailing blank lines,
+    # normalize line endings or add a final newline.
+    normalized(actual.lines, doc.offset) == normalized(expected, doc.offset)
+  end
+
+  private def self.normalized(lines, offset)
+    if offset == 1 && lines.first?.try(&.empty?)
+      lines.shift
+    end
+
+    while lines.last?.try(&.blank?)
+      lines.pop
+    end
+
+    lines
+  end
+
   def self.apply(text : String, edits : Array(JSON::Any)) : String?
     lines = text.lines(chomp: false)
     if text.empty? || text.ends_with?('\n')

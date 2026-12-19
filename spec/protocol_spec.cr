@@ -3,6 +3,23 @@ require "../src/runner"
 require "./support/server"
 
 describe Protocol do
+  it "distinguishes formatting capabilities and sends ranges only to their respective providers" do
+    caps = JSON.parse(%({"documentFormattingProvider":true,"documentRangeFormattingProvider":true}))
+    Protocol.supported?(caps, "formatting").should be_true
+    Protocol.supported?(caps, "rangeFormatting").should be_true
+    Protocol.supported?(caps, "rangesFormatting").should be_false
+    many = JSON.parse(%({"documentRangeFormattingProvider":{"rangesSupport":true}}))
+    Protocol.supported?(many, "rangesFormatting").should be_true
+
+    %w[formatting rangeFormatting rangesFormatting].each do |feature|
+      check = Check.new(2, 0, feature, "a = 1")
+      params = JSON.parse(Protocol.params("file:///a", check).to_json)
+      params["options"]["insertSpaces"].as_bool.should be_true
+      params.as_h.has_key?("range").should eq(feature == "rangeFormatting")
+      params.as_h.has_key?("ranges").should eq(feature == "rangesFormatting")
+    end
+  end
+
   it "passes hierarchy items and token result IDs back to the server unchanged" do
     with_client do |client|
       outgoing = Check.new(0, 2, "outgoingCalls", "leaf123")

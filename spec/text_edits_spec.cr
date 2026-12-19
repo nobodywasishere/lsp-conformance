@@ -7,6 +7,33 @@ private def change_span(first : Int32, last : Int32, replacement : String, line 
 end
 
 describe TextEdits do
+  it "compares formatted buffers across whole replacements, split edits and different final newlines" do
+    doc = Document.new("a", "file:///a", "x=1\n\n", [] of Check)
+    whole = change_span(0, 3, "x = 1")
+    split = [change_span(1, 1, " "), change_span(2, 2, " ")]
+    range = {start: {line: 0, character: 0}, end: {line: 2, character: 0}}
+    entire = JSON.parse({range: range, newText: "x = 1\r\n"}.to_json)
+    %w[formatting rangeFormatting rangesFormatting].each do |feature|
+      check = Check.new(0, 0, feature, "x = 1")
+      [[whole], split, [entire]].each do |edits|
+        Matcher.judge(check, JSON::Any.new(edits), [doc]).should eq("pass")
+      end
+      Matcher.judge(check, JSON.parse("[]"), [doc]).should eq("missing")
+      Matcher.judge(check, JSON::Any.new([change_span(0, 3, "x = 2")]), [doc]).should eq("wrong")
+    end
+  end
+
+  it "checks the current file and preserves content outside the requested line after shifts" do
+    doc = Document.new("a", "file:///a", "p \"a  b\"\nx=1\n", [] of Check)
+    other = Document.new("b", "file:///b", "other", [] of Check)
+    doc.change(true)
+    check = Check.new(2, 0, "rangeFormatting", "x = 1")
+    edit = change_span(0, 3, "x = 1", 2)
+    Matcher.judge(check, JSON::Any.new([edit]), [other, doc], doc).should eq("pass")
+    extra = change_span(4, 6, " ", 1)
+    Matcher.judge(check, JSON::Any.new([edit, extra]), [other, doc], doc).should eq("wrong")
+  end
+
   it "applies UTF-16 spans against original lines, preserving CRLF and insertion order" do
     edits = [
       change_span(0, 1, "next", 1),

@@ -1,7 +1,7 @@
 # Crystal LSP conformance
 
 Run the same annotated Crystal files against language servers over stdio.
-The suite scores 27 LSP methods across Crystal language examples,
+The suite scores 30 LSP methods across Crystal language examples,
 editor operations and unsaved changes. See [coverage](COVERAGE.md) for
 the specification references, fixture map and limits of the scores.
 It uses only the Crystal standard library (tested with Crystal 1.22.3 on macOS).
@@ -109,6 +109,14 @@ declared after their uses. They replace numeric definition line numbers.
 | `diagnostic.empty: true` | A full pull report has no diagnostics in this document |
 | `publishDiagnostics: error` | A published error starts on this line |
 | `publishDiagnostics.empty: true` | An explicit publication clears the document's diagnostics |
+| `formatting: total = 1 + 2` | Whole-document formatting produces the specified replacement line |
+| `rangeFormatting: total = 1 + 2` | Format the marked line |
+| `rangesFormatting: total = 1 + 2` | Format via the multiple-ranges provider |
+
+Use `# @0` for formatting. The runner applies simultaneous edits in memory
+and checks the entire document against the expected line replacement.
+CRLF, final blank lines, and removal of the benchmark's leading blank line
+are allowed. The examples follow `crystal tool format` with two spaces.
 
 Push checks require document open/close synchronization. The runner waits
 up to two seconds for a matching baseline, ignoring other URIs and stale
