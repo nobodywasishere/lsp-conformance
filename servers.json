@@ -1,4 +1,5 @@
 {
+  "crystal": ["crystal"],
   "microlite": [
     "microlite",
     "--stdio"

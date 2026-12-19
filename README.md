@@ -9,8 +9,10 @@ It uses only the Crystal standard library (tested with Crystal 1.22.3 on macOS).
 From the repository root:
 
 ```sh
-crystal run src/main.cr                       # all installed servers
+crystal run src/main.cr                       # all installed LSP servers
 crystal run src/main.cr -- microlite lattice  # selected servers
+crystal run src/main.cr -- crystal            # compiler tools only
+crystal run src/main.cr -- --check crystal lattice # compare fixtures side by side
 crystal run src/main.cr -- --check            # skip the 32 timing rounds
 crystal run src/main.cr -- --wire -v          # independent protocol shape checks
 crystal run src/main.cr -- --lifecycle        # in-memory edits, callbacks, progress and workspace events
@@ -59,6 +61,44 @@ The [fixture inventory](MATRIX.md#language-examples-by-editor-feature) lists
 the assertions exercised by each example before and after an edit. See
 [comparing servers](COVERAGE.md#comparing-servers) for how to interpret
 optional features and incomplete programs.
+
+## Crystal compiler as a fixture tester
+
+Pass `crystal` explicitly, on its own or alongside any server names.
+The `crystal` entry in [servers.json](servers.json) selects the compiler
+executable. The default run skips it because several hundred fresh compiler
+processes can take a few minutes. Use `-v` to see individual answers.
+
+| Fixture checks | Compiler input |
+|---|---|
+| `hover.type` | `crystal tool context` at the marked identifier or simple receiver call |
+| `definition`, `declaration` | `crystal tool implementations` at the call or path |
+| `prepareTypeHierarchy`, `supertypes`, `subtypes` | `crystal tool hierarchy` filtered to the marked class |
+| `diagnostic` | `crystal build --no-codegen` on the marked document |
+| `formatting` | `crystal tool format -` on the complete buffer |
+
+The same matcher scores compiler and LSP answers. The compiler's
+`implementations` command follows a call to its targets. LSP
+`implementation` asks for implementations of a declaration and stays
+unsupported. Other unsupported operations include completion, rename,
+related, workspace and push diagnostics, and range formatting.
+
+Each invocation uses the marked file as the entry point in a temporary
+workspace. Required files are present alongside it. A query on a library
+file may lack specializations that only a calling program would instantiate.
+A successful lookup without a matching binding counts as missing. When
+specializations disagree, or invalid source prevents a semantic query,
+the result is unobserved. The tool can report a broader type than Crystal
+infers at a specific expression. Use `tools/verify_language.cr` to check
+the fixture's type expectations independently.
+
+For supported semantic edits the runner writes the changed source in that
+workspace, queries it, restores the original and queries again. The compiler
+table counts both directions separately and skips unsupported scenarios
+once. These checks measure answers on fresh snapshots. The compiler has no
+persistent session, so the runner omits startup, memory, warm-query,
+line-shift and freshness measurements. Use `--wire` and `--lifecycle` with
+LSP servers only.
 
 ## Add a check
 

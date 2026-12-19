@@ -13,6 +13,7 @@ lifecycle = false
 
 OptionParser.parse do |options|
   options.banner = "Usage: lsp-conformance [options] [server ...]"
+  options.separator "\nUse crystal to run compiler tools on fixture snapshots (opt-in, no LSP timing rounds)."
   options.on("-v", "--verbose", "Show each workspace, assertion and semantic edit") { verbose = true }
   options.on("--validate", "Validate fixtures without starting any servers") { validate = true }
   options.on("--check", "Run baseline and semantic checks without timing rounds") { check_only = true }
@@ -69,7 +70,10 @@ if validate
 end
 
 servers = Hash(String, Array(String)).from_json(File.read("servers.json"))
-names = ARGV.empty? ? servers.keys : ARGV
+names = ARGV.empty? ? servers.keys - ["crystal"] : ARGV
+if (wire || lifecycle) && names.includes?("crystal")
+  abort "crystal runs compiler tools only. Omit --wire and --lifecycle."
+end
 
 names.each do |name|
   unless servers.has_key?(name)
