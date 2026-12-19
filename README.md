@@ -40,6 +40,11 @@ failing the command. A baseline or timing-round request timeout (10 seconds)
 ends the current workspace session. `--check` still runs semantic edits
 and undos but omits the warm and line-shift phases and their table.
 
+The method table pools workspaces per server, including in verbose mode.
+Each cell shows passes divided by tested assertions (pass, wrong or missing).
+Unsupported checks appear separately. Compare rows to see performance on
+less frequent operations without letting the many hover examples dominate.
+
 ## Add a check
 
 Add a `.cr` file under `fixtures/`. Place a caret under the character to

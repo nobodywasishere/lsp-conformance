@@ -57,6 +57,7 @@ class Report
   getter? verbose : Bool
   getter? check_only : Bool
   @groups = {} of String => Totals
+  @features = {} of String => Hash(String, Hash(String, Int32))
 
   def initialize(@verbose : Bool = false, @check_only : Bool = false) : Nil
   end
@@ -67,6 +68,12 @@ class Report
 
   def add(name : String, suite : Suite, init_ms : Float64, peak_rss : Int32,
           end_rss : Int32, workspace : String = "") : Nil
+    by_method = @features[name] ||= {} of String => Hash(String, Int32)
+    suite.features.each do |feature, counts|
+      combined = by_method[Protocol.method(feature)] ||= Hash(String, Int32).new(0)
+      counts.each { |status, count| combined[status] += count }
+    end
+
     if verbose? && !workspace.empty?
       name = "#{name}/#{workspace}"
     end
@@ -108,6 +115,7 @@ class Report
     end
 
     print_table(output, SUMMARY, summaries)
+    print_features(output)
 
     unless check_only?
       print_table(output, TIMINGS, latencies)
@@ -120,6 +128,40 @@ class Report
     unless rates.empty?
       print_table(output, RATES, rates)
     end
+  end
+
+  private def print_features(output)
+    methods = @features.values.flat_map(&.keys).uniq!.sort!
+    if methods.empty?
+      return
+    end
+
+    rows = methods.map do |method|
+      cells = @features.values.map { |features| feature_score(features[method]?) }
+      row([method] + cells)
+    end
+
+    print_table(output, ["Method (pass/tested)"] + @features.keys, rows)
+  end
+
+  private def feature_score(counts)
+    unless counts
+      return "-"
+    end
+
+    tested = counts["pass"] + counts["wrong"] + counts["missing"]
+    parts = [] of String
+    if tested > 0
+      parts << "#{counts["pass"]}/#{tested}"
+    end
+
+    %w[unsupported unobserved].each do |status|
+      if counts[status] > 0
+        parts << "#{counts[status]} #{status}"
+      end
+    end
+
+    parts.join(", ")
   end
 
   private def freshness_rows(name, samples)

@@ -91,6 +91,7 @@ class Suite
   RETRY_INTERVAL  = 25.milliseconds
 
   getter counts = Hash(String, Int32).new(0)
+  getter features = Hash(String, Hash(String, Int32)).new { |hash, key| hash[key] = Hash(String, Int32).new(0) }
   getter warm = [] of Float64
   getter edits = [] of Float64
   getter first_ms : Float64?
@@ -167,6 +168,7 @@ class Suite
     end
 
     counts[status] += 1
+    features[check.feature][status] += 1
     location = "#{doc.path}:#{check.line + 1}"
     @output.try &.puts "  #{location} #{check.assertion} → #{check.expected}: #{status}#{detail}"
   end

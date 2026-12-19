@@ -3,6 +3,29 @@ require "../src/runner"
 require "./support/server"
 
 describe Report do
+  it "shows one method row across workspaces with separate denominators for each server" do
+    with_client do |client|
+      report = Report.new(verbose: true, check_only: true)
+      checks = [Check.new(0, 0, "hover.type", "Int32"), Check.new(0, 0, "definition.empty", "true")]
+      doc = Document.new("a.cr", "file:///a", "1", checks)
+      caps = JSON.parse(%({"hoverProvider":true}))
+      suite = Suite.new(client, caps, [doc], false, nil)
+      suite.run(check_only: true)
+      report.add("one", suite, 1.0, 0, 0)
+      report.add("one", suite, 1.0, 0, 0, "second")
+
+      other = Suite.new(client, JSON.parse("{}"), [doc], false, nil)
+      other.run(check_only: true)
+      report.add("two", other, 1.0, 0, 0)
+      output = IO::Memory.new
+      report.print(output)
+      output.to_s.should contain("| Method (pass/tested) | one | two |")
+      output.to_s.should contain("| textDocument/hover | 2/2 | 1 unsupported |")
+      output.to_s.should contain("| textDocument/definition | 2 unsupported | 1 unsupported |")
+      output.to_s.should contain("| one/second | 1 | 0 | 0 | 1 |")
+    end
+  end
+
   it "computes freshness rates from all responses and omits unobserved latencies" do
     with_client do |client|
       suite = Suite.new(client, JSON.parse("{}"), [] of Document, true)
