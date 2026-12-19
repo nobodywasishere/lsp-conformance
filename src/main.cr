@@ -3,11 +3,13 @@ require "option_parser"
 
 verbose = false
 validate = false
+server_logs = false
 
 OptionParser.parse do |options|
   options.banner = "Usage: lsp-conformance [options] [server ...]"
   options.on("-v", "--verbose", "Show each workspace, assertion and semantic edit") { verbose = true }
   options.on("--validate", "Validate fixtures without starting any servers") { validate = true }
+  options.on("--server-logs", "Show server stderr prefixed by server name") { server_logs = true }
 
   options.on("-h", "--help", "Show this help") do
     puts options
@@ -67,7 +69,7 @@ names.each do |name|
   command = [File.expand_path(executable)] + command.skip(1)
 
   projects.each do |project|
-    Runner.run(name, command, project, report)
+    Runner.run(name, command, project, report, server_logs: server_logs ? STDERR : nil)
   rescue ex
     STDERR.puts "#{name} #{project.name}: #{ex.message}"
     failed = true

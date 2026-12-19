@@ -50,6 +50,12 @@ module TestServer
 
     case message["method"].as_s
     when "initialize"
+      if File.file?("shard.yml")
+        STDERR.puts File.read("shard.yml")
+      else
+        STDERR.puts "shard.yml not found"
+      end
+
       send_frame({method: "window/logMessage", params: {message: "ready"}})
       send_frame({id: "callback", method: "test/unsupported"})
       send_frame({id: id, result: {capabilities: {hoverProvider: true, textDocumentSync: 2}}})

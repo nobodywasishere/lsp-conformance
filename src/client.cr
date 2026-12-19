@@ -1,5 +1,6 @@
 require "json"
 require "uri"
+require "./server_log"
 
 class Client
   class ResponseError < Exception
@@ -40,9 +41,9 @@ class Client
     response["capabilities"]
   end
 
-  def initialize(command : Array(String), root : String) : Nil
+  def initialize(command : Array(String), root : String, log : ServerLog? = nil) : Nil
     @process = Process.new(command.first, command.skip(1), chdir: root,
-      input: :pipe, output: :pipe, error: :inherit)
+      input: :pipe, output: :pipe, error: log || Process::Redirect::Close)
 
     spawn do
       loop { @messages.send(read_frame(@process.output)) }

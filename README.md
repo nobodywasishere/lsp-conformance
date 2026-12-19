@@ -10,6 +10,7 @@ From the repository root:
 crystal run src/main.cr                       # all installed servers
 crystal run src/main.cr -- microlite lattice  # selected servers
 crystal run src/main.cr -- -v microlite       # workspace and assertion details
+crystal run src/main.cr -- --server-logs liger # show prefixed server logs
 crystal run src/main.cr -- --validate         # fixtures only, no server
 crystal spec                                 # test the harness
 ```
@@ -24,7 +25,9 @@ PATH="$PWD/../liger/bin:$PWD/../crystalline/bin:$PATH" crystal run src/main.cr
 Only run trusted servers and fixtures: language servers may execute code.
 Each server gets a fresh temporary workspace for the standalone fixtures
 and a separate session for each project under `fixtures/projects/`.
-Server logs go to stderr. Missing executables are skipped by default.
+Server stderr is discarded by default. `--server-logs` forwards it to stderr
+with a prefix such as `[liger]`, independently of `--verbose`. Harness errors
+remain visible in both modes. Missing executables are skipped by default.
 An explicitly requested missing server, a failed session, or no completed
 runs gives a nonzero exit code. Failed expectations are reported without
 failing the command. A request timeout (10 seconds) ends that server's run.

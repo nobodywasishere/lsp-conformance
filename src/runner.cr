@@ -5,7 +5,7 @@ require "./fixture"
 
 module Runner
   def self.run(name : String, command : Array(String), project : Project,
-               report : Report, output : IO = STDOUT) : Nil
+               report : Report, output : IO = STDOUT, server_logs : IO? = nil) : Nil
     temporary = File.tempname("lsp-conformance")
     Dir.mkdir(temporary)
 
@@ -23,15 +23,17 @@ module Runner
           file.checks, file.labels, file.edit, file.after_checks)
       end
 
-      run_session(name, command, root, documents, report, output, project.name)
+      log = server_logs.try { |stream| ServerLog.new(name, stream) }
+      run_session(name, command, root, documents, report, output, project.name, log)
     ensure
+      log.try(&.finish)
       FileUtils.rm_rf(temporary)
     end
   end
 
-  private def self.run_session(name, command, root, documents, report, output, workspace)
+  private def self.run_session(name, command, root, documents, report, output, workspace, log)
     start = Time.instant
-    client = Client.new(command, root)
+    client = Client.new(command, root, log)
     sampler = MemorySampler.new(client.process.pid.to_i64)
     capabilities = client.initialize_server(root)
     init_ms = (Time.instant - start).total_milliseconds

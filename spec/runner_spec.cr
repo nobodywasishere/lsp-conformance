@@ -102,6 +102,18 @@ describe Report do
 end
 
 describe Runner do
+  it "leaves manifest-free fixtures alone and separates logs from verbose output" do
+    project = Project.new("", [Fixture.new("local.cr", "42\n# @0 hover.type: Int32")])
+    logs = IO::Memory.new
+    output = IO::Memory.new
+
+    Runner.run("mock", TestServer.command, project, Report.new(verbose: true), output, logs)
+
+    logs.to_s.should eq("[mock] shard.yml not found\n")
+    output.to_s.should contain("hover.type")
+    output.to_s.should_not contain("shard.yml")
+  end
+
   it "isolates a project, sends clean buffers, and removes the temporary workspace" do
     File.tempfile("session") do |log|
       file = Fixture.new("fixtures/projects/shop/models/a.cr", "42\n# @0 hover.type: Int32")
