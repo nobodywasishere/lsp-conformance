@@ -53,6 +53,37 @@ describe TextEdits do
     TextEdits.apply("a", [change_span(0, 2, "")]).should be_nil
   end
 
+  it "checks rename and quick fix versions against the current buffer" do
+    doc = Document.new("a", "file:///a", "x", [] of Check, {"x" => Label.new(0, 0, 1)})
+    doc.change(true)
+    rename = Check.new(1, 0, "rename", "y -> x")
+    fix = Check.new(1, 0, "codeAction.fix", "y")
+    edits = [change_span(0, 1, "y", 1)]
+
+    {1 => "wrong", 2 => "pass", 42 => "wrong", nil => "pass", "2" => "wrong"}.each do |version, status|
+      change = {textDocument: {uri: doc.uri, version: version}, edits: edits}
+      workspace = {documentChanges: [change]}
+      TextEdits.rename(rename, JSON.parse(workspace.to_json), [doc]).should eq(status)
+      TextEdits.quick_fix(fix, JSON.parse([{edit: workspace}].to_json), doc).should eq(status)
+    end
+  end
+
+  it "prefers documentChanges even when empty or repeated in changes" do
+    doc = Document.new("a", "file:///a", "x", [] of Check, {"x" => Label.new(0, 0, 1)})
+    rename = Check.new(0, 0, "rename", "y -> x")
+    fix = Check.new(0, 0, "codeAction.fix", "y")
+    edits = [change_span(0, 1, "y")]
+    change = {textDocument: {uri: doc.uri, version: 1}, edits: edits}
+    workspace = {changes: {doc.uri => edits}, documentChanges: [change]}
+
+    TextEdits.rename(rename, JSON.parse(workspace.to_json), [doc]).should eq("pass")
+    TextEdits.quick_fix(fix, JSON.parse([{edit: workspace}].to_json), doc).should eq("pass")
+
+    workspace[:documentChanges].clear
+    TextEdits.rename(rename, JSON.parse(workspace.to_json), [doc]).should eq("missing")
+    TextEdits.quick_fix(fix, JSON.parse([{edit: workspace}].to_json), doc).should eq("wrong")
+  end
+
   it "accepts coalesced edits only when the complete resulting document matches" do
     doc = Document.new("a", "file:///a", "a + a", [] of Check,
       {"first" => Label.new(0, 0, 1), "second" => Label.new(0, 4, 1)})

@@ -11,7 +11,7 @@ module TextEdits
       end
 
       if workspace = action["edit"]?
-        groups = collect(workspace)
+        groups = collect(workspace, [doc])
         if groups && groups.keys == [doc.uri] && matches_line?(doc, check, groups[doc.uri])
           return "pass"
         end
@@ -122,7 +122,7 @@ module TextEdits
   end
 
   def self.rename(check : Check, result : JSON::Any, documents : Array(Document)) : String
-    changes = collect(result)
+    changes = collect(result, documents)
     unless changes
       return "wrong"
     end
@@ -144,13 +144,8 @@ module TextEdits
     check.rename_options.any? { |option| expected(documents, option) == actual } ? "pass" : "wrong"
   end
 
-  private def self.collect(result)
+  private def self.collect(result, documents)
     groups = {} of String => Array(JSON::Any)
-    if changes = result["changes"]?
-      changes.as_h.each do |uri, entries|
-        groups[uri] = entries.as_a
-      end
-    end
 
     if changes = result["documentChanges"]?
       changes.as_a.each do |entry|
@@ -160,7 +155,19 @@ module TextEdits
           return
         end
 
+        version = document["version"]?
+        if version && !version.raw.nil?
+          target = documents.find { |doc| doc.uri == uri }
+          unless target && version.as_i? == target.version
+            return
+          end
+        end
+
         groups[uri] = entry["edits"].as_a
+      end
+    elsif changes = result["changes"]?
+      changes.as_h.each do |uri, entries|
+        groups[uri] = entries.as_a
       end
     end
 
