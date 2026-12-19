@@ -3,6 +3,8 @@ require "./matcher"
 require "./semantic_edit"
 require "./freshness"
 require "./quick_fixes"
+require "./workspace_diagnostics"
+require "./document_diagnostics"
 
 class MemorySampler
   getter peak = 0
@@ -100,13 +102,19 @@ class Suite
   getter edit_pass = 0
   getter freshness = [] of Freshness
   @push_baselines = {} of String => String
+  @baseline = false
+  @diagnostics = WorkspaceDiagnostics.new
+  @pulls = DocumentDiagnostics.new
+  @token_bases = {} of String => JSON::Any
 
   def initialize(@client : Client, @caps : JSON::Any, @docs : Array(Document),
                  @shared_labels : Bool, @output : IO? = STDOUT) : Nil
   end
 
   def run(check_only : Bool = false) : Nil
+    @baseline = true
     warm_up
+    @baseline = false
 
     unless check_only
       measure_warm_queries
@@ -121,12 +129,47 @@ class Suite
   end
 
   private def supported?(check)
-    Protocol.supported?(@caps, check.feature)
+    if check.assertion == "diagnostic.related"
+      return @caps["diagnosticProvider"]?.try(&.as_h?).try(&.["interFileDependencies"]?) == true
+    end
+
+    trigger = check.feature == "onTypeFormatting" ? check.trigger : nil
+    Protocol.supported?(@caps, check.feature, trigger)
   end
 
   private def request(doc, check, limit = 10.seconds)
+    if check.feature == "diagnostic"
+      return @pulls.request(@client, @caps, @docs, doc, check, limit)
+    end
+
+    if check.feature == "workspaceDiagnostic"
+      return @diagnostics.request(@client, @caps, @docs, doc, limit)
+    end
+
+    if check.feature == "willSaveWaitUntil" && @caps["textDocumentSync"]["willSave"]? == true
+      @client.notify("textDocument/willSave", Protocol.params(doc.uri, check))
+    end
+
+    if check.feature == "moniker"
+      scope = @shared_labels ? @docs : [doc]
+      return Monikers.request(@client, doc, scope, check, limit)
+    end
+
+    if check.feature == "colorPresentation"
+      return ColorChecks.request(@client, doc, check, limit)
+    end
+
+    if Protocol::RESOLVERS.has_key?(check.feature)
+      return DocumentItems.request(@client, @caps, doc.uri, check, limit) do |method, item|
+        if @baseline
+          status = judge(doc, check, JSON::Any.new([item]))
+          features[method][status] += 1
+        end
+      end
+    end
+
     if check.feature == "codeAction"
-      return QuickFixes.request(@client, @caps, doc, check, limit)
+      return QuickFixes.request(@client, @caps, doc, check, limit, @pulls, @docs)
     end
 
     if check.feature == "publishDiagnostics"
@@ -141,7 +184,7 @@ class Suite
     elapsed = (Time.instant - start).total_milliseconds
     status = judge(doc, check, result)
     {status, elapsed, result}
-  rescue ex : QuickFixes::NoContext
+  rescue ex : QuickFixes::NoContext | ColorChecks::NoRange | Protocol::NoTokenId
     {"unobserved", (Time.instant - start).total_milliseconds, JSON::Any.new(ex.message)}
   rescue ex : Client::ResponseError
     {"wrong", (Time.instant - start).total_milliseconds, JSON::Any.new(ex.message)}
@@ -159,6 +202,17 @@ class Suite
       @client.notify("textDocument/didOpen", {textDocument: document})
 
       doc.checks.each do |check|
+        if check.feature == "workspaceDiagnostic"
+          next
+        end
+
+        run_check(doc, check, first_ms ? Time.instant : start)
+      end
+    end
+
+    # Workspace reports may depend on any open buffer in the project.
+    @docs.each do |doc|
+      doc.checks.select(&.feature.==("workspaceDiagnostic")).each do |check|
         run_check(doc, check, first_ms ? Time.instant : start)
       end
     end
@@ -255,21 +309,25 @@ class Suite
         location = "#{doc.path}:#{target.line + 1} #{target.feature}"
         baseline = target.baseline(doc.checks)
 
-        unless supported?(target) && sync_kind.in?(1, 2)
+        unless supports_edit?(target, doc, source)
           freshness << Freshness.new(location, "unsupported")
           next
         end
 
-        unless verified_baseline?(doc, baseline, target)
-          freshness << Freshness.new(location, "baseline failed")
+        if failure = baseline_failure(doc, baseline, target)
+          freshness << Freshness.new(location, failure)
           next
         end
 
         forward = observe(source, doc, baseline, target, location, restore: false)
 
-        if forward.correct_ms
+        if forward.correct_ms && ready_for_undo?(doc, target)
           observe(source, doc, target, baseline, "#{location} (undo)", restore: true)
         else
+          if forward.correct_ms
+            freshness << Freshness.new("#{location} (undo)", "unobserved")
+          end
+
           undo = source.semantic_change(sync_kind == 2, restore: true)
           @client.notify("textDocument/didChange", undo)
         end
@@ -277,13 +335,55 @@ class Suite
     end
   end
 
-  private def verified_baseline?(doc, baseline, target)
-    if baseline.feature == "publishDiagnostics"
-      return @push_baselines[doc.uri]? == "pass"
+  private def supports_edit?(target, doc, source)
+    unless supported?(target) && sync_kind.in?(1, 2)
+      return false
     end
 
-    classify(doc, baseline, target, 10.seconds).first == "pass"
-  rescue Client::RequestTimeout
+    if target.feature.in?("workspaceDiagnostic", "diagnostic") && doc != source
+      return @caps["diagnosticProvider"]["interFileDependencies"]? == true
+    end
+
+    true
+  end
+
+  private def baseline_failure(doc, baseline, target)
+    status = case baseline.feature
+             when "publishDiagnostics"
+               @push_baselines[doc.uri]?
+             when "semanticTokensDelta"
+               prime_tokens(doc, baseline)
+             else
+               classify(doc, baseline, target, 10.seconds).first
+             end
+    if status == "unobserved"
+      return status
+    end
+
+    status == "pass" ? nil : "baseline failed"
+  rescue Client::RequestTimeout | Client::ResponseError
+    "baseline failed"
+  end
+
+  # Take the snapshot before didChange. A fresh full request afterwards
+  # would only exercise a delta against the already edited document.
+  private def prime_tokens(doc, check)
+    @token_bases.delete(doc.uri)
+    full = @client.request(Protocol.method("semanticTokens"), {textDocument: {uri: doc.uri}})
+    unless full.as_h?.try(&.["resultId"]?).try(&.as_s?)
+      return "unobserved"
+    end
+
+    status = judge(doc, check, full)
+    if status == "pass"
+      @token_bases[doc.uri] = full
+    end
+    status
+  end
+
+  private def ready_for_undo?(doc, target)
+    target.feature != "semanticTokensDelta" || @token_bases.has_key?(doc.uri) || prime_tokens(doc, target) == "pass"
+  rescue Client::RequestTimeout | Client::ResponseError
     false
   end
 
@@ -304,7 +404,11 @@ class Suite
   end
 
   private def classify(doc, expected, previous, limit)
-    result = request(doc, expected, limit)
+    result = if expected.feature == "semanticTokensDelta"
+               Protocol.token_delta(@client, doc.uri, @token_bases[doc.uri], limit)
+             else
+               request(doc, expected, limit)
+             end
     received = Time.instant
 
     status = judge(doc, expected, result)
@@ -314,9 +418,23 @@ class Suite
       status = status == "pass" ? "ambiguous" : "stale"
     end
 
+    if expected.feature == "semanticTokensDelta"
+      remember_tokens(doc, status, result)
+    end
+
     {status, received}
-  rescue Client::ResponseError | QuickFixes::NoContext
+  rescue Client::ResponseError | QuickFixes::NoContext | ColorChecks::NoRange
     {"error", Time.instant}
+  end
+
+  private def remember_tokens(doc, status, result)
+    # A stale but valid stream may carry a new ID. Keep the stream and
+    # its ID together for the next retry. Never cache malformed answers.
+    if status.in?("pass", "stale") && result["resultId"]?
+      @token_bases[doc.uri] = result
+    elsif status == "pass"
+      @token_bases.delete(doc.uri)
+    end
   end
 
   private def each_query(&)
@@ -326,7 +444,7 @@ class Suite
         checks = round.odd? && doc.checks.size.even? ? doc.checks.reverse : doc.checks
 
         checks.each do |check|
-          if !check.feature.in?("publishDiagnostics", "codeAction") && supported?(check)
+          if !check.feature.in?("publishDiagnostics", "codeAction", "willSaveWaitUntil", "workspaceDiagnostic") && supported?(check)
             yield doc, check
           end
         end

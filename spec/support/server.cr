@@ -1,6 +1,12 @@
 require "json"
 require "../../src/client"
 require "./lifecycle_server"
+require "./item_server"
+require "./semantic_server"
+require "./workspace_diagnostic_server"
+require "./document_diagnostic_server"
+require "./token_server"
+require "./refresh_server"
 
 # Run the spec executable in server mode so tests exercise the real stdio
 # transport without installing a language server or compiling a second binary.
@@ -26,8 +32,7 @@ module TestServer
         break
       end
 
-      if ENV.has_key?("LIFECYCLE_TEST")
-        LifecycleServer.receive(message) { |reply| send_frame(reply) }
+      if specialized?(message)
         next
       end
 
@@ -42,6 +47,7 @@ module TestServer
 
       if message["method"]? == "textDocument/didChange"
         text = message["params"]["contentChanges"][0]["text"].as_s
+        ItemServer.change(text)
 
         # The freshness spec uses these two replacements. Delay the
         # updated answer until the second hover after each change.
@@ -55,6 +61,28 @@ module TestServer
         respond(message)
       end
     end
+  end
+
+  private def self.specialized?(message)
+    if ENV["LIFECYCLE_TEST"]?.try(&.starts_with?("refresh-"))
+      RefreshServer.receive(message) { |reply| send_frame(reply) }
+    elsif ENV.has_key?("LIFECYCLE_TEST")
+      LifecycleServer.receive(message) { |reply| send_frame(reply) }
+    elsif ENV["SEMANTIC_TEST"]?.try(&.starts_with?("diagnostics-"))
+      WorkspaceDiagnosticServer.receive(message) { |reply| send_frame(reply) }
+    elsif ENV["SEMANTIC_TEST"]?.try(&.starts_with?("pull-"))
+      DocumentDiagnosticServer.receive(message) { |reply| send_frame(reply) }
+    elsif ENV["SEMANTIC_TEST"]?.try(&.starts_with?("tokens-"))
+      TokenServer.receive(message) { |reply| send_frame(reply) }
+    elsif ENV.has_key?("SEMANTIC_TEST")
+      if message["id"]?
+        send_frame({id: message["id"], result: SemanticServer.result(message)})
+      end
+    else
+      return false
+    end
+
+    true
   end
 
   private def self.log_message(message)
@@ -137,6 +165,11 @@ module TestServer
   end
 
   private def self.wire_response(message, id)
+    if ItemServer.handles?(message["method"].as_s)
+      send_frame({id: id, result: ItemServer.result(message)})
+      return
+    end
+
     case message["method"]
     when "test/cancellable"
       @@cancel_id = id

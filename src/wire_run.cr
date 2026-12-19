@@ -113,9 +113,7 @@ class WireRun
     when "textDocument/semanticTokens/full"
       return Protocol.supported?(@caps, "semanticTokens")
     when "textDocument/onTypeFormatting"
-      options = @caps["documentOnTypeFormattingProvider"]?.try(&.as_h?)
-      return options.try(&.["firstTriggerCharacter"]?) == "\n" ||
-        !!options.try(&.["moreTriggerCharacter"]?).try(&.as_a?).try(&.includes?("\n"))
+      return Protocol.supported?(@caps, "onTypeFormatting", "\n")
     end
 
     value = @caps
