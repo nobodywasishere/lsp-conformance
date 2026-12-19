@@ -96,6 +96,31 @@ The runner validates all fixtures before launching any server. It rejects
 unknown assertions, malformed markers, duplicate or unresolved labels and
 out-of-bounds positions. It does not require the source to compile.
 
+### Semantic edits
+
+Mark the start of a line suffix to replace. Pair the original expectation
+with an `after.` assertion at the same cursor:
+
+```crystal
+quantity = 42
+#          ^ edit: "hello"
+puts quantity
+#    ^ hover.type: Int32
+#    ^ after.hover.type: String
+```
+
+The replacement is literal Crystal source, including the quotes. Surrounding
+whitespace is stripped. An empty `edit:` deletes the suffix; a caret just
+past the last character appends text. Both operations preserve line numbers.
+Keep the query and any labels outside the replaced text.
+
+Each standalone fixture or isolated project can specify one edit and one
+before/after pair. Use the same feature and cursor, with expectations that
+distinguish the two states. A rename must request the same new name in both.
+The edit and query may live in different files within a project, as in
+[settings.cr](fixtures/projects/dependency/settings.cr) and
+[main.cr](fixtures/projects/dependency/main.cr).
+
 ## Reading the tables
 
 By default each table has one row per server. `-v` or `--verbose` separates
