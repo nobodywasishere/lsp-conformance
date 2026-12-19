@@ -155,9 +155,9 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/codeAction` | request | 1 | 0 |  |
 | `textDocument/codeLens` | request | 2 | 0 |  |
 | `textDocument/colorPresentation` | request | 2 | 0 |  |
-| `textDocument/completion` | request | 21 | 1 |  |
+| `textDocument/completion` | request | 22 | 1 |  |
 | `textDocument/declaration` | request | 1 | 0 |  |
-| `textDocument/definition` | request | 94 | 3 |  |
+| `textDocument/definition` | request | 98 | 3 |  |
 | `textDocument/diagnostic` | request | 6 | 2 |  |
 | `textDocument/didChange` | notification | 0 | 0 | Edit and undo |
 | `textDocument/didClose` | notification | 0 | 0 | Session only |
@@ -166,10 +166,10 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/documentColor` | request | 3 | 1 |  |
 | `textDocument/documentHighlight` | request | 4 | 0 |  |
 | `textDocument/documentLink` | request | 2 | 1 |  |
-| `textDocument/documentSymbol` | request | 3 | 1 |  |
+| `textDocument/documentSymbol` | request | 4 | 1 |  |
 | `textDocument/foldingRange` | request | 2 | 0 |  |
 | `textDocument/formatting` | request | 2 | 0 |  |
-| `textDocument/hover` | request | 294 | 11 |  |
+| `textDocument/hover` | request | 304 | 11 |  |
 | `textDocument/implementation` | request | 2 | 0 |  |
 | `textDocument/inlayHint` | request | 2 | 0 |  |
 | `textDocument/inlineCompletion` | request | 2 | 0 |  |
@@ -186,11 +186,11 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/references` | request | 18 | 0 |  |
 | `textDocument/rename` | request | 17 | 0 |  |
 | `textDocument/selectionRange` | request | 1 | 0 |  |
-| `textDocument/semanticTokens/full` | request | 3 | 0 |  |
+| `textDocument/semanticTokens/full` | request | 4 | 0 |  |
 | `textDocument/semanticTokens/full/delta` | request | 3 | 2 |  |
-| `textDocument/semanticTokens/range` | request | 2 | 0 |  |
-| `textDocument/signatureHelp` | request | 4 | 1 |  |
-| `textDocument/typeDefinition` | request | 5 | 1 |  |
+| `textDocument/semanticTokens/range` | request | 3 | 0 |  |
+| `textDocument/signatureHelp` | request | 5 | 1 |  |
+| `textDocument/typeDefinition` | request | 6 | 1 |  |
 | `textDocument/willSave` | notification | 0 | 0 | Save notification only |
 | `textDocument/willSaveWaitUntil` | request | 2 | 0 |  |
 | `typeHierarchy/subtypes` | request | 1 | 0 |  |
