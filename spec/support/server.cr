@@ -1,0 +1,74 @@
+require "json"
+require "../../src/client"
+
+# Run the spec executable in server mode so tests exercise the real stdio
+# transport without installing a language server or compiling a second binary.
+module TestServer
+  def self.command(log : String? = nil) : Array(String)
+    binary = Process.executable_path || raise "Missing spec executable"
+    ["/usr/bin/env", "CONFORMANCE_TEST_SERVER=#{log}", binary]
+  end
+
+  def self.run : Nil
+    while header = STDIN.gets
+      length = header.lchop("Content-Length: ").to_i
+      STDIN.read_line
+      message = JSON.parse(STDIN.read_string(length))
+
+      if path = ENV["CONFORMANCE_TEST_SERVER"].presence
+        File.open(path, "a") do |file|
+          file.puts message.to_json
+        end
+      end
+
+      if message["method"]? == "exit"
+        break
+      end
+
+      if message["method"]? && message["id"]?
+        respond(message)
+      end
+    end
+  end
+
+  private def self.respond(message)
+    id = message["id"]
+
+    case message["method"].as_s
+    when "initialize"
+      send_frame({method: "window/logMessage", params: {message: "ready"}})
+      send_frame({id: "callback", method: "test/unsupported"})
+      send_frame({id: id, result: {capabilities: {hoverProvider: true, textDocumentSync: 2}}})
+    when "test/echo"
+      send_frame({id: id, result: message["params"]})
+    when "test/ignore"
+      return
+    when "textDocument/hover"
+      send_frame({id: id, result: {contents: "value : Int32"}})
+    when "shutdown"
+      send_frame({id: id, result: nil})
+    else
+      send_frame({id: id, error: {code: -32601, message: "Unknown method"}})
+    end
+  end
+
+  private def self.send_frame(payload)
+    body = payload.merge(jsonrpc: "2.0").to_json
+
+    STDOUT << "Content-Type: application/vscode-jsonrpc; charset=utf-8\r\n"
+    STDOUT << "content-length: #{body.bytesize}\r\n\r\n" << body
+    STDOUT.flush
+  end
+end
+
+if ENV.has_key?("CONFORMANCE_TEST_SERVER")
+  TestServer.run
+  Process.exit(0)
+end
+
+def with_client(& : Client ->) : Nil
+  client = Client.new(TestServer.command, Dir.current)
+  yield client
+ensure
+  client.try(&.close)
+end

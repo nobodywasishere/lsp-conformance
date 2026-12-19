@@ -1,0 +1,48 @@
+require "spec"
+require "./support/server"
+
+describe Client do
+  it "escapes reserved characters in file paths" do
+    Client.file_uri("/a b/#file.cr").should eq("file:///a%20b/%23file.cr")
+  end
+
+  it "handles callbacks and notifications before the response, then shuts down" do
+    File.tempfile("session") do |log|
+      client = Client.new(TestServer.command(log.path), Dir.current)
+
+      begin
+        caps = client.initialize_server(Dir.current)
+        caps["hoverProvider"].as_bool.should be_true
+        client.notify("initialized", {} of String => String)
+      ensure
+        client.close
+      end
+
+      messages = File.read_lines(log.path).map { |line| JSON.parse(line) }
+      messages.first["params"]["rootUri"].should eq(Client.file_uri(Dir.current))
+      messages[1]["id"].should eq("callback")
+      messages[1]["error"]["code"].should eq(-32601)
+      messages.last(2).map(&.["method"].as_s).should eq(["shutdown", "exit"])
+    end
+  end
+
+  it "frames Unicode using byte lengths and recovers after an RPC error" do
+    with_client do |client|
+      expect_raises(Client::ResponseError, /Unknown method/) do
+        client.request("test/error", nil)
+      end
+
+      client.request("test/echo", {word: "💎"}).should eq(JSON.parse(%({"word":"💎"})))
+    end
+  end
+
+  it "times out when a request receives no response" do
+    with_client do |client|
+      client.initialize_server(Dir.current)
+
+      expect_raises(Exception, /Timeout: test\/ignore/) do
+        client.request("test/ignore", nil, 25.milliseconds)
+      end
+    end
+  end
+end
