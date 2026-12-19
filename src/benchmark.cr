@@ -438,16 +438,18 @@ class Suite
   end
 
   private def each_query(&)
-    ROUNDS.times do |round|
-      @docs.each do |doc|
-        # Give each check both line offsets even when the check count is even.
-        checks = round.odd? && doc.checks.size.even? ? doc.checks.reverse : doc.checks
+    queries = @docs.map do |doc|
+      checks = doc.checks.select do |check|
+        !check.feature.in?("publishDiagnostics", "codeAction", "willSaveWaitUntil", "workspaceDiagnostic") && supported?(check)
+      end
+      {doc, checks}
+    end
 
-        checks.each do |check|
-          if !check.feature.in?("publishDiagnostics", "codeAction", "willSaveWaitUntil", "workspaceDiagnostic") && supported?(check)
-            yield doc, check
-          end
-        end
+    ROUNDS.times do |round|
+      queries.each do |doc, checks|
+        # Odd counts already switch the starting offset each round.
+        ordered = round.odd? && checks.size.even? ? checks.reverse : checks
+        ordered.each { |check| yield doc, check }
       end
     end
   end

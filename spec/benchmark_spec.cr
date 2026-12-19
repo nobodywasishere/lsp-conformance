@@ -78,6 +78,33 @@ describe Suite do
     end
   end
 
+  it "exercises both line offsets for every timed check after filtering unsupported checks" do
+    File.tempfile("messages") do |log|
+      checks = [
+        Check.new(0, 0, "hover.type", "Int32"),
+        Check.new(0, 0, "completion.includes", "value"),
+        Check.new(2, 0, "hover.type", "Int32"),
+      ]
+      doc = Document.new("a.cr", "file:///a.cr", "42\n\n43", checks)
+      caps = JSON.parse(%({"hoverProvider":true,"textDocumentSync":2}))
+      client = Client.new(TestServer.command(log.path), Dir.current)
+
+      begin
+        Suite.new(client, caps, [doc], false, nil).run
+      ensure
+        client.close
+      end
+
+      messages = File.read_lines(log.path).map { |line| JSON.parse(line) }
+      lines = messages.each_cons_pair.compact_map do |change, query|
+        if change["method"]? == "textDocument/didChange"
+          query["params"]["position"]["line"].as_i
+        end
+      end
+      lines.to_a.tally.should eq({0 => 8, 1 => 8, 2 => 8, 3 => 8})
+    end
+  end
+
   it "keeps cold queries separate from warm and edit samples" do
     with_client do |client|
       checks = [
