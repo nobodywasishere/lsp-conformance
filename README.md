@@ -1,14 +1,15 @@
 # Crystal LSP conformance
 
 Run the same annotated Crystal files against language servers over stdio.
-This prototype checks hover and Go to Definition. It uses only the Crystal
-standard library (tested with Crystal 1.22.3 on macOS).
+This prototype checks hover, definition, references, completion and rename.
+It uses only the Crystal standard library (tested with Crystal 1.22.3 on macOS).
 
 From the repository root:
 
 ```sh
 crystal run src/main.cr                       # all installed servers
 crystal run src/main.cr -- microlite lattice  # selected servers
+crystal run src/main.cr -- --validate         # fixtures only, no server
 crystal spec                                 # test the harness
 ```
 
@@ -20,7 +21,8 @@ PATH="$PWD/../liger/bin:$PWD/../crystalline/bin:$PATH" crystal run src/main.cr
 ```
 
 Only run trusted servers and fixtures: language servers may execute code.
-Each server gets a fresh temporary copy of the fixtures in one workspace.
+Each server gets a fresh temporary workspace for the standalone fixtures
+and a separate session for each project under `fixtures/projects/`.
 Server logs go to stderr. Missing executables are skipped by default.
 An explicitly requested missing server, a failed session, or no completed
 runs gives a nonzero exit code. Failed expectations are reported without
@@ -28,28 +30,77 @@ failing the command. A request timeout (10 seconds) ends that server's run.
 
 ## Add a check
 
-Add a `.cr` file under `fixtures/`. Place the caret under the character
-to query. Consecutive markers refer to the same source line.
+Add a `.cr` file under `fixtures/`. Place a caret under the character to
+query. Use `# @0` to point at the first column, where the `#` would get
+in the way. Consecutive markers refer to the same source line.
 
 ```crystal
 answer = 42
+# @0 label: declaration
 puts answer
-#    ^ hover: Int32
-#    ^ definition: 1
+#    ^ label: usage
+#    ^ hover.type: Int32
+#    ^ definition: declaration
+#    ^ references: declaration, usage
+#    ^ rename: result -> declaration, usage
 ```
 
-Use spaces for alignment. Marker lines become blank lines before the
-server reads the file. The runner converts columns to UTF-16 offsets.
+Count Unicode code points, using spaces for alignment. The runner converts
+columns to UTF-16 offsets. Marker lines become blank lines before the server
+reads the file. Avoid autoformatting fixtures: moving a caret changes the test.
+Use `label` at the start of an identifier to name a location. Labels can be
+declared after their uses. They replace numeric definition line numbers.
 
-- `hover` checks for the literal text with word boundaries anywhere in
-  the hover, including documentation. This can match an unrelated type.
-- `definition` expects every returned location to start on the given
-  one-based line of this file. Columns are ignored.
-- **Missing** means null or empty. **Wrong** means a nonempty response
-  failed the check. **Unsupported** means the capability wasn't advertised
-  at initialization. Dynamic registration isn't handled.
+### Assertions
+
+| Marker body | Expected response |
+|---|---|
+| `hover.type: Int32` | Exact type from a bare type, `name : Type` or a method return signature |
+| `hover.signature: def seats : Int32` | Exact first code fence or first line |
+| `hover.documentation: Seats available` | Substring in the documentation after the signature (`hover.docs` is shorthand) |
+| `hover.equals: x : Int32` | Exact trimmed hover contents |
+| `hover.includes: seats` | Literal substring anywhere in the hover (`hover` is shorthand) |
+| `hover.excludes: Nil` | Substring absent from a nonempty hover |
+| `definition: method` | Exact set of target labels |
+| `references: declaration, usage` | Exact set of locations, including the declaration |
+| `completion.includes: size, empty?` | Both completion labels appear |
+| `completion.excludes: secret` | No item has that label |
+| `definition.empty: true` | Null or empty result |
+| `rename: total -> declaration, usage` | Replace exactly the two labeled identifiers with `total` |
+
+`completion`, `definition` and `references` compare unordered sets by
+default. Add `.includes` or `.excludes` for partial checks. Empty results
+require an explicit `.empty: true`, also supported for `hover`. Location
+checks use URI and exact start position (`targetSelectionRange` for links).
+Hover sections are a convention for testing common server output; LSP
+doesn't specify a Crystal type field.
+
+Rename checks compare the full UTF-16 range and new text of every edit.
+They accept `changes` and `documentChanges`, without applying edits.
+Override the expected text at a particular label with `label=text`. For
+example, `rename: guest -> parameter=name guest, usage` expects the external
+argument name `name` to stay available to callers. See
+[arguments.cr](fixtures/navigation/arguments.cr).
+
+### Multiple files
+
+Put related `.cr` files in `fixtures/projects/<name>/`. Their relative paths
+are preserved and they share one set of labels. Helper files may contain
+only declarations. For example, [catalog/main.cr](fixtures/projects/catalog/main.cr)
+checks references and rename across a `require` of
+[product.cr](fixtures/projects/catalog/product.cr). Each project has its own
+row in both tables. Standalone files share a server but have file-local labels.
+
+The runner validates all fixtures before launching any server. It rejects
+unknown assertions, malformed markers, duplicate or unresolved labels and
+out-of-bounds positions. It does not require the source to compile.
 
 ## Reading the tables
+
+- **Missing** means null or empty. **Wrong** means a nonempty response
+  failed the check or the server returned a request error. **Unsupported**
+  means the capability wasn't advertised
+  at initialization. Dynamic registration isn't handled.
 
 The first table scores one full pass over the fixtures. **Init** measures
 launch through the `initialize` response. **First query** starts at the first
@@ -67,7 +118,7 @@ The second table excludes that first pass. Documents stay open for two phases:
 
 Each phase shows passing responses over attempted queries and nearest-rank
 p50, p95 and p99 across all responses, including wrong and empty answers.
-Seven supported checks yield 112 samples per phase.
+For example, seven supported checks yield 112 samples per phase.
 
 Peak RSS is the largest `ps` sample taken roughly every 100 ms and at the end.
 End RSS is sampled after sending `didClose`, before shutdown. Both measure
