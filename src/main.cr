@@ -1,4 +1,21 @@
 require "./runner"
+require "option_parser"
+
+verbose = false
+validate = false
+
+OptionParser.parse do |options|
+  options.banner = "Usage: lsp-conformance [options] [server ...]"
+  options.on("-v", "--verbose", "Show each workspace, assertion and semantic edit") { verbose = true }
+  options.on("--validate", "Validate fixtures without starting any servers") { validate = true }
+
+  options.on("-h", "--help", "Show this help") do
+    puts options
+    exit
+  end
+
+  options.invalid_option { |flag| abort "Unknown option: #{flag}" }
+end
 
 begin
   projects = Project.load_all
@@ -10,9 +27,11 @@ if projects.empty?
   abort "No fixtures; run from the repository root"
 end
 
-if ARGV == ["--validate"]
+if validate
   files = projects.flat_map(&.files)
-  puts "#{files.size} files, #{files.sum(&.checks.size)} assertions, #{projects.size} workspaces"
+  edits = files.sum(&.after_checks.size)
+  puts "#{files.size} files, #{files.sum(&.checks.size)} baseline assertions, " \
+       "#{edits} semantic edits, #{projects.size} workspaces"
   exit
 end
 
@@ -25,7 +44,7 @@ names.each do |name|
   end
 end
 
-report = Report.new
+report = Report.new(verbose: verbose)
 failed = false
 
 names.each do |name|
@@ -41,7 +60,10 @@ names.each do |name|
     next
   end
 
-  puts "\n#{name} (#{command.join(" ")})"
+  if verbose
+    puts "\n#{name} (#{command.join(" ")})"
+  end
+
   command = [File.expand_path(executable)] + command.skip(1)
 
   projects.each do |project|

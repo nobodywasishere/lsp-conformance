@@ -4,6 +4,9 @@ require "../../src/client"
 # Run the spec executable in server mode so tests exercise the real stdio
 # transport without installing a language server or compiling a second binary.
 module TestServer
+  @@hover = "Int32"
+  @@pending : String?
+
   def self.command(log : String? = nil) : Array(String)
     binary = Process.executable_path || raise "Missing spec executable"
     ["/usr/bin/env", "CONFORMANCE_TEST_SERVER=#{log}", binary]
@@ -25,6 +28,17 @@ module TestServer
         break
       end
 
+      if message["method"]? == "textDocument/didChange"
+        text = message["params"]["contentChanges"][0]["text"].as_s
+
+        # The freshness spec uses these two replacements. Delay the
+        # updated answer until the second hover after each change.
+        case text
+        when "\"updated\"" then @@pending = "String"
+        when "42"          then @@pending = "Int32"
+        end
+      end
+
       if message["method"]? && message["id"]?
         respond(message)
       end
@@ -44,7 +58,12 @@ module TestServer
     when "test/ignore"
       return
     when "textDocument/hover"
-      send_frame({id: id, result: {contents: "value : Int32"}})
+      send_frame({id: id, result: {contents: "value : #{@@hover}"}})
+
+      if pending = @@pending
+        @@hover = pending
+        @@pending = nil
+      end
     when "shutdown"
       send_frame({id: id, result: nil})
     else

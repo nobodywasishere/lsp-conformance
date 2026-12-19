@@ -1,5 +1,6 @@
 require "./client"
 require "./matcher"
+require "./semantic_edit"
 require "./freshness"
 
 class MemorySampler
@@ -39,11 +40,22 @@ class Document
   getter path : String
   getter text : String
   getter offset = 0
+  getter edit : SemanticEdit?
+  getter after_checks : Array(Check)
 
   @version = 1
 
   def initialize(@path : String, @uri : String, @text : String,
-                 @checks : Array(Check), @labels : Hash(String, Label) = {} of String => Label) : Nil
+                 @checks : Array(Check), @labels : Hash(String, Label) = {} of String => Label,
+                 @edit : SemanticEdit? = nil, @after_checks : Array(Check) = [] of Check) : Nil
+  end
+
+  def semantic_change(incremental : Bool, restore : Bool) : NamedTuple
+    edit = @edit || raise "Missing edit in #{path}"
+    change = edit.change(text, incremental, restore)
+    @version += 1
+
+    {textDocument: {uri: uri, version: @version}, contentChanges: [change]}
   end
 
   def change(incremental : Bool) : NamedTuple
@@ -68,7 +80,9 @@ class Document
 end
 
 class Suite
-  ROUNDS = 16
+  ROUNDS          = 16
+  FRESHNESS_LIMIT = 1.second
+  RETRY_INTERVAL  = 25.milliseconds
 
   getter counts = Hash(String, Int32).new(0)
   getter warm = [] of Float64
@@ -76,15 +90,17 @@ class Suite
   getter first_ms : Float64?
   getter warm_pass = 0
   getter edit_pass = 0
+  getter freshness = [] of Freshness
 
   def initialize(@client : Client, @caps : JSON::Any, @docs : Array(Document),
-                 @shared_labels : Bool, @output : IO = STDOUT) : Nil
+                 @shared_labels : Bool, @output : IO? = STDOUT) : Nil
   end
 
   def run : Nil
     warm_up
     measure_warm_queries
     measure_edits
+    measure_semantic_edits
 
     @docs.each do |doc|
       @client.notify("textDocument/didClose", {textDocument: {uri: doc.uri}})
@@ -95,7 +111,7 @@ class Suite
     @caps["#{check.feature}Provider"]?.try(&.raw)
   end
 
-  private def request(doc, check)
+  private def request(doc, check, limit = 10.seconds)
     params = {
       textDocument: {uri: doc.uri},
       position:     {line: check.line, character: check.character},
@@ -104,11 +120,11 @@ class Suite
 
     case check.feature
     when "references"
-      @client.request(method, params.merge(context: {includeDeclaration: true}))
+      @client.request(method, params.merge(context: {includeDeclaration: true}), limit)
     when "rename"
-      @client.request(method, params.merge(newName: check.replacement))
+      @client.request(method, params.merge(newName: check.replacement), limit)
     else
-      @client.request(method, params)
+      @client.request(method, params, limit)
     end
   end
 
@@ -151,7 +167,7 @@ class Suite
 
     counts[status] += 1
     location = "#{doc.path}:#{check.line + 1}"
-    @output.puts "  #{location} #{check.assertion} → #{check.expected}: #{status}#{detail}"
+    @output.try &.puts "  #{location} #{check.assertion} → #{check.expected}: #{status}#{detail}"
   end
 
   private def measure_warm_queries
@@ -165,14 +181,19 @@ class Suite
     end
   end
 
-  private def measure_edits
+  private def sync_kind
     # LSP allows either a sync kind or an options object with a change kind.
     sync = @caps["textDocumentSync"]?
+
     unless sync
-      return
+      return 0
     end
 
-    kind = sync.as_i? || sync["change"]?.try(&.as_i?)
+    sync.as_i? || sync["change"]?.try(&.as_i?) || 0
+  end
+
+  private def measure_edits
+    kind = sync_kind
 
     unless kind == 1 || kind == 2
       return
@@ -190,6 +211,73 @@ class Suite
         @edit_pass += 1
       end
     end
+  end
+
+  private def measure_semantic_edits
+    @docs.each do |doc|
+      doc.after_checks.each do |target|
+        scope = @shared_labels ? @docs : [doc]
+        source = scope.find(&.edit) || raise "Missing edit for #{doc.path}"
+        location = "#{doc.path}:#{target.line + 1} #{target.feature}"
+        baseline = target.baseline(doc.checks)
+
+        unless supported?(target) && sync_kind.in?(1, 2)
+          freshness << Freshness.new(location, "unsupported")
+          next
+        end
+
+        unless verified_baseline?(doc, baseline, target, scope)
+          freshness << Freshness.new(location, "baseline failed")
+          next
+        end
+
+        forward = observe(source, doc, scope, baseline, target, location, restore: false)
+
+        if forward.correct_ms
+          observe(source, doc, scope, target, baseline, "#{location} (undo)", restore: true)
+        else
+          undo = source.semantic_change(sync_kind == 2, restore: true)
+          @client.notify("textDocument/didChange", undo)
+        end
+      end
+    end
+  end
+
+  private def verified_baseline?(doc, baseline, target, scope)
+    classify(doc, baseline, target, scope, 10.seconds).first == "pass"
+  rescue Client::RequestTimeout
+    false
+  end
+
+  private def observe(source, doc, scope, previous, expected, location, restore)
+    sample = Freshness.new(location)
+    freshness << sample
+
+    change = source.semantic_change(sync_kind == 2, restore)
+    start = Time.instant
+    @client.notify("textDocument/didChange", change)
+
+    sample.measure(start, FRESHNESS_LIMIT, RETRY_INTERVAL) do |remaining|
+      classify(doc, expected, previous, scope, remaining)
+    end
+
+    sample
+  end
+
+  private def classify(doc, expected, previous, scope, limit)
+    result = request(doc, expected, limit)
+    received = Time.instant
+
+    status = Matcher.judge(expected, result, scope)
+    old_match = Matcher.judge(previous, result, scope) == "pass"
+
+    if old_match
+      status = status == "pass" ? "ambiguous" : "stale"
+    end
+
+    {status, received}
+  rescue Client::ResponseError
+    {"error", Time.instant}
   end
 
   private def each_query(&)

@@ -12,32 +12,138 @@ class Report
     "Edit pass", "Edit p50 ms", "Edit p95 ms", "Edit p99 ms",
   ]
 
-  @summary = [] of String
-  @timings = [] of String
+  FRESHNESS = [
+    "Server", "Semantic edit", "First answer", "First ms", "Correct ms", "Requests",
+  ]
 
-  def empty? : Bool
-    @summary.empty?
+  RATES = [
+    "Server", "Correct within budget", "Stale first answers", "Stale rate", "Skipped",
+    "First p50 ms", "Correct p50 ms",
+  ]
+
+  class Totals
+    getter counts = Hash(String, Int32).new(0)
+    getter init_ms = [] of Float64
+    getter first_ms = [] of Float64
+    getter peak_rss = 0
+    getter end_mib = [] of Float64
+    getter warm = [] of Float64
+    getter edits = [] of Float64
+    getter warm_pass = 0
+    getter edit_pass = 0
+    getter freshness = [] of Freshness
+
+    def add(suite : Suite, init_ms : Float64, peak_rss : Int32, end_rss : Int32) : Nil
+      suite.counts.each do |status, count|
+        counts[status] += count
+      end
+
+      @init_ms << init_ms
+      suite.first_ms.try { |value| @first_ms << value }
+      @peak_rss = Math.max(@peak_rss, peak_rss)
+
+      if end_rss > 0
+        @end_mib << end_rss / 1024
+      end
+
+      warm.concat(suite.warm)
+      edits.concat(suite.edits)
+      @warm_pass += suite.warm_pass
+      @edit_pass += suite.edit_pass
+      freshness.concat(suite.freshness)
+    end
   end
 
-  def add(name : String, suite : Suite, init_ms : Float64, peak_rss : Int32, end_rss : Int32) : Nil
-    counts = suite.counts
+  getter? verbose : Bool
+  @groups = {} of String => Totals
 
-    @summary << row([
+  def initialize(@verbose : Bool = false) : Nil
+  end
+
+  def empty? : Bool
+    @groups.empty?
+  end
+
+  def add(name : String, suite : Suite, init_ms : Float64, peak_rss : Int32,
+          end_rss : Int32, workspace : String = "") : Nil
+    if verbose? && !workspace.empty?
+      name = "#{name}/#{workspace}"
+    end
+
+    totals = @groups[name] ||= Totals.new
+    totals.add(suite, init_ms, peak_rss, end_rss)
+  end
+
+  private def summary(name, totals)
+    counts = totals.counts
+
+    row([
       name,
       counts["pass"], counts["wrong"], counts["missing"], counts["unsupported"],
-      init_ms.round(1), suite.first_ms.try(&.round(2)) || "-",
-      memory_mib(peak_rss), memory_mib(end_rss),
+      median(totals.init_ms, 1), median(totals.first_ms),
+      memory_mib(totals.peak_rss), median(totals.end_mib, 1),
     ])
-
-    warm = timings(suite.warm, suite.warm_pass)
-    edits = timings(suite.edits, suite.edit_pass)
-
-    @timings << row([name, *warm, *edits])
   end
 
   def print(output : IO = STDOUT) : Nil
-    print_table(output, SUMMARY, @summary)
-    print_table(output, TIMINGS, @timings)
+    summaries = [] of String
+    latencies = [] of String
+    details = [] of String
+    rates = [] of String
+
+    @groups.each do |name, totals|
+      summaries << summary(name, totals)
+      warm = timings(totals.warm, totals.warm_pass)
+      edits = timings(totals.edits, totals.edit_pass)
+      latencies << row([name, *warm, *edits])
+
+      unless totals.freshness.empty?
+        rates << freshness_rates(name, totals.freshness)
+
+        if verbose?
+          details.concat(freshness_rows(name, totals.freshness))
+        end
+      end
+    end
+
+    print_table(output, SUMMARY, summaries)
+    print_table(output, TIMINGS, latencies)
+
+    unless details.empty?
+      print_table(output, FRESHNESS, details)
+    end
+
+    unless rates.empty?
+      print_table(output, RATES, rates)
+    end
+  end
+
+  private def freshness_rows(name, samples)
+    samples.map do |sample|
+      row([
+        name, sample.location, sample.first_status,
+        sample.first_ms.try(&.round(2)) || "-",
+        sample.correct_ms.try(&.round(2)) || "-",
+        sample.attempts,
+      ])
+    end
+  end
+
+  private def freshness_rates(name, samples)
+    skipped = samples.count(&.first_status.in?("unsupported", "baseline failed"))
+    correct = samples.count(&.correct_ms)
+    replies = samples.count(&.first_ms)
+    stale = samples.count(&.first_status.==("stale"))
+    rate = replies.zero? ? "-" : "#{(100.0 * stale / replies).round(1)}%"
+
+    row([
+      name, "#{correct}/#{samples.size - skipped}", "#{stale}/#{replies}", rate, skipped,
+      median(samples.compact_map(&.first_ms)), median(samples.compact_map(&.correct_ms)),
+    ])
+  end
+
+  private def median(values, digits = 2)
+    Latency.percentiles(values).first.try(&.round(digits)) || "-"
   end
 
   private def memory_mib(kibibytes)

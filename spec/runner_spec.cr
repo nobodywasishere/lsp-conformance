@@ -3,6 +3,82 @@ require "../src/runner"
 require "./support/server"
 
 describe Report do
+  it "computes freshness rates from all responses and omits unobserved latencies" do
+    with_client do |client|
+      suite = Suite.new(client, JSON.parse("{}"), [] of Document, true)
+      report = Report.new
+
+      ["pass", "pass", "stale"].each_with_index do |status, index|
+        sample = Freshness.new("a.cr")
+        start = Time.instant
+
+        sample.measure(start, 1.second, 1.second) do
+          {status, start + (index + 1).milliseconds}
+        end
+
+        suite.freshness << sample
+      end
+
+      report.add("test", suite, 1.0, 0, 0)
+      suite.freshness.clear
+      suite.freshness << Freshness.new("b.cr", "timeout")
+      suite.freshness << Freshness.new("c.cr", "unsupported")
+      report.add("test", suite, 1.0, 0, 0, "shop")
+
+      output = IO::Memory.new
+      report.print(output)
+      output.to_s.should contain("| test | 2/4 | 1/3 | 33.3% | 1 | 2.0 | 1.0 |")
+    end
+  end
+
+  it "pools samples across workspaces and keeps servers separate by default" do
+    with_client do |client|
+      first = Suite.new(client, JSON.parse("{}"), [] of Document, false)
+      first.counts["pass"] = 2
+      first.warm.concat([1.0, 2.0, 3.0])
+      first.freshness << Freshness.new("a.cr", "unsupported")
+
+      second = Suite.new(client, JSON.parse("{}"), [] of Document, true)
+      second.counts["pass"] = 1
+      second.counts["wrong"] = 1
+      second.warm << 100.0
+      second.freshness << Freshness.new("b.cr", "baseline failed")
+
+      report = Report.new
+      report.add("one", first, 5.0, 4096, 1024)
+      report.add("one", second, 8.0, 3072, 2048, "shop")
+      report.add("two", second, 8.0, 3072, 2048, "shop")
+
+      output = IO::Memory.new
+      report.print(output)
+      tables = output.to_s
+
+      tables.should contain("| one | 3 | 1 | 0 | 0 | 5.0 | - | 4.0 | 1.0 |")
+      tables.should contain("| one | 0/4 | 2.0 | 100.0 | 100.0 |")
+      tables.should contain("| one | 0/0 | 0/0 | - | 2 |")
+      tables.should contain("| two | 1 | 1 | 0 | 0 |")
+      tables.should_not contain("shop")
+      tables.should_not contain("Semantic edit")
+    end
+  end
+
+  it "shows each session and individual semantic edits in verbose mode" do
+    with_client do |client|
+      suite = Suite.new(client, JSON.parse("{}"), [] of Document, true)
+      suite.freshness << Freshness.new("item.cr:1", "unsupported")
+
+      report = Report.new(verbose: true)
+      report.add("one", suite, 1.0, 0, 0)
+      report.add("one", suite, 2.0, 0, 0, "shop")
+
+      output = IO::Memory.new
+      report.print(output)
+
+      output.to_s.should contain("| one | item.cr:1 | unsupported |")
+      output.to_s.should contain("| one/shop | item.cr:1 | unsupported |")
+    end
+  end
+
   it "renders unavailable timings, memory units and separate rows for each session" do
     with_client do |client|
       report = Report.new
@@ -29,8 +105,7 @@ describe Runner do
   it "isolates a project, sends clean buffers, and removes the temporary workspace" do
     File.tempfile("session") do |log|
       file = Fixture.new("fixtures/projects/shop/models/a.cr", "42\n# @0 hover.type: Int32")
-      report = Report.new
-
+      report = Report.new(verbose: true)
       project = Project.new("shop", [file])
       Runner.run("test", TestServer.command(log.path), project, report, IO::Memory.new)
 

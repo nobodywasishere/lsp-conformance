@@ -9,6 +9,7 @@ From the repository root:
 ```sh
 crystal run src/main.cr                       # all installed servers
 crystal run src/main.cr -- microlite lattice  # selected servers
+crystal run src/main.cr -- -v microlite       # workspace and assertion details
 crystal run src/main.cr -- --validate         # fixtures only, no server
 crystal spec                                 # test the harness
 ```
@@ -88,14 +89,24 @@ Put related `.cr` files in `fixtures/projects/<name>/`. Their relative paths
 are preserved and they share one set of labels. Helper files may contain
 only declarations. For example, [catalog/main.cr](fixtures/projects/catalog/main.cr)
 checks references and rename across a `require` of
-[product.cr](fixtures/projects/catalog/product.cr). Each project has its own
-row in both tables. Standalone files share a server but have file-local labels.
+[product.cr](fixtures/projects/catalog/product.cr). Standalone files share a
+server but have file-local labels.
 
 The runner validates all fixtures before launching any server. It rejects
 unknown assertions, malformed markers, duplicate or unresolved labels and
 out-of-bounds positions. It does not require the source to compile.
 
 ## Reading the tables
+
+By default each table has one row per server. `-v` or `--verbose` separates
+the standalone workspace and each isolated project, prints individual
+assertions and shows each semantic edit and undo. Both modes run the same
+checks in the same workspaces.
+
+Overall rows sum counts and compute rates from those totals. Query percentiles
+use all individual samples pooled across workspaces. Init, first query and
+end RSS use the nearest-rank median of available session measurements. Peak
+RSS is the highest sampled value across sessions.
 
 - **Missing** means null or empty. **Wrong** means a nonempty response
   failed the check or the server returned a request error. **Unsupported**
@@ -119,6 +130,34 @@ The second table excludes that first pass. Documents stay open for two phases:
 Each phase shows passing responses over attempted queries and nearest-rank
 p50, p95 and p99 across all responses, including wrong and empty answers.
 For example, seven supported checks yield 112 samples per phase.
+
+### Freshness after semantic edits
+
+After the warm and line-shift benchmarks, the runner rechecks the original
+answer. If the server lacks the feature or change support, or the response
+doesn't uniquely match the original expectation, it skips that scenario.
+
+The runner sends one unsaved change, queries immediately, then retries
+25 ms after each unsuccessful reply for up to one second. It always sends
+the inverse edit. It measures that undo only if the forward edit produced
+a verified new answer. **First p50 ms** and **Correct p50 ms** summarize
+observed first and correct responses respectively. Verbose mode shows a row
+for each measured direction.
+
+- **First ms:** time from sending `didChange` to the first response.
+- **Correct ms:** time from the same change to the first response that
+  satisfies only the target expectation, including retry delays. A dash
+  means none was observed within the budget.
+- **Stale:** the first response matched only the previous expectation.
+  An answer matching both is `ambiguous`. Missing, wrong and RPC error
+  responses are tracked separately from stale answers.
+- **Stale rate:** stale first answers divided by measured changes with a
+  first response. Skips, timeouts without a response and retries are excluded.
+- **Correct within budget:** successful directions over all attempted
+  directions, including timeouts. A skipped baseline contributes to neither.
+
+These timings measure when a client observed an answer. Polling can miss
+the exact instant the server finished updating.
 
 Peak RSS is the largest `ps` sample taken roughly every 100 ms and at the end.
 End RSS is sampled after sending `didClose`, before shutdown. Both measure

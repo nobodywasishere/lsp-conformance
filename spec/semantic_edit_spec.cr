@@ -136,4 +136,54 @@ describe Freshness do
     sample.correct_ms.should be_nil
     sample.attempts.should eq(2)
   end
+
+  it "detects stale responses after a cross-file change and its undo" do
+    File.tempfile("messages") do |log|
+      source = Fixture.new("fixtures/projects/test/value.cr", "x = 42\n#   ^ edit: \"updated\"")
+      query = Fixture.new("fixtures/projects/test/main.cr", "puts x\n#    ^ hover.type: Int32\n#    ^ after.hover.type: String")
+      project = Project.new("test", [query, source])
+      project.validate
+
+      report = Report.new(verbose: true)
+      Runner.run("mock", TestServer.command(log.path), project, report, IO::Memory.new)
+      output = IO::Memory.new
+      report.print(output)
+
+      output.to_s.lines.count(&.includes?("| stale |")).should eq(2)
+      output.to_s.should contain("| 2/2 | 2/2 | 100.0% | 0 |")
+
+      messages = File.read_lines(log.path).map { |line| JSON.parse(line) }
+      edits = messages.select { |message| message["method"]? == "textDocument/didChange" }
+      forward, undo = edits.last(2).map(&.["params"])
+      forward["textDocument"]["uri"].as_s.should end_with("/value.cr")
+      forward["textDocument"]["version"].should eq(2)
+      undo["textDocument"]["version"].should eq(3)
+      undo["contentChanges"][0]["text"].should eq("42")
+    end
+  end
+
+  it "keeps unsupported and unverifiable baselines out of the stale rate" do
+    with_client do |client|
+      before = Check.new(1, 0, "hover.type", "Bool")
+      target = Check.new(1, 0, "hover.type", "String")
+      edit = SemanticEdit.new(0, 0, "1", "2")
+      doc = Document.new("a.cr", "file:///a.cr", "1\nx", [before],
+        edit: edit, after_checks: [target])
+
+      caps = client.initialize_server(Dir.current)
+      suite = Suite.new(client, caps, [doc], false, IO::Memory.new)
+      suite.run
+      suite.freshness.first.first_status.should eq("baseline failed")
+
+      unsupported = Suite.new(client, JSON.parse("{}"), [doc], false, IO::Memory.new)
+      unsupported.run
+      unsupported.freshness.first.first_status.should eq("unsupported")
+
+      report = Report.new
+      report.add("mock", suite, 1.0, 0, 0)
+      output = IO::Memory.new
+      report.print(output)
+      output.to_s.should contain("| 0/0 | 0/0 | - | 1 |")
+    end
+  end
 end
