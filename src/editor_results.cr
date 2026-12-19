@@ -102,10 +102,22 @@ module EditorResults
     when "selectionRange"
       selection(check, result, doc)
     else
-      last = doc.labels[check.expected].line + doc.offset
-      matched = result.as_a.any? { |fold| fold["startLine"] == check.line && fold["endLine"] == last }
-      status(result.as_a.empty?, matched)
+      folding(check, result, doc)
     end
+  end
+
+  private def self.folding(check, result, doc)
+    line = doc.labels[check.expected].line
+    last = line + doc.offset
+    # Some editors leave the closing delimiter visible.
+    ends = [last]
+
+    if doc.text.lines[line].strip == "end" && last > check.line + 1
+      ends << last - 1
+    end
+
+    matched = result.as_a.any? { |fold| fold["startLine"] == check.line && ends.includes?(fold["endLine"].as_i) }
+    status(result.as_a.empty?, matched)
   end
 
   private def self.selection(check, result, doc)

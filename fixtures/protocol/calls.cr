@@ -1,0 +1,11 @@
+def report_score(player : String, points : Int32) : String
+  "#{player}: #{points}"
+end
+
+puts report_score("Ada", 42)
+#                 ^ signatureHelp.activeParameter: 0
+#                        ^ signatureHelp.activeParameter: 1
+#                        ^ signatureHelp.includes: points
+#                        ^ inlayHint.includes: points
+#    ^ prepareCallHierarchy: report_score
+#    ^ diagnostic.empty: true

@@ -60,6 +60,17 @@ describe EditorResults do
     score("inlayHint.includes", "Int32", [{position: point, label: parts}], 1).should eq("missing")
   end
 
+  it "allows a closing end to stay visible without accepting a truncated body" do
+    doc = Document.new("a.cr", "file:///a", "def f\n  x\n  y\nend", [] of Check,
+      {"finish" => Label.new(3, 0, 3)})
+    check = Check.new(0, 0, "foldingRange", "finish")
+
+    [1, 2, 3].each do |last|
+      result = JSON.parse([{startLine: 0, endLine: last}].to_json)
+      Matcher.judge(check, result, [doc]).should eq(last == 1 ? "wrong" : "pass")
+    end
+  end
+
   it "decodes relative token positions against the server legend and rejects malformed data" do
     data = [0, 2, 1, 0, 0, 1, 0, 1, 0, 0, 0, 2, 2, 1, 0]
     score("semanticTokens", "class", {data: data}, 1).should eq("pass")
