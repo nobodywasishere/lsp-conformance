@@ -1,0 +1,20 @@
+{
+  "microlite": [
+    "microlite",
+    "--stdio"
+  ],
+  "lattice": [
+    "lattice"
+  ],
+  "liger": [
+    "liger"
+  ],
+  "crystalline": [
+    "crystalline",
+    "--stdio"
+  ],
+  "clear-ls": [
+    "clear-ls",
+    "lsp"
+  ]
+}
