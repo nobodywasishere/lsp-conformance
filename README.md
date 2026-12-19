@@ -1,7 +1,7 @@
 # Crystal LSP conformance
 
 Run the same annotated Crystal files against language servers over stdio.
-The suite exercises 20 LSP methods across Crystal language examples,
+The suite scores 26 LSP methods across Crystal language examples,
 editor operations and unsaved changes. See [coverage](COVERAGE.md) for
 the specification references, fixture map and limits of the scores.
 It uses only the Crystal standard library (tested with Crystal 1.22.3 on macOS).
@@ -12,6 +12,7 @@ From the repository root:
 crystal run src/main.cr                       # all installed servers
 crystal run src/main.cr -- microlite lattice  # selected servers
 crystal run src/main.cr -- --check            # skip the 32 timing rounds
+crystal run src/main.cr -- --wire -v          # independent protocol shape checks
 crystal run src/main.cr -- -v microlite       # workspace and assertion details
 crystal run src/main.cr -- --server-logs liger # show prefixed server logs
 crystal run src/main.cr -- --validate         # fixtures only, no server
@@ -91,8 +92,14 @@ declared after their uses. They replace numeric definition line numbers.
 | `workspaceSymbol: Invoice` | Query `Invoice` returns an exact name match |
 | `prepareCallHierarchy: total` | A call hierarchy item with this name |
 | `prepareTypeHierarchy: Invoice` | A type hierarchy item with this name |
+| `incomingCalls: caller` | A prepared item has a caller with this name |
+| `outgoingCalls: callee` | A prepared item calls this name |
+| `supertypes: Base` | Immediate supertype of a prepared type |
+| `subtypes: Derived` | Immediate subtype of a prepared type |
 | `inlayHint.includes: Int32` | Hint at this exact position contains the text, including multipart labels |
 | `semanticTokens: class` | Full relative token stream identifies the cursor as `class` using the server's legend |
+| `semanticTokensRange: class` | Same token check on a range response |
+| `semanticTokensDelta: class` | Same check after applying a delta or accepting a full replacement |
 | `diagnostic: error` | A pulled diagnostic with this severity starts on the cursor line |
 | `diagnostic.empty: true` | A full pull report has no diagnostics in this document |
 

@@ -54,7 +54,7 @@ crystal build --no-codegen --cross-compile --target x86_64-unknown-linux-gnu fix
 
 ## LSP
 
-See the [marker reference](README.md#assertions) for the 20 scored methods.
+See the [marker reference](README.md#assertions) for the 26 scored methods.
 Capability checks use the initialization response. The client uses UTF-16,
 opens clean buffers, sends full or incremental changes, closes documents
 and performs shutdown and exit. Those lifecycle operations enable the
@@ -65,6 +65,22 @@ not exhaust every combination of syntax, target, compiler version or
 standard-library overload. The LSP does not prescribe Crystal-specific
 hover formatting, hint preferences, or the precise set of suggested
 completions. A failed expectation is not by itself a protocol violation.
-Hierarchy checks cover preparation only. Further areas include hierarchy
-traversal, push diagnostics, formatting, code actions, dynamic registration,
-semantic token deltas, cancellation and workspace file operations.
+
+Three checks answer different questions:
+
+* `--validate` checks the annotated Crystal fixtures and the example payloads
+  for all 69 requests and 26 notifications in the local LSP 3.18 model.
+  This includes server callbacks, notebook synchronization, cancellation,
+  progress, file operations and dynamic registration. No server runs.
+* `--wire` checks response shapes for up to 47 requests, including formatting,
+  diagnostics, code actions, links, colors, inline values and item resolution.
+  It also observes recognized messages sent by the server during requests.
+  See [protocol examples](protocol/README.md) for the categories and limits.
+* `--check` scores semantic answers, including both directions of the call
+  and type hierarchies. The token delta check requests a second result for
+  an unchanged buffer; it accepts a full replacement or edits to the original
+  integer stream. It does not test how small the delta is.
+
+Live checks do not execute commands, apply suggested actions, register file
+watchers, open notebooks or simulate every server callback. A valid edit
+shape alone says nothing about whether the edit preserves Crystal semantics.
