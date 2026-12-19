@@ -154,27 +154,27 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `telemetry/event` | notification | 0 | 0 | Lifecycle: messages and telemetry |
 | `textDocument/codeAction` | request | 1 | 0 |  |
 | `textDocument/codeLens` | request | 4 | 0 |  |
-| `textDocument/colorPresentation` | request | 2 | 0 |  |
+| `textDocument/colorPresentation` | request | 3 | 0 |  |
 | `textDocument/completion` | request | 29 | 1 |  |
 | `textDocument/declaration` | request | 2 | 0 |  |
-| `textDocument/definition` | request | 132 | 3 |  |
+| `textDocument/definition` | request | 133 | 3 |  |
 | `textDocument/diagnostic` | request | 7 | 2 |  |
 | `textDocument/didChange` | notification | 0 | 0 | Edit and undo |
 | `textDocument/didClose` | notification | 0 | 0 | Session only |
 | `textDocument/didOpen` | notification | 0 | 0 | Session only |
 | `textDocument/didSave` | notification | 0 | 0 | Save notification only |
-| `textDocument/documentColor` | request | 3 | 1 |  |
+| `textDocument/documentColor` | request | 4 | 1 |  |
 | `textDocument/documentHighlight` | request | 6 | 1 |  |
 | `textDocument/documentLink` | request | 3 | 1 |  |
 | `textDocument/documentSymbol` | request | 8 | 1 |  |
 | `textDocument/foldingRange` | request | 3 | 0 |  |
 | `textDocument/formatting` | request | 2 | 0 |  |
-| `textDocument/hover` | request | 332 | 14 |  |
+| `textDocument/hover` | request | 333 | 14 |  |
 | `textDocument/implementation` | request | 4 | 0 |  |
 | `textDocument/inlayHint` | request | 3 | 0 |  |
 | `textDocument/inlineCompletion` | request | 2 | 0 |  |
 | `textDocument/inlineValue` | request | 2 | 0 |  |
-| `textDocument/linkedEditingRange` | request | 2 | 0 |  |
+| `textDocument/linkedEditingRange` | request | 4 | 0 |  |
 | `textDocument/moniker` | request | 8 | 0 |  |
 | `textDocument/onTypeFormatting` | request | 2 | 0 |  |
 | `textDocument/prepareCallHierarchy` | request | 6 | 0 |  |
@@ -183,11 +183,11 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/publishDiagnostics` | notification | 1 | 1 |  |
 | `textDocument/rangeFormatting` | request | 2 | 0 |  |
 | `textDocument/rangesFormatting` | request | 1 | 0 |  |
-| `textDocument/references` | request | 25 | 1 |  |
-| `textDocument/rename` | request | 23 | 1 |  |
+| `textDocument/references` | request | 26 | 1 |  |
+| `textDocument/rename` | request | 24 | 1 |  |
 | `textDocument/selectionRange` | request | 2 | 0 |  |
 | `textDocument/semanticTokens/full` | request | 5 | 0 |  |
-| `textDocument/semanticTokens/full/delta` | request | 3 | 2 |  |
+| `textDocument/semanticTokens/full/delta` | request | 4 | 3 |  |
 | `textDocument/semanticTokens/range` | request | 4 | 0 |  |
 | `textDocument/signatureHelp` | request | 13 | 1 |  |
 | `textDocument/typeDefinition` | request | 8 | 1 |  |
