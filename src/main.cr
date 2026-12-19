@@ -3,12 +3,14 @@ require "option_parser"
 
 verbose = false
 validate = false
+check_only = false
 server_logs = false
 
 OptionParser.parse do |options|
   options.banner = "Usage: lsp-conformance [options] [server ...]"
   options.on("-v", "--verbose", "Show each workspace, assertion and semantic edit") { verbose = true }
   options.on("--validate", "Validate fixtures without starting any servers") { validate = true }
+  options.on("--check", "Run baseline and semantic checks without timing rounds") { check_only = true }
   options.on("--server-logs", "Show server stderr prefixed by server name") { server_logs = true }
 
   options.on("-h", "--help", "Show this help") do
@@ -48,7 +50,7 @@ names.each do |name|
   end
 end
 
-report = Report.new(verbose: verbose)
+report = Report.new(verbose: verbose, check_only: check_only)
 failed = false
 
 names.each do |name|

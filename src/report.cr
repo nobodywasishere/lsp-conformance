@@ -55,9 +55,10 @@ class Report
   end
 
   getter? verbose : Bool
+  getter? check_only : Bool
   @groups = {} of String => Totals
 
-  def initialize(@verbose : Bool = false) : Nil
+  def initialize(@verbose : Bool = false, @check_only : Bool = false) : Nil
   end
 
   def empty? : Bool
@@ -107,7 +108,10 @@ class Report
     end
 
     print_table(output, SUMMARY, summaries)
-    print_table(output, TIMINGS, latencies)
+
+    unless check_only?
+      print_table(output, TIMINGS, latencies)
+    end
 
     unless details.empty?
       print_table(output, FRESHNESS, details)

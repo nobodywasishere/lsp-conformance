@@ -10,6 +10,8 @@ struct Label
 end
 
 struct Check
+  LOCATIONS = %w[definition declaration typeDefinition implementation references documentHighlight]
+
   getter line : Int32
   getter character : Int32
   getter assertion : String
@@ -81,6 +83,11 @@ struct Check
   end
 
   def validate(source : String) : Nil
+    if LOCATIONS.includes?(feature) || feature == "completion"
+      validate_set
+      return
+    end
+
     case assertion
     when "label"
       unless expected.matches?(/\A[a-zA-Z_]\w*\z/)
@@ -93,18 +100,54 @@ struct Check
     when "hover", "hover.type", "hover.signature", "hover.documentation", "hover.docs",
          "hover.includes", "hover.excludes", "hover.equals"
       return
-    when "definition", "references", "completion",
-         "definition.includes", "definition.excludes",
-         "references.includes", "references.excludes",
-         "completion.includes", "completion.excludes"
+    when "rename"      then validate_rename
+    when "hover.empty" then validate_empty
+    else                    validate_editor
+    end
+  end
+
+  private def validate_editor
+    case assertion
+    when "documentSymbol.includes", "documentSymbol.excludes",
+         "documentSymbol", "documentSymbol.empty"
+      validate_set
+    when "prepareRename", "selectionRange", "foldingRange"
       validate_names
-    when "rename" then validate_rename
-    when "hover.empty", "definition.empty", "references.empty", "completion.empty"
-      unless expected == "true"
-        raise "Expected true"
+
+      if names.size != 1
+        raise "Expected one label"
       end
+    when "signatureHelp.activeParameter"
+      unless expected.matches?(/\A\d+\z/) && expected.to_i?
+        raise "Expected a zero-based parameter index"
+      end
+    when "signatureHelp.includes", "workspaceSymbol", "inlayHint.includes",
+         "semanticTokens", "prepareCallHierarchy", "prepareTypeHierarchy"
+      return
+    when "diagnostic"
+      unless expected.in?("error", "warning", "information", "hint")
+        raise "Expected a diagnostic severity"
+      end
+    when "prepareRename.empty", "signatureHelp.empty", "diagnostic.empty"
+      validate_empty
     else
       raise "Unknown assertion #{assertion}"
+    end
+  end
+
+  private def validate_set
+    if assertion == feature || assertion.in?("#{feature}.includes", "#{feature}.excludes")
+      validate_names
+    elsif assertion == "#{feature}.empty"
+      validate_empty
+    else
+      raise "Unknown assertion #{assertion}"
+    end
+  end
+
+  private def validate_empty
+    unless expected == "true"
+      raise "Expected true"
     end
   end
 
@@ -127,13 +170,13 @@ struct Check
       raise "Duplicate list item"
     end
 
-    if feature != "completion" && !values.all?(&.matches?(/\A[a-zA-Z_]\w*\z/))
+    if location_check? && !values.all?(&.matches?(/\A[a-zA-Z_]\w*\z/))
       raise "Invalid location label"
     end
   end
 
   def location_check? : Bool
-    feature.in?("definition", "references", "rename") && operator != "empty"
+    operator != "empty" && (LOCATIONS.includes?(feature) || feature.in?("rename", "prepareRename", "selectionRange", "foldingRange"))
   end
 
   def match_set(actual : Array(String), wanted : Array(String)) : String

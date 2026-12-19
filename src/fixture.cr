@@ -172,6 +172,10 @@ class Project
           unless labels.includes?(key)
             raise "#{file.path}:#{check.line + 1}: unresolved label #{key}"
           end
+
+          if check.feature.in?("selectionRange", "foldingRange", "documentHighlight", "prepareRename") && !file.labels.has_key?(key)
+            raise "#{file.path}: #{check.feature} requires a local label"
+          end
         end
       end
     end

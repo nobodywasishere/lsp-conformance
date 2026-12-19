@@ -96,10 +96,14 @@ class Suite
                  @shared_labels : Bool, @output : IO? = STDOUT) : Nil
   end
 
-  def run : Nil
+  def run(check_only : Bool = false) : Nil
     warm_up
-    measure_warm_queries
-    measure_edits
+
+    unless check_only
+      measure_warm_queries
+      measure_edits
+    end
+
     measure_semantic_edits
 
     @docs.each do |doc|
@@ -108,33 +112,24 @@ class Suite
   end
 
   private def supported?(check)
-    @caps["#{check.feature}Provider"]?.try(&.raw)
+    Protocol.supported?(@caps, check.feature)
   end
 
   private def request(doc, check, limit = 10.seconds)
-    params = {
-      textDocument: {uri: doc.uri},
-      position:     {line: check.line, character: check.character},
-    }
-    method = "textDocument/#{check.feature}"
-
-    case check.feature
-    when "references"
-      @client.request(method, params.merge(context: {includeDeclaration: true}), limit)
-    when "rename"
-      @client.request(method, params.merge(newName: check.replacement), limit)
-    else
-      @client.request(method, params, limit)
-    end
+    @client.request(Protocol.method(check.feature), Protocol.params(doc.uri, check), limit)
   end
 
   private def query(doc, check, start)
     result = request(doc, check)
     elapsed = (Time.instant - start).total_milliseconds
-    status = Matcher.judge(check, result, @shared_labels ? @docs : [doc])
+    status = judge(doc, check, result)
     {status, elapsed, result}
   rescue ex : Client::ResponseError
     {"wrong", (Time.instant - start).total_milliseconds, JSON::Any.new(ex.message)}
+  end
+
+  private def judge(doc, check, result)
+    Matcher.judge(check, result, @shared_labels ? @docs : [doc], doc, @caps)
   end
 
   private def warm_up
@@ -226,15 +221,15 @@ class Suite
           next
         end
 
-        unless verified_baseline?(doc, baseline, target, scope)
+        unless verified_baseline?(doc, baseline, target)
           freshness << Freshness.new(location, "baseline failed")
           next
         end
 
-        forward = observe(source, doc, scope, baseline, target, location, restore: false)
+        forward = observe(source, doc, baseline, target, location, restore: false)
 
         if forward.correct_ms
-          observe(source, doc, scope, target, baseline, "#{location} (undo)", restore: true)
+          observe(source, doc, target, baseline, "#{location} (undo)", restore: true)
         else
           undo = source.semantic_change(sync_kind == 2, restore: true)
           @client.notify("textDocument/didChange", undo)
@@ -243,13 +238,13 @@ class Suite
     end
   end
 
-  private def verified_baseline?(doc, baseline, target, scope)
-    classify(doc, baseline, target, scope, 10.seconds).first == "pass"
+  private def verified_baseline?(doc, baseline, target)
+    classify(doc, baseline, target, 10.seconds).first == "pass"
   rescue Client::RequestTimeout
     false
   end
 
-  private def observe(source, doc, scope, previous, expected, location, restore)
+  private def observe(source, doc, previous, expected, location, restore)
     sample = Freshness.new(location)
     freshness << sample
 
@@ -258,18 +253,18 @@ class Suite
     @client.notify("textDocument/didChange", change)
 
     sample.measure(start, FRESHNESS_LIMIT, RETRY_INTERVAL) do |remaining|
-      classify(doc, expected, previous, scope, remaining)
+      classify(doc, expected, previous, remaining)
     end
 
     sample
   end
 
-  private def classify(doc, expected, previous, scope, limit)
+  private def classify(doc, expected, previous, limit)
     result = request(doc, expected, limit)
     received = Time.instant
 
-    status = Matcher.judge(expected, result, scope)
-    old_match = Matcher.judge(previous, result, scope) == "pass"
+    status = judge(doc, expected, result)
+    old_match = judge(doc, previous, result) == "pass"
 
     if old_match
       status = status == "pass" ? "ambiguous" : "stale"

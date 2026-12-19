@@ -1,11 +1,28 @@
 require "./check"
+require "./editor_results"
 
 module Matcher
-  def self.judge(check : Check, result : JSON::Any, documents : Array(Document)) : String
+  def self.judge(check : Check, result : JSON::Any, documents : Array(Document),
+                 current : Document? = nil, caps : JSON::Any? = nil) : String
     if result.raw.nil?
+      if check.feature == "diagnostic"
+        return "wrong"
+      end
+
       return check.operator == "empty" ? "pass" : "missing"
     end
 
+    if EditorResults::FEATURES.includes?(check.feature)
+      return EditorResults.judge(check, result, current || documents.first?, caps)
+    end
+
+    basic_result(check, result, documents)
+  rescue KeyError | TypeCastError | IndexError | OverflowError
+    # A malformed result should fail this check without losing the session.
+    "wrong"
+  end
+
+  private def self.basic_result(check, result, documents)
     case check.feature
     when "hover"
       hover(check, result["contents"])

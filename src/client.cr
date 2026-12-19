@@ -1,6 +1,7 @@
 require "json"
 require "uri"
 require "./server_log"
+require "./protocol"
 
 class Client
   class ResponseError < Exception
@@ -27,13 +28,28 @@ class Client
       rootPath:         root,
       workspaceFolders: [{uri: uri, name: "fixtures"}],
       capabilities:     {
-        workspace:    {workspaceEdit: {documentChanges: true}},
+        general:      {positionEncodings: ["utf-16"]},
+        workspace:    {workspaceEdit: {documentChanges: true}, symbol: {dynamicRegistration: false}},
         textDocument: {
-          hover:      {contentFormat: ["markdown", "plaintext"]},
-          definition: {linkSupport: true},
-          references: {dynamicRegistration: false},
-          completion: {completionItem: {snippetSupport: false}},
-          rename:     {prepareSupport: false},
+          hover:             {contentFormat: ["markdown", "plaintext"]},
+          definition:        {linkSupport: true},
+          references:        {dynamicRegistration: false},
+          completion:        {completionItem: {snippetSupport: false}},
+          rename:            {prepareSupport: true},
+          declaration:       {linkSupport: true},
+          typeDefinition:    {linkSupport: true},
+          implementation:    {linkSupport: true},
+          documentSymbol:    {hierarchicalDocumentSymbolSupport: true},
+          documentHighlight: {dynamicRegistration: false},
+          selectionRange:    {dynamicRegistration: false},
+          foldingRange:      {lineFoldingOnly: true},
+          signatureHelp:     {signatureInformation: {activeParameterSupport: true}},
+          inlayHint:         {dynamicRegistration: false},
+          diagnostic:        {relatedDocumentSupport: false},
+          callHierarchy:     {dynamicRegistration: false},
+          typeHierarchy:     {dynamicRegistration: false},
+          semanticTokens:    {requests: {full: true}, tokenTypes: Protocol::TOKEN_TYPES,
+                           tokenModifiers: [] of String, formats: ["relative"]},
         },
       },
     })

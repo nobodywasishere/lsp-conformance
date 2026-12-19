@@ -42,7 +42,7 @@ module Runner
 
     details = report.verbose? ? output : nil
     suite = Suite.new(client, capabilities, documents, !workspace.empty?, details)
-    suite.run
+    suite.run(check_only: report.check_only?)
 
     end_rss = sampler.sample
     report.add(name, suite, init_ms, sampler.peak, end_rss, workspace)
