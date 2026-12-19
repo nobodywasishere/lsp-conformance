@@ -17,7 +17,19 @@ secondary LSP classifications are manually reviewed; marker counts and
 method names come from the fixture loader and metamodel. A linked file
 does not establish that every feature on a page is tested.
 
-Documentation directives remain incomplete. Cross-target editor checks
+The [fixture inventory](MATRIX.md#language-examples-by-editor-feature) shows
+the distinct baseline and after-edit assertions in every source file. The
+matrix spec checks that every scored method also occurs in a language,
+project, negative or recovery example.
+
+[The parser inventory](spec/syntax_coverage_spec.cr) visits marker-free
+baseline files with Crystal's parser. All 95 concrete AST node classes
+in Crystal 1.22.3 occur, including direct instance variable reads, verbatim
+macros and assembly operands. The test derives the set from the installed
+compiler so a new node requires review. Node presence measures syntax
+breadth only. Many different expressions share the same call node.
+
+Cross-target editor checks
 require [explicit support](protocol/README.md#lifecycle-scenarios).
 `workspace/executeCommand` has [mock-only coverage](protocol/execute_command.json).
 Session traffic alone does not test invalid ordering, repeated
@@ -34,6 +46,26 @@ crystal run tools/update_matrix.cr -- crystal-index.html
 In `tools/crystal_pages.txt`, each line lists a page slug, a fixture path
 relative to `fixtures/language/` or `fixtures/` without `.cr`, and a note.
 Use `-` for an overview and `?` for a missing fixture.
+
+## Comparing servers
+
+Use the same fixture revision, toolchain, target and run mode for each
+server. The runner uses advertised capabilities and the same expectations
+for every executable. Compare pass/tested by method alongside unsupported
+and unobserved counts. A server that implements more features may attempt
+many more checks. The overall marker count gives more weight to frequently
+sampled operations such as hover.
+
+The compiler establishes type expectations and whether invalid examples
+compile after repair. A diagnostic check uses the line and severity,
+independently of message wording. Navigation, rename and reference checks
+use source bindings. Protocol checks accept the supported equivalent
+response forms documented in the [marker reference](README.md#assertions).
+Suggestions, inlay hints, token categories, documentation presentation and
+recovery from incomplete source are editor behavior samples. The LSP permits
+different choices. A miss on those examples alone cannot establish a
+protocol violation. Servers receive identical inputs for each scenario,
+subject to capability negotiation and the responses needed for follow-ups.
 
 ## Crystal
 
@@ -76,7 +108,28 @@ Crystal only specializes reachable code, so call methods containing probes.
 No executable is linked or run. Crystal macros can execute during compilation;
 use trusted fixtures. The compiler check does not verify navigation labels.
 
-The same tool checks `fixtures/projects/file_privacy` as a two-file program.
+For [specialized generics](fixtures/language/types/specializations.cr),
+[macro overloads](fixtures/language/macros/named_overloads.cr) and other
+language edits, the verifier compiles both versions and substitutes the
+after-marker expectation for the changed check. The [binding](fixtures/language/methods/rebind_references.cr)
+and [hierarchy](fixtures/language/methods/type_edges.cr) examples change
+a receiver or superclass while keeping the query position fixed.
+
+[Recovery examples](fixtures/recovery) change a complete expression and
+append an unfinished statement in one edit. The cursor stays in the
+complete prefix. The [recovery spec](spec/recovery_spec.cr) requires the
+prefix to parse and the entire edit to fail parsing. The verifier compiles
+the prefix separately. The server sees the actual unfinished text and must
+update its answer to earn a freshness pass.
+
+Run `crystal run tools/verify_errors.cr` to check the [negative examples](fixtures/errors).
+Each must fail compilation at the marked line and compile after the
+specified repair. The verifier checks that an expected quick fix produces
+the same repaired buffer. It never compiles server-provided edits.
+The [deprecation example](fixtures/language/macros/deprecation.cr) deliberately
+emits a warning during language verification.
+
+`tools/verify_language.cr` also checks `fixtures/projects/file_privacy` as a two-file program.
 It verifies four inferred types, then tries each hidden name from the
 caller's `completion.visible` markers separately, with and without `::`.
 Each build must fail at the attempted access and identify the hidden name.

@@ -18,7 +18,8 @@ crystal run src/main.cr -- -v microlite       # workspace and assertion details
 crystal run src/main.cr -- --server-logs liger # show prefixed server logs
 crystal run src/main.cr -- --validate         # fixtures only, no server
 crystal run src/main.cr -- -v --validate      # counts by LSP method
-crystal run tools/verify_language.cr          # compiler-check native and cross-target examples
+crystal run tools/verify_language.cr          # compiler-check inferred types, edits and cross-target examples
+crystal run tools/verify_errors.cr            # check diagnostic lines and compile each repaired example
 crystal run tools/verify_language.cr -- --targets-only # only the three cross-target builds
 crystal run tools/verify_language.cr -- --privacy-only # file-local visibility across require
 crystal run tools/update_matrix.cr            # rebuild the coverage matrix
@@ -53,6 +54,11 @@ When advertised and needed, `documentLink/resolve`, `codeLens/resolve`,
 get additional rows for actual baseline follow-ups.
 The overall score counts each fixture marker once, whether the response
 arrives complete or needs resolution.
+
+The [fixture inventory](MATRIX.md#language-examples-by-editor-feature) lists
+the assertions exercised by each example before and after an edit. See
+[comparing servers](COVERAGE.md#comparing-servers) for how to interpret
+optional features and incomplete programs.
 
 ## Add a check
 
