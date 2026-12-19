@@ -192,7 +192,7 @@ module TestServer
         send_frame({id: id, result: {title: "Repair", edit: edit}})
       end
     when "textDocument/completion"
-      send_frame({id: id, result: {isIncomplete: false, items: [{label: "paint", data: [42]}]}})
+      send_frame({id: id, result: {isIncomplete: false, itemDefaults: {data: [42]}, items: [{label: "paint"}]}})
     when "completionItem/resolve"
       send_frame({id: id, result: message["params"]})
     when "textDocument/codeLens"

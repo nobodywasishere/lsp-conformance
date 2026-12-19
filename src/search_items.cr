@@ -1,10 +1,14 @@
 require "json"
 
 module SearchItems
+  def self.unpack(result : JSON::Any, check : Check) : JSON::Any
+    check.feature == "completion" ? completion_items(result) : result
+  end
+
   # The client advertises only data as an inherited completion default.
   # An explicit item value takes precedence, even if it is JSON null.
-  def self.unpack(result : JSON::Any, check : Check) : JSON::Any
-    unless check.feature == "completion" && result.as_h?
+  def self.completion_items(result : JSON::Any) : JSON::Any
+    unless result.as_h?
       return result
     end
 

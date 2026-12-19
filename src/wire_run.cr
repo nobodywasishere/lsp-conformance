@@ -1,6 +1,7 @@
 require "file_utils"
 require "./client"
 require "./wire_examples"
+require "./search_items"
 
 # A separate workspace keeps optional features and structural checks out
 # of the semantic score. Never execute server commands or apply edits.
@@ -177,6 +178,10 @@ class WireRun
   end
 
   private def follow_params(method, result)
+    if method == "completionItem/resolve" && result
+      return SearchItems.completion_items(result).as_a?.try(&.first?)
+    end
+
     template = @examples.groups["followups"][method][0]
     object = result.try(&.as_h?)
     if method.ends_with?("/delta")

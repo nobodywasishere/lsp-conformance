@@ -3,7 +3,7 @@ require "./support/server"
 require "../src/wire_run"
 
 describe WireRun do
-  it "separates valid, empty, unavailable, malformed and error responses and forwards opaque data" do
+  it "separates valid, empty, unavailable, malformed and error responses and forwards inherited completion data" do
     root = File.tempname("wire-spec")
     Dir.mkdir(root)
     File.touch(File.join(root, "wire-test"))
@@ -31,7 +31,7 @@ describe WireRun do
     messages[cancel]["params"]["id"].should eq(messages[cancel - 1]["id"])
     messages[cancel + 1]["method"].should eq("textDocument/hover")
     resolve = messages.find! { |msg| msg["method"]? == "completionItem/resolve" }
-    resolve["params"]["data"][0].should eq(42)
+    resolve["params"].should eq(JSON.parse(%({"label":"paint","data":[42]})))
     save = messages.find! { |msg| msg["method"]? == "textDocument/didSave" }
     save["params"]["text"]?.should be_nil
   ensure
