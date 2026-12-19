@@ -12,6 +12,7 @@ describe WireRun do
     run = WireRun.new(client, root)
     run.exercise
     run.counts["received"].should eq(1)
+    run.counts["completed"].should eq(1)
     run.counts["valid"].should eq(3)
     run.counts["empty"].should eq(1)
     run.counts["invalid"].should eq(1)
@@ -26,6 +27,9 @@ describe WireRun do
     methods.should_not contain("codeLens/resolve")
     methods.should_not contain("workspace/executeCommand")
     methods.should contain("textDocument/willSave")
+    cancel = messages.index! { |msg| msg["method"]? == "$/cancelRequest" }
+    messages[cancel]["params"]["id"].should eq(messages[cancel - 1]["id"])
+    messages[cancel + 1]["method"].should eq("textDocument/hover")
     resolve = messages.find! { |msg| msg["method"]? == "completionItem/resolve" }
     resolve["params"]["data"][0].should eq(42)
     save = messages.find! { |msg| msg["method"]? == "textDocument/didSave" }

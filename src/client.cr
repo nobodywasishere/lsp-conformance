@@ -5,6 +5,11 @@ require "./protocol"
 
 class Client
   class ResponseError < Exception
+    getter code : Int32?
+
+    def initialize(message : String, @code : Int32? = nil) : Nil
+      super(message)
+    end
   end
 
   class RequestTimeout < Exception
@@ -112,9 +117,14 @@ class Client
     write({jsonrpc: "2.0", method: method, params: params})
   end
 
-  def request(method : String, params : (NamedTuple | JSON::Any)?, limit : Time::Span = 10.seconds) : JSON::Any
+  def request(method : String, params : (NamedTuple | JSON::Any)?, limit : Time::Span = 10.seconds,
+              *, cancel : Bool = false) : JSON::Any
     @id += 1
     write({jsonrpc: "2.0", id: @id, method: method, params: params})
+    if cancel
+      notify("$/cancelRequest", {id: @id})
+    end
+
     deadline = Time.instant + limit
 
     loop do
@@ -126,7 +136,7 @@ class Client
 
       if msg["id"]?.try(&.as_i?) == @id
         if error = msg["error"]?
-          raise ResponseError.new("RPC: #{error}")
+          raise ResponseError.new("RPC: #{error}", error.as_h?.try(&.["code"]?).try(&.as_i?))
         end
 
         return msg["result"]

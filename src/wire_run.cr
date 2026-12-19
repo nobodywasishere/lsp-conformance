@@ -56,6 +56,7 @@ class WireRun
       @client.notify("textDocument/didOpen", session["textDocument/didOpen"][0])
     end
 
+    exercise_cancellation
     @examples.groups["queries"].as_h.each do |method, pair|
       result = probe(method, pair[0])
       FOLLOW[method]?.try(&.each { |child| follow(child, result) })
@@ -65,6 +66,29 @@ class WireRun
     if opened
       @client.notify("textDocument/didClose", session["textDocument/didClose"][0])
     end
+  end
+
+  # The request may have completed before the cancellation reached the
+  # server. In either case it must reply to the original request ID.
+  private def exercise_cancellation
+    notification = "$/cancelRequest"
+    method = %w[textDocument/hover textDocument/documentSymbol textDocument/definition].find { |name| enabled?(name) }
+    unless method
+      report(notification, "unsupported")
+      return
+    end
+
+    params = @examples.groups["queries"][method][0]
+    result = @client.request(method, params, cancel: true)
+    report(notification, @compatible.valid?(method, "result", result) ? "completed" : "invalid")
+  rescue ex : Client::ResponseError
+    if ex.code == -32800
+      report("$/cancelRequest", "cancelled")
+    else
+      report("$/cancelRequest", "rpc-error", ex.message)
+    end
+  rescue Client::RequestTimeout
+    report("$/cancelRequest", "timeout")
   end
 
   private def save(session)

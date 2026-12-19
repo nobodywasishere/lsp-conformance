@@ -6,6 +6,7 @@ require "../../src/client"
 module TestServer
   @@hover = "Int32"
   @@pending : String?
+  @@cancel_id : JSON::Any?
 
   def self.command(log : String? = nil) : Array(String)
     binary = Process.executable_path || raise "Missing spec executable"
@@ -26,6 +27,11 @@ module TestServer
 
       if message["method"]? == "exit"
         break
+      end
+
+      if message["method"]? == "$/cancelRequest" && message["params"]["id"] == @@cancel_id
+        send_frame({id: @@cancel_id, error: {code: -32800, message: "Cancelled"}})
+        @@cancel_id = nil
       end
 
       if message["method"]?.in?("textDocument/didOpen", "textDocument/didChange")
@@ -122,6 +128,8 @@ module TestServer
 
   private def self.wire_response(message, id)
     case message["method"]
+    when "test/cancellable"
+      @@cancel_id = id
     when "textDocument/diagnostic"
       range = {start: {line: 1, character: 5}, end: {line: 1, character: 12}}
       item = {range: range, message: "Unknown local", data: {ticket: 42}}

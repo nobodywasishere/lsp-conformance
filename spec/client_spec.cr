@@ -2,6 +2,16 @@ require "spec"
 require "./support/server"
 
 describe Client do
+  it "cancels the matching in-flight request and accepts subsequent responses" do
+    with_client do |client|
+      error = expect_raises(Client::ResponseError) do
+        client.request("test/cancellable", nil, 1.second, cancel: true)
+      end
+      error.code.should eq(-32800)
+      client.request("test/echo", {ok: 1})["ok"].should eq(1)
+    end
+  end
+
   it "escapes reserved characters in file paths" do
     Client.file_uri("/a b/#file.cr").should eq("file:///a%20b/%23file.cr")
   end

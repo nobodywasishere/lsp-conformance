@@ -30,6 +30,12 @@ advertised save hooks. The rest of `session`, `workspace` and `notifications`
 illustrate messages that may require special client state or server support.
 The run never executes returned commands or writes proposed edits.
 
+Before the regular queries, the client immediately cancels one advertised
+hover, document symbol or definition request. A `RequestCancelled` error
+(`cancelled`) and a well-formed normal response (`completed`) are both
+allowed. A timeout indicates the original request received no reply within
+ten seconds. The regular queries then exercise the same connection.
+
 * `valid` means the response has an allowed shape. Additional fields are
   welcome. `empty` counts allowed nulls, empty arrays and empty `items` lists.
 * `optional-null` means the reply matches if explicit nulls on optional
