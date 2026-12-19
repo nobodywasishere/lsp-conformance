@@ -7,6 +7,19 @@ private def judge(key : String, expected : String, payload : String) : String
 end
 
 describe Matcher do
+  it "normalizes nilable and unordered simple unions without matching a subset" do
+    ["value : String?", "(String | Nil)", "Nil | String"].each do |text|
+      result = {contents: text}.to_json
+      judge("hover.type", "String | Nil", result).should eq("pass")
+      judge("hover.type", "String", result).should eq("wrong")
+      judge("hover.type", "String | Int32 | Nil", result).should eq("wrong")
+    end
+
+    nested = {contents: "xs : Array(Int32 | String)"}.to_json
+    judge("hover.type", "Int32 | String", nested).should eq("wrong")
+    judge("hover.type", "String | Array(Int32)", nested).should eq("wrong")
+  end
+
   # Hover contents captured from the five local servers. Ranges are
   # omitted because these assertions only inspect Hover.contents.
   it "matches the same top-level signature and documentation across servers" do

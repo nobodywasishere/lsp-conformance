@@ -84,10 +84,46 @@ module Matcher
     end
 
     case check.operator
-    when "type"      then (hover_type(signature) || inferred) == expected
+    when "type"      then same_type?(hover_type(signature) || inferred, expected)
     when "signature" then matches_signature?(signature, expected)
     else                  docs.includes?(expected)
     end
+  end
+
+  # A bare union can be printed in any order. Limit normalization to
+  # simple names: nested unions, proc parameters and generics have their
+  # own grouping rules and cannot safely be split on every pipe.
+  private def self.same_type?(actual, expected)
+    unless actual
+      return false
+    end
+
+    if actual == expected
+      return true
+    end
+
+    wanted = union_members(expected)
+    !wanted.nil? && wanted == union_members(actual)
+  end
+
+  private def self.union_members(type)
+    if type.starts_with?('(') && type.ends_with?(')')
+      type = type[1...-1].strip
+    end
+
+    members = type.split('|').map(&.strip)
+
+    unless members.all?(&.matches?(/\A(?:::)?[A-Z]\w*(?:::[A-Z]\w*)*\??\z/))
+      return
+    end
+
+    names = members.map(&.rchop('?')).to_set
+
+    if members.any?(&.ends_with?('?'))
+      names << "Nil"
+    end
+
+    names
   end
 
   private def self.hover_sections(text)
@@ -143,7 +179,7 @@ module Matcher
       end
     end
 
-    if !method_signature?(line) && line.matches?(/\A(?:[A-Z]|::|\{)/)
+    if !method_signature?(line) && line.matches?(/\A(?:[A-Z]|::|\{|\()/)
       line
     end
   end
