@@ -267,6 +267,11 @@ module Matcher
       end
     end
 
+    # A bare metaclass looks like an owner-qualified method signature.
+    if line.matches?(/\A(?:::)?[A-Z]\w*(?:::[A-Z]\w*)*(?:\(.+\))?\.class\z/)
+      return line
+    end
+
     if !method_signature?(line) && line.matches?(/\A(?:[A-Z]|::|\{|\()/)
       line
     end

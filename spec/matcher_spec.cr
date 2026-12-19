@@ -30,6 +30,16 @@ describe Matcher do
     judge("hover.type", "Pointer(Char)", pointer).should eq("wrong")
   end
 
+  it "recognizes bare metaclasses without treating other class methods as types" do
+    %w[String.class Process::Status.class Array(Int32).class].each do |name|
+      result = {contents: name}.to_json
+      judge("hover.type", name, result).should eq("pass")
+      judge("hover.type", name.rchop(".class"), result).should eq("wrong")
+    end
+
+    judge("hover.type", "String.new", {contents: "String.new"}.to_json).should eq("wrong")
+  end
+
   it "accepts spacing differences in generic type arguments" do
     result = {contents: "value : Hash(String,Array(Int32|Nil))"}.to_json
     judge("hover.type", "Hash(String, Array(Int32 | Nil))", result).should eq("pass")
