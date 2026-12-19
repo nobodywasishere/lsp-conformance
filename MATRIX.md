@@ -152,13 +152,13 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `notebookDocument/didSave` | notification | 0 | 0 | Lifecycle: notebook |
 | `shutdown` | request | 0 | 0 | Session only |
 | `telemetry/event` | notification | 0 | 0 | Lifecycle: messages and telemetry |
-| `textDocument/codeAction` | request | 1 | 0 |  |
+| `textDocument/codeAction` | request | 2 | 0 |  |
 | `textDocument/codeLens` | request | 4 | 0 |  |
 | `textDocument/colorPresentation` | request | 3 | 0 |  |
 | `textDocument/completion` | request | 29 | 1 |  |
 | `textDocument/declaration` | request | 2 | 0 |  |
 | `textDocument/definition` | request | 133 | 3 |  |
-| `textDocument/diagnostic` | request | 7 | 2 |  |
+| `textDocument/diagnostic` | request | 17 | 12 |  |
 | `textDocument/didChange` | notification | 0 | 0 | Edit and undo |
 | `textDocument/didClose` | notification | 0 | 0 | Session only |
 | `textDocument/didOpen` | notification | 0 | 0 | Session only |
@@ -180,7 +180,7 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/prepareCallHierarchy` | request | 6 | 0 |  |
 | `textDocument/prepareRename` | request | 2 | 0 |  |
 | `textDocument/prepareTypeHierarchy` | request | 3 | 0 |  |
-| `textDocument/publishDiagnostics` | notification | 1 | 1 |  |
+| `textDocument/publishDiagnostics` | notification | 2 | 2 |  |
 | `textDocument/rangeFormatting` | request | 3 | 0 |  |
 | `textDocument/rangesFormatting` | request | 2 | 0 |  |
 | `textDocument/references` | request | 26 | 1 |  |
@@ -204,7 +204,7 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `workspace/applyEdit` | request | 0 | 0 | Lifecycle: workspace edits |
 | `workspace/codeLens/refresh` | request | 0 | 0 | Lifecycle: refresh |
 | `workspace/configuration` | request | 0 | 0 | Lifecycle: scoped settings |
-| `workspace/diagnostic` | request | 2 | 1 |  |
+| `workspace/diagnostic` | request | 3 | 2 |  |
 | `workspace/diagnostic/refresh` | request | 0 | 0 | Lifecycle: refresh |
 | `workspace/didChangeConfiguration` | notification | 0 | 0 | Lifecycle: scoped settings |
 | `workspace/didChangeWatchedFiles` | notification | 0 | 0 | Lifecycle: folders and files |
