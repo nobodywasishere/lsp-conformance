@@ -6,6 +6,7 @@ module ConfigurationServer
   @@labels = false
   @@control = false
   @@lagging = false
+  @@answered = false
 
   def self.receive(message : JSON::Any, &) : Nil
     mode = ENV["LIFECYCLE_TEST"].lchop("settings-")
@@ -23,7 +24,9 @@ module ConfigurationServer
         yield query("updated", mode)
       end
     when "textDocument/hover"
-      yield({id: message["id"], result: hover(message, mode)})
+      unless ignore_hover?(message, mode)
+        yield({id: message["id"], result: hover(message, mode)})
+      end
     when "shutdown"
       yield({id: message["id"], result: nil})
     else
@@ -79,6 +82,16 @@ module ConfigurationServer
     @@control = values[2]["compileFlags"].as_a.includes?("fixture_labels")
   end
 
+  private def self.ignore_hover?(message, mode)
+    unless @@changed && message["params"]["textDocument"]["uri"].as_s.ends_with?("labels.cr")
+      return false
+    end
+
+    ignore = mode == "no-reply" || (mode == "retry-timeout" && @@answered)
+    @@answered = true
+    ignore
+  end
+
   private def self.hover(message, mode)
     control = message["params"]["textDocument"]["uri"].as_s.ends_with?("/reserve.cr")
     if control
@@ -88,7 +101,7 @@ module ConfigurationServer
     if @@lagging && @@labels
       @@lagging = false
       type = "Int32"
-    elsif mode == "wrong" && @@changed
+    elsif mode.in?("wrong", "retry-timeout") && @@changed
       type = "Symbol"
     elsif mode == "no-baseline" && !@@changed
       type = "Float64"

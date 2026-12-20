@@ -3,6 +3,7 @@ require "./fixture"
 
 module ConfiguredHover
   private def observe(doc, check, previous = nil)
+    status = nil
     deadline = Time.instant + @budget
     loop do
       result = Protocol.request(@client, doc.uri, check, deadline - Time.instant)
@@ -22,7 +23,8 @@ module ConfiguredHover
       end
     end
   rescue Client::RequestTimeout
-    "timeout"
+    # A final retry can exhaust the budget after an earlier answer.
+    status || "timeout"
   rescue Client::ResponseError
     "rpc-error"
   end

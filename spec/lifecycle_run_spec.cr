@@ -382,6 +382,20 @@ describe ConfigurationRun do
     end
   end
 
+  it "keeps an observed wrong hover when a retry times out and distinguishes complete silence" do
+    lifecycle("settings-retry-timeout") do |results, messages|
+      results[ConfigurationRun::CHANGE].should eq("wrong")
+      probes = messages.count do |msg|
+        msg["method"]? == "textDocument/hover" && msg["params"]["textDocument"]["uri"].as_s.ends_with?("labels.cr")
+      end
+      probes.should be >= 3
+    end
+
+    lifecycle("settings-no-reply") do |results, _|
+      results[ConfigurationRun::CHANGE].should eq("timeout")
+    end
+  end
+
   it "separates stale cached and ignored changes, wrong types and scope leakage" do
     %w[stale ignored wrong leak].each do |mode|
       lifecycle("settings-#{mode}") do |results, _|
