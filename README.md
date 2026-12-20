@@ -62,6 +62,43 @@ the assertions exercised by each example before and after an edit. See
 [comparing servers](COVERAGE.md#comparing-servers) for how to interpret
 optional features and incomplete programs.
 
+## Reproducing a functional baseline
+
+From a clean checkout with every executable
+on `PATH`, keep build products and exports outside the checkout.
+
+```sh
+out=$(mktemp -d)
+crystal build src/main.cr -o "$out/check"
+for run in 1 2 3; do
+  "$out/check" --check --json "$out/$run.json" \
+    microlite lattice liger crystalline clear-ls || exit 1
+done
+crystal run tools/freeze_baseline.cr -- "$out/1.json" "$out/2.json" "$out/3.json" > "$out/results.jsonl"
+```
+
+`--json PATH` writes a new file for an LSP-only `--check` run. It records
+the checkout revision and fixture tree at startup, toolchain, platform,
+configured commands, executable SHA-256 hashes, server-reported identities,
+workspace metrics, marker results, method counts and semantic edit samples.
+A missing executable has a null hash. A failed session sets `failed` and
+contributes no results. Check commands and server metadata before sharing
+exports. They may contain local paths or configuration details.
+
+The freeze tool requires at least three distinct successful runs with
+matching clean revisions, environments, server configurations and binaries.
+It checks workspace and assertion coverage against the current fixtures.
+The first JSON line holds provenance. Each remaining line contains a
+`check` and a `results` map keyed by server name.
+
+* Marker keys are `[path, line, character, assertion, expected]` using
+  zero-based LSP lines and UTF-16 character offsets.
+* Edit keys use the report's one-based locations. An absent undo is
+  `null`. Skipped checks, failures and recoveries have distinct labels.
+* A scalar means all runs agreed. Arrays retain observations in input order.
+  The snapshot omits timing and resource samples. Keep the original exports
+  for those measurements.
+
 ## Crystal compiler as a fixture tester
 
 Pass `crystal` explicitly, on its own or alongside any server names.
