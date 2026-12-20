@@ -49,14 +49,17 @@ describe Client do
   it "bounds blocked requests and notifications and retires the partial frame" do
     %w[request notify].each do |operation|
       client = Client.new(["/bin/sleep", "3"], Dir.current)
+      # Serialization counts against the deadline. Allow time to reach
+      # the blocked write while the child is still asleep.
+      deadline = 500.milliseconds
       payload = {text: "x" * 2_000_000}
 
       begin
         expect_raises(Client::RequestTimeout, /Timeout: test/) do
           if operation == "request"
-            client.request("test", payload, 100.milliseconds)
+            client.request("test", payload, deadline)
           else
-            client.notify("test", payload, 100.milliseconds)
+            client.notify("test", payload, deadline)
           end
         end
         client.process.input.closed?.should be_true
