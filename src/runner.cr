@@ -43,7 +43,7 @@ module Runner
   private def self.run_session(name, command, root, documents, report, output, workspace, log, export)
     start = Time.instant
     client = Client.new(command, root, log)
-    sampler = MemorySampler.new(client.process.pid.to_i64)
+    sampler = MemorySampler.new(client.process.pid.to_i64, report.tree_rss?)
     capabilities = client.initialize_server(root)
     init_ms = (Time.instant - start).total_milliseconds
     client.notify("initialized", {} of String => String)

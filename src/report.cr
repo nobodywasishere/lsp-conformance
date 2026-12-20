@@ -59,10 +59,11 @@ class Report
 
   getter? verbose : Bool
   getter? check_only : Bool
+  getter? tree_rss : Bool
   @groups = {} of String => Totals
   @features = {} of String => Hash(String, Hash(String, Int32))
 
-  def initialize(@verbose : Bool = false, @check_only : Bool = false) : Nil
+  def initialize(@verbose : Bool = false, @check_only : Bool = false, @tree_rss : Bool = false) : Nil
   end
 
   def empty? : Bool
@@ -142,6 +143,10 @@ class Report
     end
 
     headers = unobserved ? SUMMARY.dup.insert(5, "Unobserved") : SUMMARY
+    if tree_rss?
+      headers = headers.map(&.sub("RSS", "tree RSS"))
+    end
+
     print_table(output, headers, summaries)
     print_features(output)
 

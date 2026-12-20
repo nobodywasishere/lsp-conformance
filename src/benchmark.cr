@@ -11,7 +11,7 @@ class MemorySampler
 
   @stopped = false
 
-  def initialize(@pid : Int64) : Nil
+  def initialize(@pid : Int64, @tree : Bool = false) : Nil
     spawn do
       until @stopped
         sample
@@ -22,13 +22,48 @@ class MemorySampler
 
   def sample : Int32
     output = IO::Memory.new
-    Process.run("ps", ["-o", "rss=", "-p", @pid.to_s], output: output)
+    args = @tree ? ["-axo", "pid=,ppid=,rss="] : ["-o", "rss=", "-p", @pid.to_s]
+    unless Process.run("ps", args, output: output).success?
+      return 0
+    end
 
-    value = output.to_s.strip.to_i? || 0
+    value = @tree ? MemorySampler.tree_rss(@pid, output.to_s) : (output.to_s.strip.to_i? || 0)
     @peak = Math.max(@peak, value)
     value
   rescue
     0
+  end
+
+  # Sum a single snapshot. Adding independent process peaks would count
+  # workers that never ran at the same time.
+  def self.tree_rss(root : Int64, snapshot : String) : Int32
+    children = Hash(Int64, Array(Int64)).new { |hash, key| hash[key] = [] of Int64 }
+    memory = {} of Int64 => Int32
+    snapshot.each_line do |line|
+      fields = line.split
+      unless fields.size == 3
+        next
+      end
+
+      pid = fields[0].to_i64
+      children[fields[1].to_i64] << pid
+      memory[pid] = fields[2].to_i
+    end
+
+    unless memory.has_key?(root)
+      return 0
+    end
+
+    pending = [root]
+    total = 0
+    while pid = pending.pop?
+      if rss = memory.delete(pid)
+        total += rss
+        children[pid]?.try { |pids| pending.concat(pids) }
+      end
+    end
+
+    total
   end
 
   def stop : Nil

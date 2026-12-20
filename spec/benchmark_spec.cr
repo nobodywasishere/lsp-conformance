@@ -3,6 +3,20 @@ require "../src/benchmark"
 require "./support/server"
 
 describe MemorySampler do
+  it "sums descendants irrespective of row order and excludes unrelated processes" do
+    snapshot = "  9 4 50\n4 1 25\n88 1 200\n2 4 12\n5 9 3\n"
+    MemorySampler.tree_rss(4_i64, snapshot).should eq(90)
+    MemorySampler.tree_rss(9_i64, snapshot).should eq(53)
+    MemorySampler.tree_rss(1_i64, snapshot).should eq(0)
+  end
+
+  it "measures the live tree with ps" do
+    sampler = MemorySampler.new(Process.pid.to_i64, tree: true)
+    sampler.sample.should be > 0
+  ensure
+    sampler.try(&.stop)
+  end
+
   it "keeps the maximum observed resident memory across samples" do
     sampler = MemorySampler.new(Process.pid.to_i64)
     first = sampler.sample

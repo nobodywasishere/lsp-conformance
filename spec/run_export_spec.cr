@@ -35,6 +35,28 @@ describe RunExport do
     end
   end
 
+  it "labels tree memory in both output formats" do
+    export = RunExport.new(tree_rss: true)
+    report = Report.new(check_only: true, tree_rss: true)
+    project = Project.new("", [Fixture.new("local.cr", "42\n# @0 hover.type: Int32")])
+    Runner.run("mock", TestServer.command, project, report, export: export)
+    output = IO::Memory.new
+    report.print(output)
+    output.to_s.should contain("Peak tree RSS MiB")
+
+    path = File.tempname
+    begin
+      export.write(path, false)
+      data = JSON.parse(File.read(path))
+      data["environment"]["tree_rss"].as_bool.should be_true
+      session = data["sessions"][0]
+      session["peak_tree_rss_kib"].as_i.should be > 0
+      session["peak_server_rss_kib"]?.should be_nil
+    ensure
+      File.delete?(path)
+    end
+  end
+
   it "distinguishes a missing executable from failed sessions and preserves existing exports" do
     export = RunExport.new
     export.server("absent", ["missing"], nil)

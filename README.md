@@ -526,7 +526,12 @@ the exact instant the server finished updating.
 
 Peak RSS is the largest `ps` sample taken roughly every 100 ms and at the end.
 End RSS is sampled after sending `didClose`, before shutdown. Both measure
-only the server process. Short spikes can be missed.
+only the server process by default. Add `--tree-rss` to include live
+descendants such as compiler workers in the same sample. This mode sums
+RSS across processes and can count shared pages more than once. Short
+spikes and detached workers can be missed. Sampling the process table
+adds overhead. Keep the mode consistent across runs. A zero sample
+indicates unavailable data.
 
 These small fixtures are smoke tests. Timings depend on caching, machine load
 and the features each server supports.

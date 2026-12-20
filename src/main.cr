@@ -4,6 +4,7 @@ require "./wire_run"
 require "./lifecycle_run"
 require "option_parser"
 
+tree_rss = false
 json_path = nil
 verbose = false
 validate = false
@@ -18,6 +19,7 @@ OptionParser.parse do |options|
   options.on("-v", "--verbose", "Show each workspace, assertion and semantic edit") { verbose = true }
   options.on("--validate", "Validate fixtures without starting any servers") { validate = true }
   options.on("--check", "Run baseline and semantic checks without timing rounds") { check_only = true }
+  options.on("--tree-rss", "Include child processes in sampled RSS") { tree_rss = true }
   options.on("--json PATH", "Export LSP --check results to a new JSON file") { |path| json_path = path }
   options.on("--wire", "Probe LSP response shapes separately from semantic scores") { wire = true }
   options.on("--lifecycle", "Exercise registrations and workspace lifecycle events") { lifecycle = true }
@@ -40,7 +42,7 @@ if path = json_path
     abort "Output already exists: #{path}"
   end
 
-  export = RunExport.new
+  export = RunExport.new(tree_rss)
 end
 
 begin
@@ -95,7 +97,7 @@ names.each do |name|
   end
 end
 
-report = Report.new(verbose: verbose, check_only: check_only)
+report = Report.new(verbose: verbose, check_only: check_only, tree_rss: tree_rss)
 failed = false
 
 names.each do |name|

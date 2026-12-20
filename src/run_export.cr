@@ -6,7 +6,7 @@ class RunExport
   @sessions = [] of JSON::Any
   @environment : JSON::Any
 
-  def initialize : Nil
+  def initialize(@tree_rss : Bool = false) : Nil
     @environment = JSON.parse({
       revision:     command("git", "rev-parse", "HEAD"),
       fixtures:     command("git", "rev-parse", "HEAD:fixtures"),
@@ -14,6 +14,7 @@ class RunExport
       os:           command("uname", "-sr"),
       architecture: command("uname", "-m"),
       crystal:      Crystal::VERSION,
+      tree_rss:     @tree_rss,
       started_at:   Time.utc.to_rfc3339,
     }.to_json)
   end
@@ -38,11 +39,16 @@ class RunExport
        correct_ms: sample.correct_ms, attempts: sample.attempts}
     end
 
-    @sessions << JSON.parse({
+    result = JSON.parse({
       server: name, workspace: workspace, server_info: info,
-      init_ms: init_ms, first_ms: suite.first_ms, peak_server_rss_kib: peak, final_server_rss_kib: final,
+      init_ms: init_ms, first_ms: suite.first_ms,
       assertions: suite.outcomes, features: suite.features, edits: edits,
     }.to_json)
+
+    scope = @tree_rss ? "tree" : "server"
+    result.as_h["peak_#{scope}_rss_kib"] = JSON::Any.new(peak.to_i64)
+    result.as_h["final_#{scope}_rss_kib"] = JSON::Any.new(final.to_i64)
+    @sessions << result
   end
 
   def write(path : String, failed : Bool) : Nil
