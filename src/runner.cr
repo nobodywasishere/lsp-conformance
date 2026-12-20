@@ -1,3 +1,4 @@
+require "./run_export"
 require "file_utils"
 require "./benchmark"
 require "./report"
@@ -5,7 +6,7 @@ require "./fixture"
 
 module Runner
   def self.run(name : String, command : Array(String), project : Project,
-               report : Report, output : IO = STDOUT, server_logs : IO? = nil) : Nil
+               report : Report, output : IO = STDOUT, server_logs : IO? = nil, export : RunExport? = nil) : Nil
     temporary = File.tempname("lsp-conformance")
     Dir.mkdir(temporary)
 
@@ -31,7 +32,7 @@ module Runner
         suite.run
         report.add(name, suite, project.name)
       else
-        run_session(name, command, root, documents, report, output, project.name, log)
+        run_session(name, command, root, documents, report, output, project.name, log, export)
       end
     ensure
       log.try(&.finish)
@@ -39,7 +40,7 @@ module Runner
     end
   end
 
-  private def self.run_session(name, command, root, documents, report, output, workspace, log)
+  private def self.run_session(name, command, root, documents, report, output, workspace, log, export)
     start = Time.instant
     client = Client.new(command, root, log)
     sampler = MemorySampler.new(client.process.pid.to_i64)
@@ -52,6 +53,7 @@ module Runner
     suite.run(check_only: report.check_only?)
 
     end_rss = sampler.sample
+    export.try &.session(name, workspace, client.server_info, suite, init_ms, sampler.peak, end_rss)
     report.add(name, suite, init_ms, sampler.peak, end_rss, workspace)
   ensure
     sampler.try(&.stop)

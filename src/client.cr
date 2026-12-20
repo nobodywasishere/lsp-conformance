@@ -130,8 +130,11 @@ class Client
       response = request("initialize", params)
     end
 
+    @server_info = response["serverInfo"]?
     response["capabilities"]
   end
+
+  getter server_info : JSON::Any?
 
   def initialize(command : Array(String), root : String, log : ServerLog? = nil) : Nil
     @process = Process.new(command.first, command.skip(1), chdir: root,

@@ -93,6 +93,7 @@ class Suite
   FRESHNESS_LIMIT = 1.second
   RETRY_INTERVAL  = 25.milliseconds
 
+  getter outcomes = [] of NamedTuple(path: String, line: Int32, character: Int32, assertion: String, expected: String, status: String)
   getter counts = Hash(String, Int32).new(0)
   getter features = Hash(String, Hash(String, Int32)).new { |hash, key| hash[key] = Hash(String, Int32).new(0) }
   getter warm = [] of Float64
@@ -236,6 +237,7 @@ class Suite
       end
     end
 
+    outcomes << {path: doc.path, line: check.line, character: check.character, assertion: check.assertion, expected: check.expected, status: status}
     counts[status] += 1
     features[check.feature][status] += 1
     location = "#{doc.path}:#{check.line + 1}"

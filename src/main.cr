@@ -4,6 +4,7 @@ require "./wire_run"
 require "./lifecycle_run"
 require "option_parser"
 
+json_path = nil
 verbose = false
 validate = false
 check_only = false
@@ -17,6 +18,7 @@ OptionParser.parse do |options|
   options.on("-v", "--verbose", "Show each workspace, assertion and semantic edit") { verbose = true }
   options.on("--validate", "Validate fixtures without starting any servers") { validate = true }
   options.on("--check", "Run baseline and semantic checks without timing rounds") { check_only = true }
+  options.on("--json PATH", "Export LSP --check results to a new JSON file") { |path| json_path = path }
   options.on("--wire", "Probe LSP response shapes separately from semantic scores") { wire = true }
   options.on("--lifecycle", "Exercise registrations and workspace lifecycle events") { lifecycle = true }
   options.on("--server-logs", "Show server stderr prefixed by server name") { server_logs = true }
@@ -27,6 +29,18 @@ OptionParser.parse do |options|
   end
 
   options.invalid_option { |flag| abort "Unknown option: #{flag}" }
+end
+
+if path = json_path
+  if !check_only || wire || lifecycle || validate || ARGV.includes?("crystal")
+    abort "--json requires an LSP --check run"
+  end
+
+  if File.exists?(path)
+    abort "Output already exists: #{path}"
+  end
+
+  export = RunExport.new
 end
 
 begin
@@ -87,7 +101,10 @@ failed = false
 names.each do |name|
   command = servers[name]
 
-  unless executable = Process.find_executable(command.first)
+  executable = Process.find_executable(command.first)
+  export.try &.server(name, command, executable)
+
+  unless executable
     puts "#{name}: not installed"
 
     unless ARGV.empty?
@@ -118,7 +135,7 @@ names.each do |name|
   end
 
   projects.each do |project|
-    Runner.run(name, command, project, report, server_logs: server_logs ? STDERR : nil)
+    Runner.run(name, command, project, report, server_logs: server_logs ? STDERR : nil, export: export)
   rescue ex
     STDERR.puts "#{name} #{project.name}: #{ex.message}"
     failed = true
@@ -127,6 +144,10 @@ end
 
 if wire || lifecycle
   exit(failed ? 1 : 0)
+end
+
+if path = json_path
+  export.try &.write(path, failed || report.empty?)
 end
 
 if report.empty?
