@@ -1,0 +1,835 @@
+{"schema":1,"environment":{"revision":"f593993d9b09f1638a39ebe768d6faae40eccdc6","fixtures":"ea305a12cc03a10d505751b1d86a96e414a45e38","dirty":false,"os":"Darwin 27.0.0","architecture":"arm64","crystal":"1.22.3"},"started_at":["2026-12-20T00:13:54Z","2026-12-20T00:15:48Z","2026-12-20T00:17:37Z"],"servers":{"microlite":{"command":["microlite","--stdio"],"sha256":"161b1e725c1758281957bc09f389a4dc036b0520b8c5515369ea22315de5a29a"},"lattice":{"command":["lattice"],"sha256":"146f93b89b6ae2231253fe8f78a4495ddde4732dd2090cebae76ca9f3995c760"},"liger":{"command":["liger"],"sha256":"313cbdb7e9e1f9d0de52b09b6bac43551d98b8c2c30a69801603f616fb797af6"},"crystalline":{"command":["crystalline","--stdio"],"sha256":"e1d1ebdd630f6c4d44fc3f264f706a36a0b32296a9e78fd38fd2b412dca8c165"},"clear-ls":{"command":["clear-ls","lsp"],"sha256":"4f0b4edceddabde0eeab4b57e6b812a384319013287b72d17b4d89b206e7c288"}},"server_info":{"microlite":{"name":"Microlite","version":"0.43.0"},"lattice":{"name":"Lattice","version":"0.8.3"},"liger":{"name":"Liger","version":"0.1.2"},"crystalline":null,"clear-ls":{"name":"clear-ls","version":"0.28.0"}}}
+{"check":["fixtures/edits/alias.cr",15,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/edits/alias.cr:16 hover","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: baseline failed","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/edits/alias.cr:16 hover (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/edits/closure.cr",4,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":"fixtures/edits/closure.cr:5 hover","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: baseline failed","crystalline":"skipped: baseline failed","clear-ls":"pass"}}
+{"check":"fixtures/edits/closure.cr:5 hover (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":null,"clear-ls":"pass"}}
+{"check":["fixtures/edits/completion.cr",7,15,"completion.includes","alphabetical"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/edits/completion.cr:8 completion","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: baseline failed","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/edits/completion.cr:8 completion (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/edits/conditional.cr",8,2,"hover.type","Bool"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/edits/conditional.cr:9 hover","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: baseline failed","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/edits/conditional.cr:9 hover (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/edits/diagnostic.cr",0,0,"diagnostic.empty","true"],"results":{"microlite":"pass","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":"fixtures/edits/diagnostic.cr:1 diagnostic","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: unsupported","crystalline":"skipped: unsupported","clear-ls":"skipped: unsupported"}}
+{"check":"fixtures/edits/diagnostic.cr:1 diagnostic (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":null,"clear-ls":null}}
+{"check":["fixtures/edits/generic.cr",2,5,"hover.type","Array(Int32)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/edits/generic.cr:3 hover","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: baseline failed","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/edits/generic.cr:3 hover (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/edits/include.cr",19,22,"definition","light"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/edits/include.cr:20 definition","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: baseline failed","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/edits/include.cr:20 definition (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/edits/incomplete.cr",2,5,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/edits/incomplete.cr:3 hover","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: baseline failed","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/edits/incomplete.cr:3 hover (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/edits/inheritance.cr",18,21,"definition","first"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/edits/inheritance.cr:19 definition","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: baseline failed","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/edits/inheritance.cr:19 definition (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/edits/local.cr",2,5,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/edits/local.cr:3 hover","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: baseline failed","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/edits/local.cr:3 hover (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/edits/macro.cr",6,5,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":"fixtures/edits/macro.cr:7 hover","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: baseline failed","crystalline":"skipped: baseline failed","clear-ls":"pass"}}
+{"check":"fixtures/edits/macro.cr:7 hover (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":null,"clear-ls":"pass"}}
+{"check":["fixtures/edits/overload.cr",11,5,"definition","specific"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":"fixtures/edits/overload.cr:12 definition","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: baseline failed","crystalline":"skipped: baseline failed","clear-ls":"pass"}}
+{"check":"fixtures/edits/overload.cr:12 definition (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":null,"clear-ls":"pass"}}
+{"check":["fixtures/edits/remove_overload.cr",8,5,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":"fixtures/edits/remove_overload.cr:9 hover","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: baseline failed","crystalline":"skipped: baseline failed","clear-ls":"pass"}}
+{"check":"fixtures/edits/remove_overload.cr:9 hover (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":null,"clear-ls":"pass"}}
+{"check":["fixtures/edits/return_type.cr",6,5,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/edits/return_type.cr:7 hover","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: baseline failed","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/edits/return_type.cr:7 hover (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/edits/signature.cr",5,24,"signatureHelp.includes","urgent"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/edits/signature.cr:6 signatureHelp","results":{"microlite":"pass","lattice":"stale","liger":"stale","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/edits/signature.cr:6 signatureHelp (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/edits/symbols.cr",0,6,"documentSymbol.includes","online"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/edits/symbols.cr:1 documentSymbol","results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/edits/symbols.cr:1 documentSymbol (undo)","results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/edits/tuple.cr",3,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":"fixtures/edits/tuple.cr:4 hover","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: baseline failed","crystalline":"skipped: baseline failed","clear-ls":"pass"}}
+{"check":"fixtures/edits/tuple.cr:4 hover (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":null,"clear-ls":"pass"}}
+{"check":["fixtures/edits/type_definition.cr",10,2,"typeDefinition","active"],"results":{"microlite":"pass","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":"fixtures/edits/type_definition.cr:11 typeDefinition","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: unsupported","crystalline":"skipped: unsupported","clear-ls":"pass"}}
+{"check":"fixtures/edits/type_definition.cr:11 typeDefinition (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":null,"clear-ls":"pass"}}
+{"check":["fixtures/errors/abstract_method.cr",4,6,"diagnostic","error"],"results":{"microlite":"missing","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":"fixtures/errors/abstract_method.cr:5 diagnostic","results":{"microlite":"skipped: baseline failed","lattice":"skipped: baseline failed","liger":"skipped: unsupported","crystalline":"skipped: unsupported","clear-ls":"skipped: unsupported"}}
+{"check":"fixtures/errors/abstract_method.cr:5 diagnostic (undo)","results":{"microlite":null,"lattice":null,"liger":null,"crystalline":null,"clear-ls":null}}
+{"check":["fixtures/errors/ambiguous_cast.cr",8,8,"diagnostic","error"],"results":{"microlite":"missing","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":"fixtures/errors/ambiguous_cast.cr:9 diagnostic","results":{"microlite":"skipped: baseline failed","lattice":"skipped: baseline failed","liger":"skipped: unsupported","crystalline":"skipped: unsupported","clear-ls":"skipped: unsupported"}}
+{"check":"fixtures/errors/ambiguous_cast.cr:9 diagnostic (undo)","results":{"microlite":null,"lattice":null,"liger":null,"crystalline":null,"clear-ls":null}}
+{"check":["fixtures/errors/block_result.cr",4,8,"diagnostic","error"],"results":{"microlite":"missing","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":"fixtures/errors/block_result.cr:5 diagnostic","results":{"microlite":"skipped: baseline failed","lattice":"skipped: baseline failed","liger":"skipped: unsupported","crystalline":"skipped: unsupported","clear-ls":"skipped: unsupported"}}
+{"check":"fixtures/errors/block_result.cr:5 diagnostic (undo)","results":{"microlite":null,"lattice":null,"liger":null,"crystalline":null,"clear-ls":null}}
+{"check":["fixtures/errors/class_storage.cr",5,2,"diagnostic","error"],"results":{"microlite":"missing","lattice":"missing","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":"fixtures/errors/class_storage.cr:6 diagnostic","results":{"microlite":"skipped: baseline failed","lattice":"skipped: baseline failed","liger":"skipped: unsupported","crystalline":"skipped: unsupported","clear-ls":"skipped: unsupported"}}
+{"check":"fixtures/errors/class_storage.cr:6 diagnostic (undo)","results":{"microlite":null,"lattice":null,"liger":null,"crystalline":null,"clear-ls":null}}
+{"check":["fixtures/errors/generic.cr",1,0,"workspaceDiagnostic","error"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":"fixtures/errors/generic.cr:2 workspaceDiagnostic","results":{"microlite":"skipped: unsupported","lattice":"skipped: baseline failed","liger":"skipped: unsupported","crystalline":"skipped: unsupported","clear-ls":"skipped: unsupported"}}
+{"check":"fixtures/errors/generic.cr:2 workspaceDiagnostic (undo)","results":{"microlite":null,"lattice":null,"liger":null,"crystalline":null,"clear-ls":null}}
+{"check":["fixtures/errors/initialization.cr",3,6,"diagnostic","error"],"results":{"microlite":"missing","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":"fixtures/errors/initialization.cr:4 diagnostic","results":{"microlite":"skipped: baseline failed","lattice":"skipped: baseline failed","liger":"skipped: unsupported","crystalline":"skipped: unsupported","clear-ls":"skipped: unsupported"}}
+{"check":"fixtures/errors/initialization.cr:4 diagnostic (undo)","results":{"microlite":null,"lattice":null,"liger":null,"crystalline":null,"clear-ls":null}}
+{"check":["fixtures/errors/misspelled_local.cr",6,0,"codeAction.fix","p total_cents"],"results":{"microlite":"unobserved","lattice":"missing","liger":"unsupported","crystalline":"unsupported","clear-ls":["unobserved","unobserved","pass"]}}
+{"check":["fixtures/errors/misspelled_local.cr",6,0,"diagnostic","error"],"results":{"microlite":"missing","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":"fixtures/errors/misspelled_local.cr:7 diagnostic","results":{"microlite":"skipped: baseline failed","lattice":"skipped: baseline failed","liger":"skipped: unsupported","crystalline":"skipped: unsupported","clear-ls":"skipped: unsupported"}}
+{"check":"fixtures/errors/misspelled_local.cr:7 diagnostic (undo)","results":{"microlite":null,"lattice":null,"liger":null,"crystalline":null,"clear-ls":null}}
+{"check":["fixtures/errors/named_argument.cr",4,2,"diagnostic","error"],"results":{"microlite":"missing","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":"fixtures/errors/named_argument.cr:5 diagnostic","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: unsupported","crystalline":"skipped: unsupported","clear-ls":"skipped: unsupported"}}
+{"check":"fixtures/errors/named_argument.cr:5 diagnostic (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":null,"clear-ls":null}}
+{"check":["fixtures/errors/nilable.cr",1,2,"publishDiagnostics","error"],"results":{"microlite":"unobserved","lattice":"unobserved","liger":"unobserved","crystalline":"unobserved","clear-ls":"pass"}}
+{"check":"fixtures/errors/nilable.cr:2 publishDiagnostics","results":{"microlite":"skipped: unobserved","lattice":"skipped: unobserved","liger":"skipped: unobserved","crystalline":"skipped: unobserved","clear-ls":"timeout"}}
+{"check":"fixtures/errors/nilable.cr:2 publishDiagnostics (undo)","results":{"microlite":null,"lattice":null,"liger":null,"crystalline":null,"clear-ls":null}}
+{"check":["fixtures/errors/non_exhaustive.cr",6,2,"diagnostic","error"],"results":{"microlite":"missing","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":"fixtures/errors/non_exhaustive.cr:7 diagnostic","results":{"microlite":"skipped: baseline failed","lattice":"skipped: baseline failed","liger":"skipped: unsupported","crystalline":"skipped: unsupported","clear-ls":"skipped: unsupported"}}
+{"check":"fixtures/errors/non_exhaustive.cr:7 diagnostic (undo)","results":{"microlite":null,"lattice":null,"liger":null,"crystalline":null,"clear-ls":null}}
+{"check":["fixtures/errors/overloads.cr",8,2,"diagnostic","error"],"results":{"microlite":"pass","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":"fixtures/errors/overloads.cr:9 diagnostic","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: unsupported","crystalline":"skipped: unsupported","clear-ls":"skipped: unsupported"}}
+{"check":"fixtures/errors/overloads.cr:9 diagnostic (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":null,"clear-ls":null}}
+{"check":["fixtures/errors/restriction.cr",4,8,"diagnostic","error"],"results":{"microlite":"pass","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":"fixtures/errors/restriction.cr:5 diagnostic","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: unsupported","crystalline":"skipped: unsupported","clear-ls":"skipped: unsupported"}}
+{"check":"fixtures/errors/restriction.cr:5 diagnostic (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":null,"clear-ls":null}}
+{"check":["fixtures/errors/visibility.cr",11,2,"diagnostic","error"],"results":{"microlite":"missing","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":"fixtures/errors/visibility.cr:12 diagnostic","results":{"microlite":"skipped: baseline failed","lattice":"skipped: baseline failed","liger":"skipped: unsupported","crystalline":"skipped: unsupported","clear-ls":"skipped: unsupported"}}
+{"check":"fixtures/errors/visibility.cr:12 diagnostic (undo)","results":{"microlite":null,"lattice":null,"liger":null,"crystalline":null,"clear-ls":null}}
+{"check":["fixtures/generic.cr",8,7,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/inference/array.cr",1,5,"hover.type","Array(String)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/inference/array.cr",4,5,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/inference/block.cr",2,7,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/inference/block.cr",2,7,"definition","parameter"],"results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/inference/closure.cr",3,7,"definition","outer"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/inference/closure.cr",3,7,"references","outer, inner"],"results":{"microlite":"pass","lattice":"pass","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/inference/closure.cr",3,7,"rename","heading -> outer, inner"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/inference/named_tuple.cr",2,5,"hover.type","Float64"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/inference/narrowing.cr",2,7,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/inference/narrowing.cr",5,7,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/inference/nil_guard.cr",5,7,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/inference/nil_guard.cr",5,7,"hover.excludes","Nil"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/inference/proc.cr",2,5,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/inference/tuple.cr",4,5,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/inference/tuple.cr",4,5,"definition","first"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/inference/tuple.cr",7,5,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/inference/tuple.cr",7,5,"definition","second"],"results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/bindings/callbacks.cr",7,2,"hover.type","Proc(Int32, Int32, Int32)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/bindings/callbacks.cr",9,20,"definition","compare"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/bindings/callbacks.cr",11,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/bindings/extern.cr",1,7,"documentSymbol.includes","ExternalSize"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/bindings/extern.cr",11,21,"definition","size"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/bindings/extern.cr",16,9,"definition","size"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/bindings/extern.cr",18,15,"completion.includes","width, height"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/bindings/extern.cr",20,2,"hover.type","UInt16"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/bindings/extern.cr",22,20,"definition","measure"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/bindings/extern.cr",22,28,"typeDefinition","size"],"results":{"microlite":"pass","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/bindings/extern.cr",22,28,"signatureHelp.includes","size"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/bindings/extern.cr",26,2,"hover.type","UInt32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/bindings/functions.cr",10,22,"definition","open_function"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/bindings/functions.cr",12,2,"hover.type","LibSampleAPI::Handle"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/bindings/functions.cr",15,2,"hover.type","Int32"],"results":{"microlite":"missing","lattice":"pass","liger":"pass","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/bindings/functions.cr",17,2,"hover.type","Bool"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/bindings/functions.cr",20,2,"hover.type","Int16"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/bindings/functions.cr",30,2,"hover.type","UInt32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/bindings/layout.cr",4,11,"definition","coordinate"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/bindings/layout.cr",21,2,"hover.type","LibGeometry::Point"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/bindings/layout.cr",24,2,"hover.type","Int32"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/bindings/layout.cr",29,2,"hover.type","Float32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/bindings/layout.cr",32,2,"hover.type","LibGeometry::Direction"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/bindings/layout.cr",35,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/bindings/variadic.cr",7,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/bindings/variadic.cr",11,2,"hover.type","Bool"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/bindings/variadic.cr",19,2,"hover.type","UInt32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/language/flow/assignments.cr",2,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/assignments.cr",4,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/assignments.cr",8,2,"hover.type","Int32"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/assignments.cr",10,2,"hover.type","Tuple(Char, Char)"],"results":{"microlite":"missing","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/assignments.cr",12,2,"hover.type","Bool"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/assignments.cr",18,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/assignments.cr",20,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/assignments.cr",25,2,"hover.type","String"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/block_exits.cr",11,2,"hover.type","String?"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/block_exits.cr",19,2,"hover.type","String | Nil"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/block_exits.cr",26,4,"hover.type","String?"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/block_exits.cr",32,2,"hover.type","Int32?"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/case.cr",3,6,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/case.cr",7,6,"hover.type","Bool"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/case.cr",14,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/case.cr",22,2,"hover.type","Symbol"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/case.cr",29,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/channels.cr",7,14,"hover.type","Int32"],"results":{"microlite":"missing","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/channels.cr",13,2,"hover.type","String"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/language/flow/channels.cr",15,2,"hover.type","Channel(Int32)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/closure_mutation.cr",6,4,"hover.type","String?"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/closure_mutation.cr",6,4,"references","initial, write, probe, returned"],"results":{"microlite":"pass","lattice":"pass","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/closure_mutation.cr",6,4,"documentHighlight","initial, write, probe, returned"],"results":{"microlite":"pass","lattice":"wrong","liger":"unsupported","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/closure_mutation.cr",6,4,"rename","latest -> initial, write, probe, returned"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/closure_mutation.cr",17,2,"hover.type","String?"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/conditions.cr",2,6,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/conditions.cr",5,6,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/conditions.cr",8,6,"hover.type","Nil"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/conditions.cr",14,8,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/conditions.cr",17,8,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/conditions.cr",26,4,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/conditions.cr",31,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/conditions.cr",34,2,"hover.type","Bool"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/exceptions.cr",4,6,"hover.type","ArgumentError"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/exceptions.cr",10,6,"hover.type","String"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/exceptions.cr",16,2,"hover.type","Int32"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/exceptions.cr",19,2,"hover.type","Int32"],"results":{"microlite":"missing","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/language/flow/exceptions.cr",27,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/exhaustive_enum.cr",0,5,"documentSymbol.includes","DispatchState, Waiting, Sent"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/exhaustive_enum.cr",0,5,"semanticTokens","enum"],"results":{"microlite":"unsupported","lattice":"pass","liger":"unsupported","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/exhaustive_enum.cr",4,2,"semanticTokensRange","enumMember"],"results":{"microlite":"unsupported","lattice":"missing","liger":"unsupported","crystalline":"unsupported","clear-ls":"wrong"}}
+{"check":["fixtures/language/flow/exhaustive_enum.cr",11,22,"definition","enum"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/exhaustive_enum.cr",19,38,"definition","waiting"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/exhaustive_enum.cr",19,38,"completion.includes","Waiting, Sent"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/exhaustive_enum.cr",19,63,"definition","sent"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/exhaustive_enum.cr",23,17,"typeDefinition","enum"],"results":{"microlite":"pass","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/exhaustive_enum.cr",25,2,"hover.type","Symbol | String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/field_guards.cr",11,12,"definition","field"],"results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/field_guards.cr",11,12,"references","field, reset, read, reread"],"results":{"microlite":"pass","lattice":"missing","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/field_guards.cr",17,8,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/field_guards.cr",19,20,"completion.includes","size, upcase"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/field_guards.cr",21,8,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/field_guards.cr",23,16,"definition","field"],"results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/field_guards.cr",26,8,"hover.type","String?"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/guards.cr",5,4,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/guards.cr",11,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/guards.cr",16,2,"hover.type","Int32?"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/guards.cr",21,4,"hover.type","String"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/inline_narrowing.cr",4,14,"inlineCompletion","puts total_cents"],"results":{"microlite":"unsupported","lattice":"unsupported","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/language/flow/inline_narrowing.cr",6,9,"inlineValue","total_cents -> 1500"],"results":{"microlite":"unsupported","lattice":"unsupported","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/language/flow/loop_join.cr",3,4,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/loop_join.cr",6,2,"hover.type","String | Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/loop_join.cr",12,2,"hover.type","Int32?"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/loops.cr",7,4,"definition","counter"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/loops.cr",7,4,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/loops.cr",19,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/loops.cr",28,2,"hover.type","Array(Symbol)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/operators.cr",1,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/operators.cr",4,2,"hover.type","Float64"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/operators.cr",7,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/operators.cr",10,2,"hover.type","UInt8"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/operators.cr",13,2,"hover.type","UInt8"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/operators.cr",16,2,"hover.type","Bool"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/language/flow/operators.cr",19,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"wrong"}}
+{"check":["fixtures/language/flow/postfix.cr",1,4,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/postfix.cr",3,4,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/postfix.cr",5,4,"hover.type","String | Int32"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/postfix.cr",10,4,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/postfix.cr",16,2,"hover.type","Symbol | String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/postfix.cr",22,4,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/postfix.cr",28,2,"hover.type","Int32?"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/postfix.cr",33,2,"hover.type","Int32?"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/postfix.cr",38,2,"hover.type","Symbol | String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/postfix.cr",45,4,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/postfix.cr",55,4,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/postfix.cr",59,2,"hover.type","Symbol | Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/rescue_scope.cr",4,4,"definition","number"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/rescue_scope.cr",8,13,"definition","exception"],"results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/rescue_scope.cr",8,13,"references","exception, caught"],"results":{"microlite":"pass","lattice":"pass","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/rescue_scope.cr",8,13,"rename","error -> exception, caught"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/rescue_scope.cr",8,21,"completion.includes","message"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/rescue_scope.cr",14,6,"hover.type","String?"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/rescue_scope.cr",18,6,"hover.type","Int32?"],"results":{"microlite":"missing","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/rescue_scope.cr",25,2,"hover.type","Int32 | Symbol"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/tuple_patterns.cr",3,6,"hover.type","String"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/tuple_patterns.cr",5,6,"hover.type","String"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/tuple_patterns.cr",9,6,"hover.type","Int32"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/tuple_patterns.cr",18,2,"hover.type","String | Int32 | Nil"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/until.cr",2,6,"foldingRange","finish"],"results":{"microlite":"pass","lattice":"pass","liger":"unsupported","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/until.cr",5,4,"hover.type","Nil"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/until.cr",5,4,"definition","initial"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/until.cr",13,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/until.cr",13,2,"references","initial, condition, inside, assigned, outside"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"unsupported","clear-ls":"wrong"}}
+{"check":["fixtures/language/flow/until.cr",17,18,"completion.includes","upcase, size"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/flow/until.cr",19,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/boundaries.cr",1,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/boundaries.cr",5,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/boundaries.cr",9,2,"hover.type","Int64"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/boundaries.cr",13,2,"hover.type","UInt64"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/collections.cr",3,2,"hover.type","Array(String)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/collections.cr",6,2,"hover.type","Tuple(Int32, Float64, String)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/collections.cr",10,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/collections.cr",14,2,"hover.type","Hash(String, Int32)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/collections.cr",18,2,"hover.type","Bool"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/collections.cr",22,2,"hover.type","Set(Int32)"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/collections.cr",26,2,"hover.type","UInt8"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/collections.cr",29,2,"hover.type","StaticArray(Int32, 3)"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/language/literals/escapes.cr",1,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/escapes.cr",6,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/escapes.cr",9,2,"hover.type","Char"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/escapes.cr",14,2,"hover.type","Regex"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/escapes.cr",18,4,"hover.type","String"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/escapes.cr",21,4,"hover.type","String?"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/escapes.cr",27,2,"hover.type","String"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/interpolated_palette.cr",2,11,"linkedEditingRange","open, close"],"results":{"microlite":"unsupported","lattice":"missing","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/language/literals/interpolated_palette.cr",5,5,"definition","binding"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"missing","clear-ls":"missing"}}
+{"check":["fixtures/language/literals/interpolated_palette.cr",5,5,"references","binding, use"],"results":{"microlite":"pass","lattice":"pass","liger":"wrong","crystalline":"unsupported","clear-ls":"missing"}}
+{"check":["fixtures/language/literals/interpolated_palette.cr",5,5,"rename","variant -> binding, use"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"unsupported","clear-ls":"wrong"}}
+{"check":["fixtures/language/literals/interpolated_palette.cr",5,21,"documentColor","#aabbcc88"],"results":{"microlite":"unsupported","lattice":"missing","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/language/literals/interpolated_palette.cr",5,21,"colorPresentation","#22446688"],"results":{"microlite":"unsupported","lattice":"unobserved","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/language/literals/interpolated_palette.cr",12,2,"linkedEditingRange","open, close"],"results":{"microlite":"unsupported","lattice":"missing","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/language/literals/interpolated_palette.cr",15,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/mixed.cr",1,2,"hover.type","Array(Int32 | String | Char)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/mixed.cr",5,2,"hover.type","Array(Int32 | Float64)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/mixed.cr",9,2,"hover.type","Hash(Symbol | String, Int32 | String)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/mixed.cr",13,2,"hover.type","Hash(String, Int32?)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/mixed.cr",17,2,"hover.type","Array(Array(Int32 | String | Char))"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/numbers.cr",1,2,"hover.type","Int8"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/numbers.cr",4,2,"hover.type","UInt16"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/numbers.cr",7,2,"hover.type","UInt8"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/numbers.cr",10,2,"hover.type","Int16"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/numbers.cr",13,2,"hover.type","UInt32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/numbers.cr",16,2,"hover.type","Int64"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/numbers.cr",19,2,"hover.type","UInt64"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/numbers.cr",22,2,"hover.type","Int128"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/numbers.cr",25,2,"hover.type","UInt128"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/numbers.cr",28,2,"hover.type","Float32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/numbers.cr",31,2,"hover.type","Float64"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/ranges.cr",1,2,"hover.type","Range(Char, Char)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/ranges.cr",4,2,"hover.type","Range(Int32, Int32)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/ranges.cr",7,2,"hover.type","Range(Nil, Int32)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/ranges.cr",10,2,"hover.type","Range(Int32, Nil)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/scalars.cr",1,2,"hover.type","Nil"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/scalars.cr",5,2,"hover.type","Bool"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/scalars.cr",9,2,"hover.type","Char"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/scalars.cr",13,2,"hover.type","Symbol"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/scalars.cr",17,2,"hover.type","Regex"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/scalars.cr",22,4,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/special_variables.cr",2,4,"hover.type","Regex::MatchData"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/special_variables.cr",5,4,"hover.type","String"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/special_variables.cr",8,4,"hover.type","String?"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/special_variables.cr",18,2,"hover.type","Process::Status.class"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/language/literals/strings.cr",2,23,"definition","binding"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/strings.cr",4,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/strings.cr",10,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/strings.cr",14,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/strings.cr",18,2,"hover.type","Array(String)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/strings.cr",21,2,"hover.type","Array(Symbol)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/strings.cr",26,2,"hover.type","String.class"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/literals/token_change.cr",0,10,"semanticTokensDelta","number"],"results":{"microlite":"unsupported","lattice":"unsupported","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":"fixtures/language/literals/token_change.cr:1 semanticTokensDelta","results":{"microlite":"skipped: unsupported","lattice":"skipped: unsupported","liger":"skipped: unsupported","crystalline":"skipped: unsupported","clear-ls":"skipped: unsupported"}}
+{"check":"fixtures/language/literals/token_change.cr:1 semanticTokensDelta (undo)","results":{"microlite":null,"lattice":null,"liger":null,"crystalline":null,"clear-ls":null}}
+{"check":["fixtures/language/macros/annotations.cr",25,2,"hover.type","Tuple(String, Bool)"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/language/macros/annotations.cr",38,2,"hover.type","UInt32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/arity.cr",10,9,"definition","one"],"results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/arity.cr",12,2,"hover.type","Char"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/arity.cr",15,9,"definition","many"],"results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/arity.cr",18,2,"hover.type","Tuple(String, Int32, Bool)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":"fixtures/language/macros/arity.cr:19 hover","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: baseline failed","crystalline":"skipped: baseline failed","clear-ls":"pass"}}
+{"check":"fixtures/language/macros/arity.cr:19 hover (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":null,"clear-ls":"pass"}}
+{"check":["fixtures/language/macros/block_dispatch.cr",9,9,"definition","emitter"],"results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/block_dispatch.cr",11,2,"hover.type","Int32"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/block_dispatch.cr",13,10,"definition","emitter"],"results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/block_dispatch.cr",15,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/language/macros/builtins.cr",17,2,"hover.type","Bool"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/builtins.cr",19,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/builtins.cr",26,2,"hover.type","Tuple(String, Int32, String)"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"wrong"}}
+{"check":["fixtures/language/macros/deprecation.cr",10,8,"definition","legacy"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/deprecation.cr",10,8,"diagnostic","warning"],"results":{"microlite":"missing","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/language/macros/deprecation.cr",10,8,"hover.includes","current_label"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"wrong"}}
+{"check":["fixtures/language/macros/deprecation.cr",14,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/end_line.cr",5,12,"definition","span"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/end_line.cr",7,2,"signatureHelp.includes","last"],"results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/end_line.cr",10,2,"hover.type","Int32"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/language/macros/expansion.cr",11,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/expansion.cr",21,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/language/macros/flags.cr",15,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/flags.cr",18,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/flags.cr",21,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/language/macros/generation.cr",13,17,"completion.includes","read_author, read_title"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/generation.cr",15,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/generation.cr",30,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/generation.cr",32,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/generation.cr",34,2,"hover.type","Symbol"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/hooks.cr",21,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/hooks.cr",24,2,"hover.type","Bool"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/hooks.cr",40,2,"hover.type","UInt8"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/late_hooks.cr",21,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/late_hooks.cr",24,2,"hover.type","Bool"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/metadata.cr",16,2,"hover.type","Hash(Symbol, String)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/language/macros/metadata.cr",27,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/named_overloads.cr",0,6,"documentSymbol.includes","extract_key"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/named_overloads.cr",11,13,"definition","numeric"],"results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/named_overloads.cr",11,13,"semanticTokensRange","macro"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"wrong"}}
+{"check":["fixtures/language/macros/named_overloads.cr",11,25,"signatureHelp.includes","id"],"results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/named_overloads.cr",15,10,"definition","named"],"results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/named_overloads.cr",18,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/named_overloads.cr",20,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":"fixtures/language/macros/named_overloads.cr:21 hover","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: baseline failed","crystalline":"skipped: baseline failed","clear-ls":"pass"}}
+{"check":"fixtures/language/macros/named_overloads.cr:21 hover (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":null,"clear-ls":"pass"}}
+{"check":["fixtures/language/macros/reflection.cr",4,2,"definition","annotation_def"],"results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/reflection.cr",13,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/language/macros/reflection.cr",26,2,"hover.type","Symbol"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/language/macros/reflection.cr",28,2,"hover.type","String"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/language/macros/verbatim.cr",0,6,"semanticTokens","macro"],"results":{"microlite":"unsupported","lattice":"pass","liger":"unsupported","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/verbatim.cr",14,2,"definition","factory"],"results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/verbatim.cr",18,32,"completion.includes","count_fields"],"results":{"microlite":"pass","lattice":"pass","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/macros/verbatim.cr",20,2,"hover.type","Int32"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/language/methods/block_contracts.cr",15,8,"definition","transform"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/block_contracts.cr",15,21,"signatureHelp.includes","amount"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/block_contracts.cr",18,2,"hover.type","Array(String)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/block_contracts.cr",20,8,"definition","plain"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/block_contracts.cr",22,2,"hover.type","Float64"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/block_contracts.cr",24,12,"definition","yielding"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/block_contracts.cr",26,2,"hover.type","Bool"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/blocks.cr",9,4,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/blocks.cr",11,4,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/blocks.cr",15,2,"hover.type","String"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/blocks.cr",23,2,"hover.type","Proc(Int32, String)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/blocks.cr",26,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/call_edges.cr",0,4,"incomingCalls","persist_item"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/call_edges.cr",9,4,"prepareCallHierarchy","persist_item"],"results":{"microlite":"unsupported","lattice":"pass","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/call_edges.cr",9,4,"outgoingCalls","save_text"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":"fixtures/language/methods/call_edges.cr:10 outgoingCalls","results":{"microlite":"skipped: unsupported","lattice":"skipped: baseline failed","liger":"skipped: unsupported","crystalline":"skipped: unsupported","clear-ls":"pass"}}
+{"check":"fixtures/language/methods/call_edges.cr:10 outgoingCalls (undo)","results":{"microlite":null,"lattice":null,"liger":null,"crystalline":null,"clear-ls":"pass"}}
+{"check":["fixtures/language/methods/class_storage.cr",14,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/class_storage.cr",16,21,"definition","reader"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/class_storage.cr",16,21,"completion.includes","total"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/class_storage.cr",19,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/delegation.cr",9,4,"definition","numeric"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/delegation.cr",14,28,"signatureHelp.includes","hours"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/language/methods/delegation.cr",14,28,"signatureHelp.activeParameter","0"],"results":{"microlite":"pass","lattice":"pass","liger":"missing","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/delegation.cr",14,28,"inlayHint.includes","hours"],"results":{"microlite":"pass","lattice":"missing","liger":"unsupported","crystalline":"unsupported","clear-ls":"missing"}}
+{"check":["fixtures/language/methods/delegation.cr",18,17,"completion.includes","duration"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/delegation.cr",20,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/direct_fields.cr",7,15,"definition","field"],"results":{"microlite":"missing","lattice":"missing","liger":"missing","crystalline":"missing","clear-ls":"missing"}}
+{"check":["fixtures/language/methods/direct_fields.cr",7,15,"references","field, direct, shorthand"],"results":{"microlite":"missing","lattice":"missing","liger":"wrong","crystalline":"unsupported","clear-ls":"missing"}}
+{"check":["fixtures/language/methods/direct_fields.cr",7,15,"documentHighlight","field, direct, shorthand"],"results":{"microlite":"missing","lattice":"missing","liger":"unsupported","crystalline":"missing","clear-ls":"missing"}}
+{"check":["fixtures/language/methods/direct_fields.cr",12,2,"hover.type","String"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/direct_fields.cr",14,24,"definition","field"],"results":{"microlite":"missing","lattice":"missing","liger":"missing","crystalline":"missing","clear-ls":"missing"}}
+{"check":["fixtures/language/methods/direct_fields.cr",17,2,"hover.type","Array(String)"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"wrong"}}
+{"check":["fixtures/language/methods/dispatch.cr",10,8,"definition","integer"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/dispatch.cr",10,8,"definition.excludes","numeric"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/dispatch.cr",13,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/dispatch.cr",15,10,"definition","numeric"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/dispatch.cr",17,2,"hover.type","Symbol"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/dispatch.cr",25,11,"definition","yielding"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/dispatch.cr",27,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/documentation.cr",23,4,"definition","original"],"results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"missing","clear-ls":"missing"}}
+{"check":["fixtures/language/methods/documentation.cr",29,8,"definition","copied"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/documentation.cr",29,8,"hover.documentation","ticket fare in cents"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/documentation.cr",29,8,"completion.documentation","fare_for -> ticket fare in cents"],"results":{"microlite":"pass","lattice":"wrong","liger":"unobserved","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/documentation.cr",33,8,"hover.excludes",":nodoc:"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/documentation.cr",35,19,"definition","override"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/documentation.cr",35,19,"hover.documentation","ticket fare in cents"],"results":{"microlite":"wrong","lattice":"pass","liger":"pass","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/finalizer.cr",5,6,"prepareCallHierarchy","finalize"],"results":{"microlite":"unsupported","lattice":"pass","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/finalizer.cr",5,6,"documentSymbol.includes","LeaseHandle, finalize"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/finalizer.cr",5,6,"outgoingCalls","release_token"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/finalizer.cr",9,4,"definition","release"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/finalizer.cr",9,18,"definition","field"],"results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/finalizer.cr",14,14,"incomingCalls","finalize"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/finalizer.cr",22,2,"hover.type","LeaseHandle"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/format_named.cr",4,0,"formatting","puts ticket_cost(12, tax: 3)"],"results":{"microlite":"unsupported","lattice":"pass","liger":"unsupported","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/format_named.cr",4,0,"rangeFormatting","puts ticket_cost(12, tax: 3)"],"results":{"microlite":"unsupported","lattice":"pass","liger":"unsupported","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/format_named.cr",4,0,"rangesFormatting","puts ticket_cost(12, tax: 3)"],"results":{"microlite":"unsupported","lattice":"unsupported","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/language/methods/format_named.cr",4,0,"willSaveWaitUntil","puts ticket_cost(12, tax: 3)"],"results":{"microlite":"unsupported","lattice":"unsupported","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/language/methods/format_named.cr",4,27,"onTypeFormatting",") -> puts ticket_cost(12, tax: 3)"],"results":{"microlite":"unsupported","lattice":"unsupported","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/language/methods/indexed_write.cr",26,2,"hover.type","String"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"wrong"}}
+{"check":["fixtures/language/methods/indexed_write.cr",30,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/indexed_write.cr",33,2,"hover.type","Int32?"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/indexed_write.cr",35,7,"definition","setter"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/inheritance.cr",15,4,"definition","base"],"results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"missing","clear-ls":"missing"}}
+{"check":["fixtures/language/methods/inheritance.cr",28,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/initialization.cr",12,6,"hover.type","String?"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/initialization.cr",15,8,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/initialization.cr",24,2,"hover.type","UInt16"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/initialization.cr",36,2,"hover.type","UInt8"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/lifecycle.cr",19,9,"definition","ticket"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/lifecycle.cr",21,2,"hover.type","ManagedTicket"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/lifecycle.cr",24,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/lifecycle.cr",26,22,"definition","counter"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/lifecycle.cr",28,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/lifecycle.cr",31,2,"hover.type","ManagedTicket.class"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/named_contract.cr",3,2,"definition","internal"],"results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/named_contract.cr",3,2,"references","internal, use"],"results":{"microlite":"pass","lattice":"pass","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/named_contract.cr",3,2,"rename","guest -> internal, use"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/named_contract.cr",3,12,"references.includes","length, factor"],"results":{"microlite":"pass","lattice":"pass","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/named_contract.cr",12,20,"signatureHelp.includes","for"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/named_contract.cr",12,32,"definition","length"],"results":{"microlite":"missing","lattice":"pass","liger":"pass","crystalline":"missing","clear-ls":"missing"}}
+{"check":["fixtures/language/methods/named_contract.cr",12,32,"signatureHelp.includes","days"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/named_contract.cr",12,38,"signatureHelp.activeParameter","1"],"results":{"microlite":"pass","lattice":"wrong","liger":"missing","crystalline":"pass","clear-ls":"wrong"}}
+{"check":["fixtures/language/methods/named_contract.cr",17,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/named_dispatch.cr",10,10,"definition","by_name"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/named_dispatch.cr",12,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/named_dispatch.cr",14,8,"definition","by_id"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/named_dispatch.cr",16,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/named_dispatch.cr",28,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/language/methods/named_dispatch.cr",31,2,"hover.type","Int32"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/language/methods/operators.cr",20,2,"hover.type","PixelOffset"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/operators.cr",23,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/operators.cr",26,2,"hover.type","PixelOffset"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/parameters.cr",2,4,"hover.type","String"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/parameters.cr",4,4,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"wrong"}}
+{"check":["fixtures/language/methods/parameters.cr",6,4,"hover.type","Bool"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/parameters.cr",11,8,"definition","formatter"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/parameters.cr",13,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/parameters.cr",20,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/procs.cr",5,14,"definition","formatter"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"missing"}}
+{"check":["fixtures/language/methods/procs.cr",7,2,"hover.type","Proc(Int32, String)"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/procs.cr",12,2,"hover.type","Int32"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/procs.cr",17,26,"rename","header -> captured, usage"],"results":{"microlite":"pass","lattice":"wrong","liger":"pass","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/procs.cr",21,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/procs.cr",26,2,"hover.type","Array(Int32)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/rebind_highlights.cr",1,6,"documentHighlight","amount, reading"],"results":{"microlite":"pass","lattice":"wrong","liger":"unsupported","crystalline":"missing","clear-ls":"missing"}}
+{"check":["fixtures/language/methods/rebind_highlights.cr",17,9,"definition","amount"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/language/methods/rebind_highlights.cr:2 documentHighlight","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: unsupported","crystalline":"skipped: baseline failed","clear-ls":"skipped: baseline failed"}}
+{"check":"fixtures/language/methods/rebind_highlights.cr:2 documentHighlight (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":null,"clear-ls":null}}
+{"check":["fixtures/language/methods/rebind_references.cr",1,6,"references","original, fixed, dynamic"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/rebind_references.cr",19,9,"definition","original"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/language/methods/rebind_references.cr:2 references","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: baseline failed","crystalline":"skipped: unsupported","clear-ls":"pass"}}
+{"check":"fixtures/language/methods/rebind_references.cr:2 references (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":null,"clear-ls":"pass"}}
+{"check":["fixtures/language/methods/rebind_rename.cr",1,6,"rename","caption -> top, call"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/rebind_rename.cr",17,10,"definition","top"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/language/methods/rebind_rename.cr:2 rename","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: baseline failed","crystalline":"skipped: unsupported","clear-ls":"pass"}}
+{"check":"fixtures/language/methods/rebind_rename.cr:2 rename (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":null,"clear-ls":"pass"}}
+{"check":["fixtures/language/methods/recursion.cr",9,2,"hover.type","Int32"],"results":{"microlite":"wrong","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/recursion.cr",21,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/reopening.cr",13,2,"hover.type","Int32"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/reopening.cr",27,21,"definition","provider"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/reopening.cr",29,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/root_lookup.cr",20,13,"definition","local_method"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/root_lookup.cr",22,6,"hover.type","Symbol"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/root_lookup.cr",25,16,"definition","global_method"],"results":{"microlite":"pass","lattice":"pass","liger":"missing","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/language/methods/root_lookup.cr",27,6,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"wrong"}}
+{"check":["fixtures/language/methods/root_lookup.cr",31,6,"hover.type","Bool"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/root_lookup.cr",35,6,"hover.type","UInt16"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/language/methods/scoped_yield.cr",12,2,"definition","field"],"results":{"microlite":"missing","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/scoped_yield.cr",15,2,"hover.type","String"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/shadowed_call.cr",0,4,"incomingCalls","inspect_code"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/shadowed_call.cr",6,4,"outgoingCalls","request_code"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/shadowed_call.cr",10,11,"definition","local"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/shadowed_call.cr",10,11,"references","local, read"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/shadowed_call.cr",10,11,"rename","status -> local, read"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/shadowed_call.cr",10,11,"documentHighlight","local, read"],"results":{"microlite":"pass","lattice":"wrong","liger":"unsupported","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/shadowed_call.cr",10,11,"prepareRename","read"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/shadowed_call.cr",10,11,"semanticTokens","variable"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/shadowed_call.cr",18,12,"definition","method"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/shadowed_call.cr",18,12,"references","method, call"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/shadowed_call.cr",18,12,"rename","response_code -> method, call"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/shadowed_call.cr",18,12,"moniker.same","method"],"results":{"microlite":"unsupported","lattice":"unsupported","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/language/methods/shadowed_call.cr",18,12,"prepareCallHierarchy","request_code"],"results":{"microlite":"unsupported","lattice":"pass","liger":"unsupported","crystalline":"unsupported","clear-ls":"wrong"}}
+{"check":["fixtures/language/methods/shadowed_call.cr",25,4,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/shadowed_call.cr",27,4,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/splats.cr",1,4,"hover.type","Tuple(Int32, String)"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/language/methods/splats.cr",4,4,"hover.type","UInt8"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/language/methods/splats.cr",12,2,"hover.type","Tuple(String, UInt8)"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/splats.cr",20,2,"hover.type","Tuple(Char, Tuple(Int32, Int32), Bool)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/structs.cr",15,2,"hover.type","Quantity"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/structs.cr",18,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/structs.cr",26,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/type_edges.cr",0,6,"subtypes","CityTransport"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/type_edges.cr",7,6,"supertypes","RoadTransport"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":"fixtures/language/methods/type_edges.cr:8 supertypes","results":{"microlite":"skipped: unsupported","lattice":"skipped: baseline failed","liger":"skipped: unsupported","crystalline":"skipped: unsupported","clear-ls":"pass"}}
+{"check":"fixtures/language/methods/type_edges.cr:8 supertypes (undo)","results":{"microlite":null,"lattice":null,"liger":null,"crystalline":null,"clear-ls":"pass"}}
+{"check":["fixtures/language/methods/union_dispatch.cr",16,9,"definition","numeric, textual"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/union_dispatch.cr",18,2,"hover.type","Int32 | String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":"fixtures/language/methods/union_dispatch.cr:19 hover","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: baseline failed","crystalline":"skipped: baseline failed","clear-ls":"pass"}}
+{"check":"fixtures/language/methods/union_dispatch.cr:19 hover (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":null,"clear-ls":"pass"}}
+{"check":["fixtures/language/methods/virtual_metaclass.cr",0,6,"prepareTypeHierarchy","ShippingRate"],"results":{"microlite":"unsupported","lattice":"pass","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/virtual_metaclass.cr",0,6,"subtypes","ExpressRate"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/virtual_metaclass.cr",10,6,"supertypes","ShippingRate"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/virtual_metaclass.cr",10,6,"workspaceSymbol.location","ExpressRate -> child"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/virtual_metaclass.cr",10,20,"definition","base"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/virtual_metaclass.cr",22,19,"definition","standard, express"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"wrong"}}
+{"check":["fixtures/language/methods/virtual_metaclass.cr",22,19,"completion.includes","cost"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/virtual_metaclass.cr",25,2,"hover.type","Int32 | Float64"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/language/methods/visibility.cr",12,7,"definition","private_check"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/visibility.cr",14,12,"definition","protected_code"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/visibility.cr",22,21,"completion.includes","compare"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/methods/visibility.cr",22,21,"completion.excludes","code, valid?"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"wrong","clear-ls":"wrong"}}
+{"check":["fixtures/language/methods/visibility.cr",25,2,"hover.type","Bool"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/primitives/assembly.cr",6,16,"definition","barrier"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/primitives/assembly.cr",8,2,"hover.type","UInt32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/primitives/layout.cr",6,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/primitives/layout.cr",9,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/primitives/layout.cr",12,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/primitives/layout.cr",15,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/primitives/layout.cr",18,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/primitives/operands.cr",2,16,"definition","parameter"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/primitives/operands.cr",2,16,"semanticTokensRange","parameter"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/primitives/operands.cr",2,16,"references","parameter, operand, returned"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/primitives/operands.cr",2,16,"rename","value -> parameter=input value, operand, returned | parameter, operand, returned"],"results":{"microlite":"pass","lattice":"wrong","liger":"pass","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/primitives/operands.cr",13,2,"hover.type","UInt32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/primitives/pointers.cr",3,20,"definition","storage"],"results":{"microlite":"wrong","lattice":"pass","liger":"pass","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/primitives/pointers.cr",5,2,"hover.type","Pointer(Int32)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/primitives/pointers.cr",8,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/primitives/pointers.cr",11,2,"hover.type","Pointer(UInt8)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/primitives/pointers.cr",17,2,"hover.type","UInt16"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/types/aliases.cr",5,24,"definition","entry"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/types/aliases.cr",5,47,"definition","formatter"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/types/aliases.cr",16,2,"hover.type","String"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/types/aliases.cr",23,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/types/autocast.cr",9,2,"hover.type","UInt8"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/types/autocast.cr",12,2,"hover.type","Float32"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/types/constants.cr",8,6,"definition","outer"],"results":{"microlite":"pass","lattice":"pass","liger":"missing","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/types/constants.cr",13,4,"definition","inner"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/types/constants.cr",19,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/language/types/constants.cr",22,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/types/enums.cr",3,0,"documentSymbol.includes","Permission"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/types/enums.cr",8,9,"definition","permissions"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/types/enums.cr",10,2,"hover.type","Permission"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/types/enums.cr",13,2,"hover.type","Bool"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/types/enums.cr",16,2,"hover.type","UInt8"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/types/enums.cr",29,2,"hover.type","Compass"],"results":{"microlite":"wrong","lattice":"pass","liger":"pass","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/types/generics.cr",20,2,"hover.type","Array(String)"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/types/generics.cr",23,2,"hover.type","EntryBox(Array(UInt16))"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/types/generics.cr",26,2,"hover.type","UInt16"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/types/generics.cr",34,2,"hover.type","Tuple(Bool, Float64)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/types/grammar.cr",9,2,"hover.type","String"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/types/grammar.cr",12,2,"hover.type","Int32?"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/types/grammar.cr",16,2,"hover.type","StaticArray(Int32, 2)"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"wrong"}}
+{"check":["fixtures/language/types/grammar.cr",24,2,"hover.type","String"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/types/reflection.cr",3,6,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/types/reflection.cr",9,6,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/types/reflection.cr",14,4,"hover.type","Bool"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/types/reflection.cr",21,2,"hover.type","Int32.class"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/types/reflection.cr",24,2,"hover.type","Bool"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/types/reflection.cr",28,4,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/types/remapping.cr",0,15,"implementation.includes","reverse"],"results":{"microlite":"pass","lattice":"missing","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/types/remapping.cr",0,15,"subtypes","ReversedPair"],"results":{"microlite":"unsupported","lattice":"missing","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/types/remapping.cr",4,15,"implementation.includes","concrete"],"results":{"microlite":"pass","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/types/remapping.cr",8,6,"supertypes","AbstractPair"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/types/remapping.cr",8,6,"prepareTypeHierarchy","ReversedPair"],"results":{"microlite":"unsupported","lattice":"pass","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/types/remapping.cr",8,27,"definition","pair"],"results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/types/remapping.cr",16,6,"prepareCallHierarchy","pair"],"results":{"microlite":"unsupported","lattice":"pass","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/types/remapping.cr",23,6,"supertypes","ReversedPair"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/types/remapping.cr",29,9,"typeDefinition","leaf"],"results":{"microlite":"pass","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/types/remapping.cr",29,15,"definition","concrete"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/types/remapping.cr",29,15,"completion.includes","pair"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/types/remapping.cr",33,2,"hover.type","Tuple(String, Int32)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/types/restrictions.cr",5,2,"hover.type","UInt8"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/language/types/restrictions.cr",13,2,"hover.type","Tuple(Char, Char)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/types/restrictions.cr",21,2,"hover.type","Array(UInt64)"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/types/restrictions.cr",34,2,"hover.type","String"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"wrong"}}
+{"check":["fixtures/language/types/specializations.cr",0,6,"workspaceSymbol.location","ResultCell -> cell"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/types/specializations.cr",0,6,"documentSymbol.includes","ResultCell, unwrap"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/types/specializations.cr",0,6,"foldingRange","finish"],"results":{"microlite":"pass","lattice":"pass","liger":"unsupported","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/types/specializations.cr",18,34,"declaration","accessor"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/types/specializations.cr",18,34,"definition","accessor"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/types/specializations.cr",18,34,"hover.documentation","original payload"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/types/specializations.cr",18,34,"references","accessor, numeric, textual"],"results":{"microlite":"pass","lattice":"pass","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/types/specializations.cr",18,34,"rename","payload -> accessor, numeric, textual"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/language/types/specializations.cr",25,30,"definition","accessor"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/types/specializations.cr",25,30,"moniker.same","numeric"],"results":{"microlite":"unsupported","lattice":"unsupported","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/language/types/specializations.cr",25,30,"completion.documentation","unwrap -> original payload"],"results":{"microlite":"pass","lattice":"pass","liger":"unobserved","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/types/specializations.cr",30,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/types/specializations.cr",33,2,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/types/specializations.cr",33,2,"selectionRange","word_use"],"results":{"microlite":"pass","lattice":"wrong","liger":"unsupported","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/language/types/specializations.cr:31 hover","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: baseline failed","crystalline":"skipped: baseline failed","clear-ls":"pass"}}
+{"check":"fixtures/language/types/specializations.cr:31 hover (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":null,"clear-ls":"pass"}}
+{"check":["fixtures/language/types/unions.cr",1,2,"hover.type","String?"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/language/types/unions.cr",5,2,"hover.type","Int32 | String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/types/unions.cr",8,2,"hover.type","Int32?"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/language/types/unions.cr",16,2,"hover.type","UInt16 | Symbol | Nil"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/types/unions.cr",27,2,"hover.type","Bool | String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/language/types/variadic.cr",9,2,"hover.type","Tuple(Int32, String)"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/language/types/variadic.cr",17,2,"hover.type","StaticArray(UInt8, 2)"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"wrong"}}
+{"check":["fixtures/local.cr",2,5,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/local.cr",2,5,"definition","declaration"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/local.cr",2,5,"references","declaration, usage"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/local.cr",2,5,"rename","result -> declaration, usage"],"results":{"microlite":"pass","lattice":"wrong","liger":"pass","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/navigation/arguments.cr",2,12,"definition","parameter"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/navigation/arguments.cr",2,12,"rename","guest -> parameter=name guest, usage | parameter, usage"],"results":{"microlite":"pass","lattice":"wrong","liger":"pass","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/navigation/comments.cr",5,18,"definition","binding"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/navigation/comments.cr",8,5,"references","binding, interpolation, usage"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/navigation/comments.cr",8,5,"rename","new_phrase -> binding, interpolation, usage"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/navigation/constants.cr",5,13,"definition","constant"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/navigation/constants.cr",5,13,"references.includes","usage"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/navigation/destructuring.cr",3,5,"definition","second"],"results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/navigation/destructuring.cr",3,5,"references","second, usage"],"results":{"microlite":"pass","lattice":"pass","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/navigation/destructuring.cr",3,5,"rename","east -> second, usage"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/navigation/destructuring.cr",3,16,"definition","first"],"results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/navigation/docs.cr",6,5,"hover.signature","def seat_count : Int32"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/navigation/docs.cr",6,5,"hover.documentation","number of seats"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/navigation/docs.cr",6,5,"definition","method"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/navigation/include.cr",11,17,"definition","method"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/navigation/inheritance.cr",10,18,"definition","base"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/navigation/named_argument.cr",2,12,"rename","guest -> parameter=name guest, usage | parameter, usage, caller"],"results":{"microlite":"pass","lattice":"wrong","liger":"pass","crystalline":"unsupported","clear-ls":"wrong"}}
+{"check":["fixtures/navigation/namespace.cr",6,11,"definition","nested"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/navigation/nested_blocks.cr",6,9,"definition","outer"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/navigation/nested_blocks.cr",6,17,"definition","item"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/navigation/nested_blocks.cr",6,17,"rename","digit -> item, inner_use"],"results":{"microlite":"pass","lattice":"wrong","liger":"pass","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/navigation/nested_blocks.cr",6,25,"definition","ending"],"results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/navigation/overrides.cr",10,4,"definition","inherited"],"results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"missing","clear-ls":"missing"}}
+{"check":["fixtures/navigation/overrides.cr",15,22,"definition","overridden"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/navigation/overrides.cr",15,22,"definition.excludes","inherited"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/navigation/overrides.cr",18,23,"definition","inherited"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/navigation/owner.cr",14,22,"definition","north"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/navigation/owner.cr",14,22,"references","north, northern_call"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/navigation/owner.cr",14,22,"rename","departure -> north, northern_call"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/navigation/owner.cr",19,22,"definition","south"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/navigation/owner.cr",19,22,"references","south, southern_call"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/navigation/shadowing.cr",2,7,"references","left, usage"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/navigation/shadowing.cr",2,7,"references.excludes","right"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/navigation/shadowing.cr",2,7,"rename","input -> left=value input, usage | left, usage"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/navigation/specialization.cr",17,7,"typeDefinition","red"],"results":{"microlite":"pass","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/navigation/specialization.cr",17,14,"definition","paint"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/navigation/specialization.cr",17,14,"completion.includes","paint_red"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/navigation/specialization.cr",17,14,"completion.excludes","paint_blue"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/navigation/specialization.cr",23,7,"typeDefinition","blue"],"results":{"microlite":"pass","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/navigation/specialization.cr",23,14,"completion.includes","paint_blue"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/navigation/specialization.cr",23,14,"completion.excludes","paint_red"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/navigation/unicode.cr",2,11,"definition","declaration"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/navigation/unicode.cr",2,11,"rename","total -> declaration, usage"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/navigation/unresolved.cr",0,0,"definition.empty","true"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/navigation/visibility.cr",10,15,"completion.includes","visible_choice"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/navigation/visibility.cr",10,15,"completion.excludes","hidden_choice"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/overload.cr",9,2,"definition","integer"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/overload.cr",9,2,"hover.type","Float64"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"pass"}}
+{"check":["fixtures/protocol/calls.cr",4,18,"signatureHelp.activeParameter","0"],"results":{"microlite":"pass","lattice":"pass","liger":"missing","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/protocol/calls.cr",4,25,"signatureHelp.activeParameter","1"],"results":{"microlite":"pass","lattice":"wrong","liger":"missing","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/protocol/calls.cr",4,25,"signatureHelp.includes","points"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/protocol/calls.cr",4,25,"inlayHint.includes","points"],"results":{"microlite":"pass","lattice":"pass","liger":"unsupported","crystalline":"unsupported","clear-ls":"missing"}}
+{"check":["fixtures/protocol/calls.cr",4,5,"prepareCallHierarchy","report_score"],"results":{"microlite":"unsupported","lattice":"pass","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/protocol/calls.cr",4,5,"diagnostic.empty","true"],"results":{"microlite":"pass","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/protocol/colors.cr",0,11,"documentColor","#ff0000"],"results":{"microlite":"unsupported","lattice":"pass","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/protocol/colors.cr",0,11,"colorPresentation","#00ff00"],"results":{"microlite":"unsupported","lattice":"pass","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/protocol/colors.cr",4,18,"documentColor","#18a0fb80"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/protocol/colors.cr",4,18,"colorPresentation","#ff000080"],"results":{"microlite":"unsupported","lattice":"unobserved","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/protocol/colors.cr",4,31,"documentColor","#aabbcc"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":"fixtures/protocol/colors.cr:5 documentColor","results":{"microlite":"skipped: unsupported","lattice":"skipped: baseline failed","liger":"skipped: unsupported","crystalline":"skipped: unsupported","clear-ls":"skipped: unsupported"}}
+{"check":"fixtures/protocol/colors.cr:5 documentColor (undo)","results":{"microlite":null,"lattice":null,"liger":null,"crystalline":null,"clear-ls":null}}
+{"check":["fixtures/protocol/errors.cr",0,0,"diagnostic","error"],"results":{"microlite":"pass","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/protocol/format_events.cr",0,14,"onTypeFormatting",") -> puts(\"💎\", 1 + 2)"],"results":{"microlite":"unsupported","lattice":"unsupported","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/protocol/format_events.cr",0,14,"onTypeFormatting","\\n -> puts(\"💎\", 1 + 2)"],"results":{"microlite":"unsupported","lattice":"unsupported","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/protocol/format_events.cr",0,0,"willSaveWaitUntil","puts(\"💎\", 1 + 2)"],"results":{"microlite":"unsupported","lattice":"unsupported","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/protocol/format_string.cr",1,0,"formatting","message = prefix + \"!\""],"results":{"microlite":"unsupported","lattice":"pass","liger":"unsupported","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/protocol/format_string.cr",1,0,"rangeFormatting","message = prefix + \"!\""],"results":{"microlite":"unsupported","lattice":"pass","liger":"unsupported","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/protocol/formatting.cr",0,0,"formatting","total = 1 + 2"],"results":{"microlite":"unsupported","lattice":"pass","liger":"unsupported","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/protocol/formatting.cr",0,0,"rangeFormatting","total = 1 + 2"],"results":{"microlite":"unsupported","lattice":"pass","liger":"unsupported","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/protocol/formatting.cr",0,0,"rangesFormatting","total = 1 + 2"],"results":{"microlite":"unsupported","lattice":"unsupported","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/protocol/hierarchy.cr",0,6,"subtypes","AuditChild"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/protocol/hierarchy.cr",4,6,"supertypes","AuditParent"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/protocol/hierarchy.cr",4,6,"semanticTokensRange","class"],"results":{"microlite":"unsupported","lattice":"pass","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/protocol/hierarchy.cr",4,6,"semanticTokensDelta","class"],"results":{"microlite":"unsupported","lattice":"unsupported","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/protocol/hierarchy.cr",10,4,"incomingCalls","audit_root"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/protocol/hierarchy.cr",15,4,"outgoingCalls","audit_leaf"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/protocol/implementations.cr",0,15,"implementation.includes","concrete"],"results":{"microlite":"pass","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/protocol/implementations.cr",2,15,"implementation.includes","override"],"results":{"microlite":"pass","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/protocol/implementations.cr",15,5,"typeDefinition","concrete"],"results":{"microlite":"pass","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/protocol/implementations.cr",15,11,"definition","override"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/protocol/inline.cr",2,14,"inlineCompletion","puts \"💎\", fee_total"],"results":{"microlite":"unsupported","lattice":"unsupported","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/protocol/inline.cr",4,11,"inlineValue","fee_total -> 42"],"results":{"microlite":"unsupported","lattice":"unsupported","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/protocol/inline.cr",10,11,"inlineCompletion.automatic","puts unit_price"],"results":{"microlite":"unsupported","lattice":"unsupported","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/protocol/inline.cr",12,7,"inlineValue","unit_price -> 12"],"results":{"microlite":"unsupported","lattice":"unsupported","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/protocol/linked.cr",0,13,"linkedEditingRange","opening, closing"],"results":{"microlite":"unsupported","lattice":"missing","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/protocol/linked.cr",4,2,"linkedEditingRange","opening, closing"],"results":{"microlite":"unsupported","lattice":"missing","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/protocol/monikers.cr",14,18,"moniker.same","east"],"results":{"microlite":"unsupported","lattice":"unsupported","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/protocol/monikers.cr",14,18,"moniker.different","west"],"results":{"microlite":"unsupported","lattice":"unsupported","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/protocol/monikers.cr",17,18,"moniker.same","west"],"results":{"microlite":"unsupported","lattice":"unsupported","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/protocol/monikers.cr",17,18,"moniker.different","east"],"results":{"microlite":"unsupported","lattice":"unsupported","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/protocol/outline.cr",0,6,"documentSymbol.includes","OutlineLedger, balance"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/protocol/outline.cr",0,6,"workspaceSymbol","OutlineLedger"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/protocol/outline.cr",0,6,"semanticTokens","class"],"results":{"microlite":"unsupported","lattice":"pass","liger":"unsupported","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/protocol/outline.cr",0,6,"prepareTypeHierarchy","OutlineLedger"],"results":{"microlite":"unsupported","lattice":"pass","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/protocol/outline.cr",6,6,"prepareCallHierarchy","balance"],"results":{"microlite":"unsupported","lattice":"missing","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/protocol/outline.cr",14,5,"typeDefinition","ledger"],"results":{"microlite":"pass","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/protocol/outline.cr",14,12,"declaration","balance"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/protocol/outline.cr",14,12,"definition","balance"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/protocol/ranges.cr",0,4,"foldingRange","finish"],"results":{"microlite":"pass","lattice":"pass","liger":"unsupported","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/protocol/ranges.cr",3,2,"documentHighlight","parameter, first, second"],"results":{"microlite":"pass","lattice":"wrong","liger":"unsupported","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/protocol/ranges.cr",10,6,"inlayHint.includes","Int32"],"results":{"microlite":"pass","lattice":"missing","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/protocol/ranges.cr",13,5,"prepareRename","use"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/protocol/ranges.cr",13,5,"selectionRange","use"],"results":{"microlite":"pass","lattice":"wrong","liger":"unsupported","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/protocol/ranges.cr",13,5,"documentHighlight","binding, use"],"results":{"microlite":"pass","lattice":"pass","liger":"unsupported","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/protocol/ranges.cr",13,5,"semanticTokens","variable"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/protocol/save_clean.cr",0,0,"willSaveWaitUntil.unchanged","puts(\"💎\", 1 + 2)"],"results":{"microlite":"unsupported","lattice":"unsupported","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/protocol/search_items.cr",0,6,"workspaceSymbol.location","ShippingManifest -> manifest"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/protocol/search_items.cr",10,14,"completion.documentation","tracking_number -> parcel tracking number"],"results":{"microlite":"pass","lattice":"pass","liger":"unobserved","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/protocol/token_comment.cr",0,10,"semanticTokensDelta","comment"],"results":{"microlite":"unsupported","lattice":"unsupported","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":"fixtures/protocol/token_comment.cr:1 semanticTokensDelta","results":{"microlite":"skipped: unsupported","lattice":"skipped: unsupported","liger":"skipped: unsupported","crystalline":"skipped: unsupported","clear-ls":"skipped: unsupported"}}
+{"check":"fixtures/protocol/token_comment.cr:1 semanticTokensDelta (undo)","results":{"microlite":null,"lattice":null,"liger":null,"crystalline":null,"clear-ls":null}}
+{"check":["fixtures/protocol/token_literal.cr",0,12,"semanticTokensDelta","number"],"results":{"microlite":"unsupported","lattice":"unsupported","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":"fixtures/protocol/token_literal.cr:1 semanticTokensDelta","results":{"microlite":"skipped: unsupported","lattice":"skipped: unsupported","liger":"skipped: unsupported","crystalline":"skipped: unsupported","clear-ls":"skipped: unsupported"}}
+{"check":"fixtures/protocol/token_literal.cr:1 semanticTokensDelta (undo)","results":{"microlite":null,"lattice":null,"liger":null,"crystalline":null,"clear-ls":null}}
+{"check":["fixtures/recovery/block.cr",1,2,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/recovery/block.cr:2 hover","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: baseline failed","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/recovery/block.cr:2 hover (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/recovery/generic.cr",0,6,"documentSymbol.includes","enqueue"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/recovery/generic.cr:1 documentSymbol","results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"missing","clear-ls":"pass"}}
+{"check":"fixtures/recovery/generic.cr:1 documentSymbol (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":null,"clear-ls":"pass"}}
+{"check":["fixtures/recovery/interpolation.cr",0,11,"semanticTokensDelta","number"],"results":{"microlite":"unsupported","lattice":"unsupported","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":"fixtures/recovery/interpolation.cr:1 semanticTokensDelta","results":{"microlite":"skipped: unsupported","lattice":"skipped: unsupported","liger":"skipped: unsupported","crystalline":"skipped: unsupported","clear-ls":"skipped: unsupported"}}
+{"check":"fixtures/recovery/interpolation.cr:1 semanticTokensDelta (undo)","results":{"microlite":null,"lattice":null,"liger":null,"crystalline":null,"clear-ls":null}}
+{"check":["fixtures/recovery/macro.cr",8,4,"outgoingCalls","choose_pending"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":"fixtures/recovery/macro.cr:9 outgoingCalls","results":{"microlite":"skipped: unsupported","lattice":"skipped: baseline failed","liger":"skipped: unsupported","crystalline":"skipped: unsupported","clear-ls":"pass"}}
+{"check":"fixtures/recovery/macro.cr:9 outgoingCalls (undo)","results":{"microlite":null,"lattice":null,"liger":null,"crystalline":null,"clear-ls":"pass"}}
+{"check":["fixtures/recovery/string.cr",0,13,"signatureHelp.includes","amount"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":"fixtures/recovery/string.cr:1 signatureHelp","results":{"microlite":"pass","lattice":"stale","liger":"stale","crystalline":"missing","clear-ls":"pass"}}
+{"check":"fixtures/recovery/string.cr:1 signatureHelp (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":null,"clear-ls":"pass"}}
+{"check":["fixtures/uncalled.cr",3,7,"hover.type","String"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/uncalled.cr",3,7,"definition","message"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/projects/catalog/main.cr",2,17,"definition","method"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/projects/catalog/main.cr",2,17,"references","method, call"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/projects/catalog/main.cr",2,17,"rename","cost -> method, call"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/projects/dependency/main.cr",3,5,"hover.type","Int32"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":"fixtures/projects/dependency/main.cr:4 hover","results":{"microlite":"pass","lattice":"skipped: baseline failed","liger":"skipped: baseline failed","crystalline":"skipped: baseline failed","clear-ls":"pass"}}
+{"check":"fixtures/projects/dependency/main.cr:4 hover (undo)","results":{"microlite":"pass","lattice":null,"liger":null,"crystalline":null,"clear-ls":"pass"}}
+{"check":["fixtures/projects/document_diagnostics/amount.cr",0,4,"diagnostic.noErrors","true"],"results":{"microlite":"pass","lattice":"pass","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/projects/document_diagnostics/main.cr",2,0,"diagnostic.related","amount -> error"],"results":{"microlite":"unobserved","lattice":"unobserved","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/projects/document_diagnostics/main.cr",2,19,"diagnostic","error"],"results":{"microlite":"missing","lattice":"missing","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":"fixtures/projects/document_diagnostics/main.cr:3 diagnostic","results":{"microlite":"skipped: baseline failed","lattice":"skipped: baseline failed","liger":"skipped: unsupported","crystalline":"skipped: unsupported","clear-ls":"skipped: unsupported"}}
+{"check":"fixtures/projects/document_diagnostics/main.cr:3 diagnostic (undo)","results":{"microlite":null,"lattice":null,"liger":null,"crystalline":null,"clear-ls":null}}
+{"check":["fixtures/projects/file_privacy/main.cr",11,4,"definition","caller_stamp"],"results":{"microlite":"wrong","lattice":"missing","liger":"missing","crystalline":"pass","clear-ls":"wrong"}}
+{"check":["fixtures/projects/file_privacy/main.cr",15,8,"definition","caller_key"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"wrong"}}
+{"check":["fixtures/projects/file_privacy/main.cr",17,2,"hover.type","String"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":["wrong","pass","wrong"]}}
+{"check":["fixtures/projects/file_privacy/main.cr",20,10,"definition","public_method"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/projects/file_privacy/main.cr",20,17,"completion.visible","parcel_summary -> parcel_secret, parcel_expand"],"results":{"microlite":"pass","lattice":"wrong","liger":"missing","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/projects/file_privacy/main.cr",23,2,"hover.type","Tuple(Int32, String, Symbol)"],"results":{"microlite":"wrong","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":["pass","wrong","pass"]}}
+{"check":["fixtures/projects/file_privacy/main.cr",26,10,"definition","public_class"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/projects/file_privacy/main.cr",26,16,"completion.visible","ParcelReceipt -> ParcelSecret"],"results":{"microlite":"pass","lattice":"pass","liger":"missing","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/projects/file_privacy/main.cr",29,2,"hover.type","ParcelReceipt"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/projects/file_privacy/main.cr",32,8,"definition","public_constant"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/projects/file_privacy/main.cr",32,15,"completion.visible","PARCEL_LIMIT -> PARCEL_SECRET"],"results":{"microlite":"pass","lattice":"pass","liger":"missing","crystalline":"missing","clear-ls":"wrong"}}
+{"check":["fixtures/projects/file_privacy/main.cr",35,2,"hover.type","UInt8"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/projects/file_privacy/parcel.cr",9,4,"definition","library_stamp"],"results":{"microlite":"wrong","lattice":"missing","liger":"missing","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/projects/file_privacy/parcel.cr",22,4,"definition","secret_class"],"results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/projects/file_privacy/parcel.cr",34,15,"definition","secret_constant"],"results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/projects/file_privacy/parcel.cr",44,8,"definition","library_key"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/projects/file_privacy/parcel.cr",46,9,"definition","secret_method"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/projects/file_privacy/parcel.cr",46,16,"completion.includes","parcel_secret"],"results":{"microlite":"pass","lattice":"pass","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/projects/file_privacy/parcel.cr",49,8,"definition","secret_macro"],"results":{"microlite":"pass","lattice":"missing","liger":"missing","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/projects/lenses/spec/price_spec.cr",2,0,"codeLens","actionable"],"results":{"microlite":"unsupported","lattice":"pass","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/projects/lenses/spec/price_spec.cr",4,2,"codeLens","actionable"],"results":{"microlite":"unsupported","lattice":"pass","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/projects/library_only/src/greetings.cr",7,4,"definition","greeting"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/projects/links/main.cr",0,12,"documentLink","red"],"results":{"microlite":"pass","lattice":"pass","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/projects/links/main.cr",4,15,"documentLink","blue"],"results":{"microlite":"pass","lattice":"pass","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":"fixtures/projects/links/main.cr:1 documentLink","results":{"microlite":"pass","lattice":"pass","liger":"skipped: unsupported","crystalline":"skipped: unsupported","clear-ls":"pass"}}
+{"check":"fixtures/projects/links/main.cr:1 documentLink (undo)","results":{"microlite":"pass","lattice":"pass","liger":null,"crystalline":null,"clear-ls":"pass"}}
+{"check":["fixtures/projects/monikers/main.cr",1,5,"moniker.same","declaration"],"results":{"microlite":"unsupported","lattice":"unsupported","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/projects/monikers/main.cr",1,5,"workspaceSymbol.location","GardenGate -> declaration"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/projects/multiple_targets/src/export.cr",2,11,"definition","version"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/projects/multiple_targets/src/import.cr",2,11,"definition","version"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/projects/push/main.cr",0,0,"publishDiagnostics","error"],"results":{"microlite":"unobserved","lattice":"unobserved","liger":"unobserved","crystalline":"unobserved","clear-ls":"pass"}}
+{"check":"fixtures/projects/push/main.cr:1 publishDiagnostics","results":{"microlite":"skipped: unobserved","lattice":"skipped: unobserved","liger":"skipped: unobserved","crystalline":"skipped: unobserved","clear-ls":"timeout"}}
+{"check":"fixtures/projects/push/main.cr:1 publishDiagnostics (undo)","results":{"microlite":null,"lattice":null,"liger":null,"crystalline":null,"clear-ls":null}}
+{"check":["fixtures/projects/quick_fix/main.cr",1,0,"codeAction.fix","puts greeting"],"results":{"microlite":"unobserved","lattice":"unobserved","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/projects/relative/main.cr",2,17,"definition","method"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/projects/relative/main.cr",2,17,"completion.includes","title"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/projects/relative/main.cr",2,17,"completion.excludes","price"],"results":{"microlite":"pass","lattice":"pass","liger":"pass","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/projects/require_once/main.cr",3,21,"definition","counter"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/projects/require_once/main.cr",3,21,"references","counter, call"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/projects/require_once/main.cr",3,21,"rename","amount -> counter, call"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/projects/single_target/src/main.cr",2,17,"definition","method"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"pass"}}
+{"check":["fixtures/projects/single_target/src/main.cr",2,17,"references","method, call"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/projects/single_target/src/main.cr",2,17,"rename","cost -> method, call"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/projects/typed_catalog/spec/catalog_spec.cr",1,16,"documentLink","module"],"results":{"microlite":"pass","lattice":"pass","liger":"unsupported","crystalline":"unsupported","clear-ls":"pass"}}
+{"check":["fixtures/projects/typed_catalog/spec/catalog_spec.cr",4,4,"outgoingCalls","fetch_data"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"missing"}}
+{"check":["fixtures/projects/typed_catalog/spec/catalog_spec.cr",6,2,"definition","module"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"wrong","clear-ls":"missing"}}
+{"check":["fixtures/projects/typed_catalog/spec/catalog_spec.cr",6,16,"definition","entry"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"missing"}}
+{"check":["fixtures/projects/typed_catalog/spec/catalog_spec.cr",6,33,"definition","read"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"pass","clear-ls":"missing"}}
+{"check":["fixtures/projects/typed_catalog/spec/catalog_spec.cr",6,33,"moniker.same","read"],"results":{"microlite":"unsupported","lattice":"unsupported","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/projects/typed_catalog/spec/catalog_spec.cr",6,33,"references","read, call"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"unsupported","clear-ls":"missing"}}
+{"check":["fixtures/projects/typed_catalog/spec/catalog_spec.cr",6,33,"rename","read_data -> read, call"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"unsupported","clear-ls":"wrong"}}
+{"check":["fixtures/projects/typed_catalog/spec/catalog_spec.cr",16,0,"codeLens","actionable"],"results":{"microlite":"unsupported","lattice":"wrong","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/projects/typed_catalog/spec/catalog_spec.cr",18,2,"codeLens","actionable"],"results":{"microlite":"unsupported","lattice":"pass","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/projects/typed_catalog/src/catalog.cr",7,8,"incomingCalls","lookup_label"],"results":{"microlite":"unsupported","lattice":"missing","liger":"unsupported","crystalline":"unsupported","clear-ls":"missing"}}
+{"check":["fixtures/projects/wildcard/main.cr",2,14,"definition","button"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/projects/wildcard/main.cr",2,25,"definition","button_label"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/projects/wildcard/main.cr",5,14,"definition","icon"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/projects/wildcard/main.cr",5,23,"definition","icon_label"],"results":{"microlite":"pass","lattice":"wrong","liger":"wrong","crystalline":"missing","clear-ls":"pass"}}
+{"check":["fixtures/projects/workspace_diagnostics/amount.cr",0,0,"workspaceDiagnostic.noErrors","true"],"results":{"microlite":"unsupported","lattice":"pass","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":["fixtures/projects/workspace_diagnostics/main.cr",2,16,"workspaceDiagnostic","error"],"results":{"microlite":"unsupported","lattice":"missing","liger":"unsupported","crystalline":"unsupported","clear-ls":"unsupported"}}
+{"check":"fixtures/projects/workspace_diagnostics/main.cr:3 workspaceDiagnostic","results":{"microlite":"skipped: unsupported","lattice":"skipped: baseline failed","liger":"skipped: unsupported","crystalline":"skipped: unsupported","clear-ls":"skipped: unsupported"}}
+{"check":"fixtures/projects/workspace_diagnostics/main.cr:3 workspaceDiagnostic (undo)","results":{"microlite":null,"lattice":null,"liger":null,"crystalline":null,"clear-ls":null}}

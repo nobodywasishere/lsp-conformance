@@ -64,6 +64,9 @@ optional features and incomplete programs.
 
 ## Reproducing a functional baseline
 
+[Baseline v1](baselines/v1.md) records individual observations for the five
+configured language servers.
+
 From a clean checkout with every executable
 on `PATH`, keep build products and exports outside the checkout.
 
