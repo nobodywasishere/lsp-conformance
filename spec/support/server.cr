@@ -200,6 +200,14 @@ module TestServer
     when "textDocument/definition"
       send_frame({id: id, result: {uri: "missing-range"}})
     else
+      unknown_method(id)
+    end
+  end
+
+  private def self.unknown_method(id)
+    if File.exists?("unknown-success")
+      send_frame({id: id, result: nil})
+    else
       send_frame({id: id, error: {code: -32601, message: "Unknown method"}})
     end
   end

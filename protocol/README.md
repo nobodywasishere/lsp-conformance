@@ -36,6 +36,15 @@ hover, document symbol or definition request. A `RequestCancelled` error
 allowed. A timeout indicates the original request received no reply within
 ten seconds. The regular queries then exercise the same connection.
 
+After the query group, the client sends an unfamiliar `$/` notification
+and a `$/conformanceUnknown` request. The notification may be ignored.
+The request must receive JSON-RPC `MethodNotFound` (-32601), reported as
+`method-not-found`. A success response or another error code is `invalid`.
+The client then repeats an advertised hover, document symbol or definition
+request on that connection. A structurally valid result, including an
+allowed null, counts as `recovered`. This checks responsiveness separately
+from the error code and the semantic scores.
+
 * `valid` means the response has an allowed shape. Additional fields are
   welcome. `empty` counts allowed nulls, empty arrays and empty `items` lists.
 * `optional-null` means the reply matches if explicit nulls on optional

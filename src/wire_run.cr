@@ -63,17 +63,52 @@ class WireRun
       FOLLOW[method]?.try(&.each { |child| follow(child, result) })
     end
 
+    exercise_recovery
     save(session)
     if opened
       @client.notify("textDocument/didClose", session["textDocument/didClose"][0])
     end
   end
 
+  # Reserved $/ notifications can be ignored, but unknown $/ requests
+  # require MethodNotFound. Exercise a normal request on the same stream.
+  private def exercise_recovery
+    @client.notify("$/conformanceNotice", {} of String => String)
+    unknown_request
+
+    method = probe_method
+    unless method
+      report("recovery", "unsupported")
+      return
+    end
+
+    result = @client.request(method, @examples.groups["queries"][method][0])
+    report("recovery #{method}", @compatible.valid?(method, "result", result) ? "recovered" : "invalid")
+  rescue ex : Client::ResponseError
+    report("recovery", "rpc-error", ex.message)
+  rescue Client::RequestTimeout
+    report("recovery", "timeout")
+  end
+
+  private def unknown_request
+    method = "$/conformanceUnknown"
+    @client.request(method, JSON.parse("{}"))
+    report(method, "invalid", "expected MethodNotFound")
+  rescue ex : Client::ResponseError
+    report("$/conformanceUnknown", ex.code == -32601 ? "method-not-found" : "invalid", ex.code)
+  rescue Client::RequestTimeout
+    report("$/conformanceUnknown", "timeout")
+  end
+
+  private def probe_method
+    %w[textDocument/hover textDocument/documentSymbol textDocument/definition].find { |name| enabled?(name) }
+  end
+
   # The request may have completed before the cancellation reached the
   # server. In either case it must reply to the original request ID.
   private def exercise_cancellation
     notification = "$/cancelRequest"
-    method = %w[textDocument/hover textDocument/documentSymbol textDocument/definition].find { |name| enabled?(name) }
+    method = probe_method
     unless method
       report(notification, "unsupported")
       return
