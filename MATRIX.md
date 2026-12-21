@@ -155,9 +155,9 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/codeAction` | request | 2 | 0 |  |
 | `textDocument/codeLens` | request | 4 | 0 |  |
 | `textDocument/colorPresentation` | request | 3 | 0 |  |
-| `textDocument/completion` | request | 43 | 1 |  |
+| `textDocument/completion` | request | 51 | 1 |  |
 | `textDocument/declaration` | request | 2 | 0 |  |
-| `textDocument/definition` | request | 185 | 3 |  |
+| `textDocument/definition` | request | 212 | 3 |  |
 | `textDocument/diagnostic` | request | 18 | 13 |  |
 | `textDocument/didChange` | notification | 0 | 0 | Edit and undo |
 | `textDocument/didClose` | notification | 0 | 0 | Session only |
@@ -169,7 +169,7 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/documentSymbol` | request | 9 | 2 |  |
 | `textDocument/foldingRange` | request | 3 | 0 |  |
 | `textDocument/formatting` | request | 3 | 0 |  |
-| `textDocument/hover` | request | 367 | 16 |  |
+| `textDocument/hover` | request | 376 | 18 |  |
 | `textDocument/implementation` | request | 6 | 0 |  |
 | `textDocument/inlayHint` | request | 6 | 0 |  |
 | `textDocument/inlineCompletion` | request | 3 | 0 |  |
@@ -183,14 +183,14 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/publishDiagnostics` | notification | 2 | 2 |  |
 | `textDocument/rangeFormatting` | request | 3 | 0 |  |
 | `textDocument/rangesFormatting` | request | 2 | 0 |  |
-| `textDocument/references` | request | 34 | 1 |  |
-| `textDocument/rename` | request | 29 | 1 |  |
+| `textDocument/references` | request | 39 | 1 |  |
+| `textDocument/rename` | request | 32 | 1 |  |
 | `textDocument/selectionRange` | request | 2 | 0 |  |
 | `textDocument/semanticTokens/full` | request | 5 | 0 |  |
 | `textDocument/semanticTokens/full/delta` | request | 5 | 4 |  |
 | `textDocument/semanticTokens/range` | request | 4 | 0 |  |
 | `textDocument/signatureHelp` | request | 16 | 2 |  |
-| `textDocument/typeDefinition` | request | 15 | 1 |  |
+| `textDocument/typeDefinition` | request | 20 | 1 |  |
 | `textDocument/willSave` | notification | 0 | 0 | Save notification only |
 | `textDocument/willSaveWaitUntil` | request | 3 | 0 |  |
 | `typeHierarchy/subtypes` | request | 4 | 0 |  |
@@ -410,7 +410,29 @@ Search for a marker name such as `rename` or `signatureHelp.activeParameter`. Ea
 | [projects/file_privacy/main](fixtures/projects/file_privacy/main.cr) | `completion.visible`, `definition`, `hover.type` |  |
 | [projects/file_privacy/parcel](fixtures/projects/file_privacy/parcel.cr) | `completion.includes`, `definition` |  |
 | [projects/lenses/spec/price_spec](fixtures/projects/lenses/spec/price_spec.cr) | `codeLens` |  |
+| [projects/library_ambiguous_entrypoints/src/alpha](fixtures/projects/library_ambiguous_entrypoints/src/alpha.cr) | `completion.includes`, `definition`, `hover.type` |  |
+| [projects/library_ambiguous_entrypoints/src/beta](fixtures/projects/library_ambiguous_entrypoints/src/beta.cr) | `definition`, `hover.type`, `references` |  |
+| [projects/library_ambiguous_entrypoints/src/shared](fixtures/projects/library_ambiguous_entrypoints/src/shared.cr) |  |  |
+| [projects/library_indirect_dependency/src/dispatches](fixtures/projects/library_indirect_dependency/src/dispatches.cr) | `completion.includes`, `definition`, `hover.type`, `typeDefinition` | `hover.type` |
+| [projects/library_indirect_dependency/src/dispatches/factory](fixtures/projects/library_indirect_dependency/src/dispatches/factory.cr) | `definition` |  |
+| [projects/library_indirect_dependency/src/dispatches/service](fixtures/projects/library_indirect_dependency/src/dispatches/service.cr) | `definition` |  |
+| [projects/library_indirect_dependency/src/dispatches/ticket](fixtures/projects/library_indirect_dependency/src/dispatches/ticket.cr) |  |  |
+| [projects/library_multiple_consumers/src/wrappers](fixtures/projects/library_multiple_consumers/src/wrappers.cr) |  |  |
+| [projects/library_multiple_consumers/src/wrappers/box](fixtures/projects/library_multiple_consumers/src/wrappers/box.cr) |  |  |
+| [projects/library_multiple_consumers/src/wrappers/number](fixtures/projects/library_multiple_consumers/src/wrappers/number.cr) | `definition`, `hover.type`, `references`, `typeDefinition` |  |
+| [projects/library_multiple_consumers/src/wrappers/text](fixtures/projects/library_multiple_consumers/src/wrappers/text.cr) | `completion.includes`, `definition`, `hover.type` |  |
+| [projects/library_named_differently/src/inventory](fixtures/projects/library_named_differently/src/inventory.cr) | `definition` |  |
+| [projects/library_named_differently/src/inventory/item](fixtures/projects/library_named_differently/src/inventory/item.cr) |  |  |
+| [projects/library_named_differently/src/inventory/report](fixtures/projects/library_named_differently/src/inventory/report.cr) | `completion.includes`, `definition`, `hover.type`, `references`, `rename`, `typeDefinition` | `hover.type` |
+| [projects/library_nested_requires/src/ledger](fixtures/projects/library_nested_requires/src/ledger.cr) | `completion.includes`, `definition`, `hover.type`, `typeDefinition` |  |
+| [projects/library_nested_requires/src/ledger/accounts](fixtures/projects/library_nested_requires/src/ledger/accounts.cr) | `definition` |  |
+| [projects/library_nested_requires/src/ledger/models/currency](fixtures/projects/library_nested_requires/src/ledger/models/currency.cr) |  |  |
 | [projects/library_only/src/greetings](fixtures/projects/library_only/src/greetings.cr) | `definition` |  |
+| [projects/library_reopenings/src/mailbox](fixtures/projects/library_reopenings/src/mailbox.cr) | `completion.includes`, `definition`, `hover.type`, `references`, `rename` |  |
+| [projects/library_reopenings/src/mailbox/base](fixtures/projects/library_reopenings/src/mailbox/base.cr) |  |  |
+| [projects/library_reopenings/src/mailbox/extension](fixtures/projects/library_reopenings/src/mailbox/extension.cr) | `definition` |  |
+| [projects/library_with_specs/spec/receipts_spec](fixtures/projects/library_with_specs/spec/receipts_spec.cr) | `definition`, `hover.type`, `references`, `rename`, `typeDefinition` |  |
+| [projects/library_with_specs/src/receipts](fixtures/projects/library_with_specs/src/receipts.cr) | `definition` |  |
 | [projects/links/lib/blue shade](fixtures/projects/links/lib/blue shade.cr) |  |  |
 | [projects/links/lib/green](fixtures/projects/links/lib/green.cr) |  |  |
 | [projects/links/lib/red](fixtures/projects/links/lib/red.cr) |  |  |
