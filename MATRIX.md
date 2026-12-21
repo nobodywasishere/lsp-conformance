@@ -155,9 +155,9 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/codeAction` | request | 2 | 0 |  |
 | `textDocument/codeLens` | request | 4 | 0 |  |
 | `textDocument/colorPresentation` | request | 3 | 0 |  |
-| `textDocument/completion` | request | 31 | 1 |  |
+| `textDocument/completion` | request | 40 | 1 |  |
 | `textDocument/declaration` | request | 2 | 0 |  |
-| `textDocument/definition` | request | 150 | 3 |  |
+| `textDocument/definition` | request | 168 | 3 |  |
 | `textDocument/diagnostic` | request | 18 | 13 |  |
 | `textDocument/didChange` | notification | 0 | 0 | Edit and undo |
 | `textDocument/didClose` | notification | 0 | 0 | Session only |
@@ -169,9 +169,9 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/documentSymbol` | request | 9 | 2 |  |
 | `textDocument/foldingRange` | request | 3 | 0 |  |
 | `textDocument/formatting` | request | 3 | 0 |  |
-| `textDocument/hover` | request | 348 | 16 |  |
+| `textDocument/hover` | request | 362 | 16 |  |
 | `textDocument/implementation` | request | 4 | 0 |  |
-| `textDocument/inlayHint` | request | 3 | 0 |  |
+| `textDocument/inlayHint` | request | 4 | 0 |  |
 | `textDocument/inlineCompletion` | request | 3 | 0 |  |
 | `textDocument/inlineValue` | request | 3 | 0 |  |
 | `textDocument/linkedEditingRange` | request | 4 | 0 |  |
@@ -183,14 +183,14 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/publishDiagnostics` | notification | 2 | 2 |  |
 | `textDocument/rangeFormatting` | request | 3 | 0 |  |
 | `textDocument/rangesFormatting` | request | 2 | 0 |  |
-| `textDocument/references` | request | 30 | 1 |  |
-| `textDocument/rename` | request | 27 | 1 |  |
+| `textDocument/references` | request | 33 | 1 |  |
+| `textDocument/rename` | request | 29 | 1 |  |
 | `textDocument/selectionRange` | request | 2 | 0 |  |
 | `textDocument/semanticTokens/full` | request | 5 | 0 |  |
 | `textDocument/semanticTokens/full/delta` | request | 5 | 4 |  |
 | `textDocument/semanticTokens/range` | request | 4 | 0 |  |
-| `textDocument/signatureHelp` | request | 14 | 2 |  |
-| `textDocument/typeDefinition` | request | 9 | 1 |  |
+| `textDocument/signatureHelp` | request | 16 | 2 |  |
+| `textDocument/typeDefinition` | request | 12 | 1 |  |
 | `textDocument/willSave` | notification | 0 | 0 | Save notification only |
 | `textDocument/willSaveWaitUntil` | request | 3 | 0 |  |
 | `typeHierarchy/subtypes` | request | 4 | 0 |  |
@@ -328,6 +328,7 @@ Search for a marker name such as `rename` or `signatureHelp.activeParameter`. Ea
 | [language/methods/block_contracts](fixtures/language/methods/block_contracts.cr) | `definition`, `hover.type`, `signatureHelp.includes` |  |
 | [language/methods/blocks](fixtures/language/methods/blocks.cr) | `hover.type` |  |
 | [language/methods/call_edges](fixtures/language/methods/call_edges.cr) | `incomingCalls`, `outgoingCalls`, `prepareCallHierarchy` | `outgoingCalls` |
+| [language/methods/chained_calls](fixtures/language/methods/chained_calls.cr) | `completion.includes`, `definition`, `hover.type`, `inlayHint.includes`, `signatureHelp.includes`, `typeDefinition` |  |
 | [language/methods/class_storage](fixtures/language/methods/class_storage.cr) | `completion.includes`, `definition`, `hover.type` |  |
 | [language/methods/delegation](fixtures/language/methods/delegation.cr) | `completion.includes`, `definition`, `hover.type`, `inlayHint.includes`, `signatureHelp.activeParameter`, `signatureHelp.includes` |  |
 | [language/methods/direct_fields](fixtures/language/methods/direct_fields.cr) | `definition`, `documentHighlight`, `hover.type`, `references` |  |
@@ -341,8 +342,11 @@ Search for a marker name such as `rename` or `signatureHelp.activeParameter`. Ea
 | [language/methods/lifecycle](fixtures/language/methods/lifecycle.cr) | `definition`, `hover.type` |  |
 | [language/methods/named_contract](fixtures/language/methods/named_contract.cr) | `definition`, `hover.type`, `references`, `references.includes`, `rename`, `signatureHelp.activeParameter`, `signatureHelp.includes` |  |
 | [language/methods/named_dispatch](fixtures/language/methods/named_dispatch.cr) | `definition`, `hover.type` |  |
+| [language/methods/nested_callbacks](fixtures/language/methods/nested_callbacks.cr) | `completion.includes`, `definition`, `hover.type`, `references`, `rename` |  |
+| [language/methods/nilable_shorthand](fixtures/language/methods/nilable_shorthand.cr) | `completion.includes`, `definition`, `hover.type`, `references` |  |
 | [language/methods/operators](fixtures/language/methods/operators.cr) | `hover.type` |  |
 | [language/methods/parameters](fixtures/language/methods/parameters.cr) | `definition`, `hover.type` |  |
+| [language/methods/proc_members](fixtures/language/methods/proc_members.cr) | `completion.includes`, `definition`, `hover.type`, `references`, `rename`, `signatureHelp.activeParameter`, `typeDefinition` |  |
 | [language/methods/procs](fixtures/language/methods/procs.cr) | `definition`, `hover.type`, `rename` |  |
 | [language/methods/rebind_highlights](fixtures/language/methods/rebind_highlights.cr) | `definition`, `documentHighlight` | `documentHighlight` |
 | [language/methods/rebind_references](fixtures/language/methods/rebind_references.cr) | `definition`, `references` | `references` |
@@ -358,6 +362,7 @@ Search for a marker name such as `rename` or `signatureHelp.activeParameter`. Ea
 | [language/methods/union_dispatch](fixtures/language/methods/union_dispatch.cr) | `definition`, `hover.type` | `hover.type` |
 | [language/methods/virtual_metaclass](fixtures/language/methods/virtual_metaclass.cr) | `completion.includes`, `definition`, `hover.type`, `prepareTypeHierarchy`, `subtypes`, `supertypes`, `workspaceSymbol.location` |  |
 | [language/methods/visibility](fixtures/language/methods/visibility.cr) | `completion.excludes`, `completion.includes`, `definition`, `hover.type` |  |
+| [language/methods/yielded_types](fixtures/language/methods/yielded_types.cr) | `completion.includes`, `definition`, `hover.type`, `typeDefinition` |  |
 | [language/primitives/assembly](fixtures/language/primitives/assembly.cr) | `definition`, `hover.type` |  |
 | [language/primitives/layout](fixtures/language/primitives/layout.cr) | `hover.type` |  |
 | [language/primitives/operands](fixtures/language/primitives/operands.cr) | `definition`, `hover.type`, `references`, `rename`, `semanticTokensRange` |  |
