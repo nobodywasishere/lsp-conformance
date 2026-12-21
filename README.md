@@ -14,6 +14,7 @@ crystal run src/main.cr -- microlite lattice  # selected servers
 crystal run src/main.cr -- crystal            # compiler tools only
 crystal run src/main.cr -- --check crystal lattice # compare fixtures side by side
 crystal run src/main.cr -- --check            # skip the 32 timing rounds
+crystal run src/main.cr -- --behavior         # opening, replay and edit history
 crystal run src/main.cr -- --wire -v          # independent protocol shape checks
 crystal run src/main.cr -- --lifecycle        # in-memory edits, callbacks, progress and workspace events
 crystal run src/main.cr -- -v microlite       # workspace and assertion details
@@ -62,10 +63,47 @@ the assertions exercised by each example before and after an edit. See
 [comparing servers](COVERAGE.md#comparing-servers) for how to interpret
 optional features and incomplete programs.
 
+## Startup and consistency
+
+Run this separately from the functional score and timing rounds.
+
+```sh
+crystal run src/main.cr -- --behavior microlite lattice
+crystal run src/main.cr -- --behavior --replay-delay 5000
+```
+
+* Compare `opening/` with `replay/` for the same query. The client sends
+  up to eight independent requests together just after opening the files.
+  Each time measures milliseconds from the start of the group until the
+  client observes that reply, including any queueing. The group shares a
+  ten-second deadline.
+* Compare `edited/` (unsaved changes) with `fresh/` (identical edited text
+  on disk in a new workspace and process). An `edited-only-miss` in
+  `history/` flags a possible stale answer. `fresh-only-miss` flags the
+  reverse. `both-missed` means neither answer met the expectation.
+  The comparison requires a passing replay, settled waits and two
+  assessable answers. Otherwise it is `unobserved`. Check `undo/` separately.
+* `navigation/` checks cursor positions and follows a correct definition
+  back to its references. `equivalent/` compares three spellings of a
+  nilable call. Consistency requires each answer to meet its expectation.
+  Identical failures count as `all-missed`.
+* After a valid rename, the client applies the returned edits in memory
+  and checks definition, references and hover on the longer name. It also
+  repeats those queries after inserting a comment, even if rename failed.
+
+`--replay-delay` sets the minimum wait in milliseconds before replay,
+edited, undo and fresh queries (default 3000). The client allows up to
+ten additional seconds for outstanding work reported through LSP progress.
+`settled` means the wait elapsed with no known work pending. Servers can
+index silently. A `progress-timeout` still leaves the individual results
+visible. Use the same delay when comparing runs.
+
 ## Reproducing a functional baseline
 
 [Baseline v1](baselines/v1.md) records individual observations for the five
-configured language servers.
+configured language servers. Use the runner revision linked there to
+repeat that snapshot. The current suite includes additional fixtures,
+so its totals have different denominators.
 
 From a clean checkout with every executable
 on `PATH`, keep build products and exports outside the checkout.

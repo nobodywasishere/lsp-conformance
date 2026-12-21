@@ -108,6 +108,31 @@ Crystal only specializes reachable code, so call methods containing probes.
 No executable is linked or run. Crystal macros can execute during compilation;
 use trusted fixtures. The compiler check does not verify navigation labels.
 
+Several examples combine language features that affect the same answer.
+[Rescue bindings](fixtures/language/flow/rescue_bindings.cr) and
+[sibling scopes](fixtures/language/flow/sibling_scopes.cr) test which
+declaration owns a use. [Lazy fields](fixtures/language/flow/lazy_fields.cr)
+and [loop guards](fixtures/language/flow/loop_guards.cr) test narrowing.
+[Proc members](fixtures/language/methods/proc_members.cr),
+[typed yields](fixtures/language/methods/yielded_types.cr),
+[nested callbacks](fixtures/language/methods/nested_callbacks.cr) and
+[chains](fixtures/language/methods/chained_calls.cr) carry types across calls.
+[Generic fields](fixtures/language/types/generic_fields.cr),
+[qualified returns](fixtures/language/types/qualified_returns.cr) and
+[abstract dispatch](fixtures/language/types/abstract_dispatch.cr) probe
+concrete receiver types at call sites.
+
+Seven library projects exercise discovery without executable targets.
+They cover a [directory and shard with different names](fixtures/projects/library_named_differently),
+[nested requires](fixtures/projects/library_nested_requires),
+[reopened classes](fixtures/projects/library_reopenings),
+[transitive dependencies](fixtures/projects/library_indirect_dependency),
+[spec callers](fixtures/projects/library_with_specs),
+[multiple consumers](fixtures/projects/library_multiple_consumers) and
+[two plausible entrypoints](fixtures/projects/library_ambiguous_entrypoints).
+The last checks navigation from both files and workspace references across
+them. The suite leaves entrypoint selection to the server.
+
 For [specialized generics](fixtures/language/types/specializations.cr),
 [macro overloads](fixtures/language/macros/named_overloads.cr) and other
 language edits, the verifier compiles both versions and substitutes the
@@ -206,6 +231,13 @@ Four checks answer different questions:
   after a non-BMP character, and a [comment becoming arithmetic](fixtures/protocol/token_comment.cr).
   Both edits include undo. Full replacements and integer-array edits are
   judged by the decoded token kind at the cursor, independent of edit size.
+
+* [`--behavior`](README.md#startup-and-consistency) reports startup and
+  consistency separately from the score. It reuses the [six edit cases](fixtures/language/edits)
+  and [nilable calls](fixtures/language/methods/nilable_shorthand.cr).
+  The [navigation example](protocol/behavior.cr) checks the first, middle
+  and last characters of a local use, excludes an unrelated binding and
+  verifies follow-up queries after rename and a line shift.
 
 * `--lifecycle` exercises registration and unregistration for workspace
   folders, file operations, watched files and notebook synchronization.
