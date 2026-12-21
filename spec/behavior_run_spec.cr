@@ -40,6 +40,26 @@ describe BehaviorSession do
     end
   end
 
+  it "drains queued notifications and acknowledges progress even with zero delay" do
+    File.tempfile("queued-progress") do |log|
+      command = TestServer.command(log.path)
+      command.insert(1, "BEHAVIOR_TEST=progress-queued")
+      client = Client.new(command, Dir.current)
+      begin
+        session = BehaviorSession.new(client, Dir.current, {} of String => Document)
+        # Give the reader a queued notification ahead of the progress request.
+        sleep 50.milliseconds
+        session.settle(Time::Span.zero, 150.milliseconds).should eq("progress-timeout")
+        messages = File.read_lines(log.path).map { |line| JSON.parse(line) }
+        messages.find! { |msg| msg["id"]? == "work" }["result"].raw.should be_nil
+      ensure
+        client.close
+      end
+    ensure
+      log.delete
+    end
+  end
+
   it "gates queries and changes when the server does not accept open documents" do
     behavior("closed") do |run, messages|
       messages.compact_map(&.["method"]?.try(&.as_s)).should eq(%w[initialize initialized shutdown exit])

@@ -411,6 +411,28 @@ class Client
   rescue RequestTimeout
   end
 
+  # Poll without waiting for new input. The reader hands off one frame
+  # at a time, so let it offer the next buffered frame after each receive.
+  def drain_pending(deadline : Time::Instant) : Nil
+    loop do
+      Fiber.yield
+      if Time.instant >= deadline
+        raise RequestTimeout.new("Timeout: draining callbacks")
+      end
+
+      select
+      when msg = @messages.receive
+        if msg.is_a?(Exception)
+          raise msg
+        end
+
+        dispatch(msg, deadline)
+      else
+        return
+      end
+    end
+  end
+
   def publication(uri : String, version : Int32, limit : Time::Span) : JSON::Any
     deadline = Time.instant + limit
     loop do

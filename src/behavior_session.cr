@@ -30,6 +30,8 @@ class BehaviorSession
   def settle(delay : Time::Span, budget : Time::Span = 10.seconds) : String
     client.dispatch_pending(delay)
     deadline = Time.instant + budget
+    client.drain_pending(deadline)
+
     while @progress.pending?
       remaining = deadline - Time.instant
       if remaining <= Time::Span.zero
@@ -40,6 +42,8 @@ class BehaviorSession
     end
 
     "settled"
+  rescue Client::RequestTimeout
+    "progress-timeout"
   end
 
   def supports?(feature : String) : Bool

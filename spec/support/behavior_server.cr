@@ -16,6 +16,10 @@ module BehaviorServer
               referencesProvider: true, renameProvider: true}
       yield({id: id, result: {capabilities: caps}})
     when "initialized"
+      if mode == "progress-queued"
+        yield({method: "window/logMessage", params: {type: 3, message: "indexing"}})
+      end
+
       if mode.starts_with?("progress")
         yield({id: "work", method: "window/workDoneProgress/create", params: {token: "index"}})
         yield({method: "$/progress", params: {token: "index", value: {kind: "begin", title: "Loading", cancellable: true}}})
