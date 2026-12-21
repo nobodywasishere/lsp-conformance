@@ -232,6 +232,40 @@ class Client
     end
   end
 
+  # Each request is its own LSP frame. Keep one deadline for the group
+  # and record replies by request ID even when the server reorders them.
+  def pipeline(requests : Array(Tuple(String, JSON::Any)), limit : Time::Span = 10.seconds) : Array(Tuple(JSON::Any, Float64)?)
+    start = Time.instant
+    deadline = start + limit
+    pending = {} of Int32 => Int32
+    replies = Array(Tuple(JSON::Any, Float64)?).new(requests.size, nil)
+
+    requests.each_with_index do |(method, params), index|
+      @id += 1
+      pending[@id] = index
+      write({jsonrpc: "2.0", id: @id, method: method, params: params}, deadline, method)
+    end
+
+    until pending.empty?
+      message = begin
+        receive_message("pipeline", deadline)
+      rescue RequestTimeout
+        break
+      end
+
+      if dispatch(message, deadline)
+        next
+      end
+
+      id = message["id"]?.try(&.as_i?)
+      if id && (index = pending.delete(id))
+        replies[index] = {message, (Time.instant - start).total_milliseconds}
+      end
+    end
+
+    replies
+  end
+
   def diagnostic_chunks(method : String, params : JSON::Any, limit : Time::Span) : Array(JSON::Any)
     chunks = [] of JSON::Any
     previous = observer

@@ -2,6 +2,32 @@ require "spec"
 require "./support/server"
 
 describe Client do
+  it "correlates pipelined replies, including errors and intervening callbacks" do
+    with_client do |client|
+      requests = %w[test/defer test/release test/error].map { |method| {method, JSON.parse("{}")} }
+      replies = client.pipeline(requests).compact
+      replies.size.should eq(3)
+      replies[0][0]["result"].should eq("first")
+      replies[1][0]["result"].should eq("second")
+      replies[2][0]["error"]["code"].should eq(-32601)
+      replies[0][1].should be >= replies[1][1]
+      client.request("test/echo", {ok: 1})["ok"].should eq(1)
+    end
+  end
+
+  it "retains answers at the group deadline and ignores late replies in the next batch" do
+    with_client do |client|
+      client.initialize_server(Dir.current)
+      requests = %w[test/defer test/echo].map { |method| {method, JSON.parse("{}")} }
+      client.pipeline(requests.first(0)).should be_empty
+      replies = client.pipeline(requests, 200.milliseconds)
+      replies[0].should be_nil
+      replies.compact.first[0]["result"].as_h.should be_empty
+      client.pipeline([{"test/release", JSON.parse("{}")}])
+      client.pipeline(requests.last(1)).compact.first[0]["result"].as_h.should be_empty
+    end
+  end
+
   it "cancels the matching in-flight request and accepts subsequent responses" do
     with_client do |client|
       error = expect_raises(Client::ResponseError) do

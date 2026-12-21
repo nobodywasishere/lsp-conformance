@@ -14,6 +14,7 @@ module TestServer
   @@hover = "Int32"
   @@pending : String?
   @@cancel_id : JSON::Any?
+  @@deferred : JSON::Any?
 
   def self.command(log : String? = nil) : Array(String)
     binary = Process.executable_path || raise "Missing spec executable"
@@ -171,8 +172,6 @@ module TestServer
     end
 
     case message["method"]
-    when "test/cancellable"
-      @@cancel_id = id
     when "textDocument/diagnostic"
       range = {start: {line: 1, character: 5}, end: {line: 1, character: 12}}
       item = {range: range, message: "Unknown local", data: {ticket: 42}}
@@ -199,6 +198,21 @@ module TestServer
       send_frame({id: id, result: [] of String})
     when "textDocument/definition"
       send_frame({id: id, result: {uri: "missing-range"}})
+    else
+      test_method(message["method"], id)
+    end
+  end
+
+  private def self.test_method(method, id)
+    case method
+    when "test/defer"
+      @@deferred = id
+    when "test/release"
+      send_frame({id: "callback", method: "test/unsupported"})
+      send_frame({id: id, result: "second"})
+      send_frame({id: @@deferred, result: "first"})
+    when "test/cancellable"
+      @@cancel_id = id
     else
       unknown_method(id)
     end
