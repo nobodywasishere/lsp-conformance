@@ -95,5 +95,9 @@ class BehaviorSession
         yield name, "timeout", nil
       end
     end
+
+    if client.process.input.closed?
+      raise Client::RequestTimeout.new("Callback write timed out and closed the server input")
+    end
   end
 end

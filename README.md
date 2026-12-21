@@ -76,7 +76,10 @@ crystal run src/main.cr -- --behavior --replay-delay 5000
   up to eight independent requests together just after opening the files.
   Each time measures milliseconds from the start of the group until the
   client observes that reply, including any queueing. The group shares a
-  ten-second deadline.
+  ten-second deadline. If a callback exhausts that deadline, completed
+  replies keep their timings and outstanding queries show `timeout`.
+  A blocked write can close the pipe. In that case the runner prints
+  the partial results and reports a failed session.
 * Compare `edited/` (unsaved changes) with `fresh/` (identical edited text
   on disk in a new workspace and process). An `edited-only-miss` in
   `history/` flags a possible stale answer. `fresh-only-miss` flags the

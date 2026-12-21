@@ -16,18 +16,7 @@ module BehaviorServer
               referencesProvider: true, renameProvider: true}
       yield({id: id, result: {capabilities: caps}})
     when "initialized"
-      if mode == "progress-queued"
-        yield({method: "window/logMessage", params: {type: 3, message: "indexing"}})
-      end
-
-      if mode.starts_with?("progress")
-        yield({id: "work", method: "window/workDoneProgress/create", params: {token: "index"}})
-        yield({method: "$/progress", params: {token: "index", value: {kind: "begin", title: "Loading", cancellable: true}}})
-        if mode == "progress-end"
-          sleep 100.milliseconds
-          yield({method: "$/progress", params: {token: "index", value: {kind: "end"}}})
-        end
-      end
+      progress(mode) { |event| yield event }
     when "shutdown"
       yield({id: id, result: nil})
     when "textDocument/didOpen"
@@ -36,8 +25,28 @@ module BehaviorServer
       change(uri.as(String), message["params"]["contentChanges"][0])
     when "textDocument/hover"
       yield({id: id, result: hover(uri.as(String), mode)})
+      if mode == "blocked-callback"
+        # Echoing this ID fills the pipe while the server stops reading.
+        yield({id: "x" * 500_000, method: "test/unsupported"})
+        sleep 15.seconds
+      end
     when "textDocument/definition", "textDocument/references", "textDocument/rename"
       yield({id: id, result: navigation(uri.as(String), message, mode)})
+    end
+  end
+
+  private def self.progress(mode : String, &) : Nil
+    if mode == "progress-queued"
+      yield({method: "window/logMessage", params: {type: 3, message: "indexing"}})
+    end
+
+    if mode.starts_with?("progress")
+      yield({id: "work", method: "window/workDoneProgress/create", params: {token: "index"}})
+      yield({method: "$/progress", params: {token: "index", value: {kind: "begin", title: "Loading", cancellable: true}}})
+      if mode == "progress-end"
+        sleep 100.milliseconds
+        yield({method: "$/progress", params: {token: "index", value: {kind: "end"}}})
+      end
     end
   end
 

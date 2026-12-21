@@ -28,6 +28,19 @@ describe Client do
     end
   end
 
+  it "keeps replies when a callback exhausts the deadline before writing" do
+    with_client do |client|
+      client.initialize_server(Dir.current)
+      client.observer = ->(_method : String, _params : JSON::Any) : Nil { sleep 250.milliseconds }
+      requests = %w[test/echo test/defer test/release].map { |method| {method, JSON.parse("{}")} }
+      replies = client.pipeline(requests, 150.milliseconds)
+      replies.compact.first[0]["result"].as_h.should be_empty
+      replies.skip(1).should eq([nil, nil])
+      client.process.input.closed?.should be_false
+      client.request("test/echo", {ok: 1})["ok"].should eq(1)
+    end
+  end
+
   it "cancels the matching in-flight request and accepts subsequent responses" do
     with_client do |client|
       error = expect_raises(Client::ResponseError) do

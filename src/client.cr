@@ -251,14 +251,15 @@ class Client
     end
 
     until pending.empty?
-      message = begin
-        receive_message("pipeline", deadline)
+      begin
+        message = receive_message("pipeline", deadline)
+        if dispatch(message, deadline)
+          next
+        end
       rescue RequestTimeout
+        # Writing a callback response shares the group's deadline.
+        # Keep completed slots even if the write retired the pipe.
         break
-      end
-
-      if dispatch(message, deadline)
-        next
       end
 
       id = message["id"]?.try(&.as_i?)
@@ -470,8 +471,10 @@ class Client
   end
 
   def close : Nil
-    request("shutdown", nil, 1.second)
-    notify("exit", nil, 1.second)
+    unless process.input.closed?
+      request("shutdown", nil, 1.second)
+      notify("exit", nil, 1.second)
+    end
   rescue
     # The server may already have exited.
   ensure

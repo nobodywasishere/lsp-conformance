@@ -262,10 +262,13 @@ class BehaviorRun
   def self.run(name : String, command : Array(String), logs : Bool, delay : Time::Span, output : IO = STDOUT) : Nil
     log = logs ? ServerLog.new(name, STDERR) : nil
     run = new(command, delay, log)
-    run.exercise
-    run.results.each do |key, status|
-      elapsed = run.timings[key]?
-      output.puts "#{name} #{key}: #{status}#{elapsed ? " #{elapsed.round(2)}ms" : ""}"
+    begin
+      run.exercise
+    ensure
+      run.results.each do |key, status|
+        elapsed = run.timings[key]?
+        output.puts "#{name} #{key}: #{status}#{elapsed ? " #{elapsed.round(2)}ms" : ""}"
+      end
     end
   ensure
     log.try(&.finish)

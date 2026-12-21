@@ -94,6 +94,20 @@ describe BehaviorSession do
 end
 
 describe BehaviorRun do
+  it "reports completed and timed out probes before retiring a blocked callback pipe" do
+    command = TestServer.command
+    command.insert(1, "BEHAVIOR_TEST=blocked-callback")
+    output = IO::Memory.new
+    expect_raises(Client::RequestTimeout) do
+      BehaviorRun.run("blocked", command, false, Time::Span.zero, output)
+    end
+
+    rows = output.to_s.lines
+    rows.size.should eq(8)
+    rows.first.should match(/opening\/block_return: wrong .*ms/)
+    rows.skip(1).all?(&.ends_with?(": timeout")).should be_true
+  end
+
   it "keeps opening misses separate from identical replay queries" do
     behavior("slow") do |run, messages|
       run.results["opening/specialization"].should eq("missing")
