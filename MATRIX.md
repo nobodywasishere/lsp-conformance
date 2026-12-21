@@ -155,9 +155,9 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/codeAction` | request | 2 | 0 |  |
 | `textDocument/codeLens` | request | 4 | 0 |  |
 | `textDocument/colorPresentation` | request | 3 | 0 |  |
-| `textDocument/completion` | request | 51 | 1 |  |
+| `textDocument/completion` | request | 54 | 1 |  |
 | `textDocument/declaration` | request | 2 | 0 |  |
-| `textDocument/definition` | request | 212 | 3 |  |
+| `textDocument/definition` | request | 224 | 3 |  |
 | `textDocument/diagnostic` | request | 18 | 13 |  |
 | `textDocument/didChange` | notification | 0 | 0 | Edit and undo |
 | `textDocument/didClose` | notification | 0 | 0 | Session only |
@@ -169,7 +169,7 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/documentSymbol` | request | 9 | 2 |  |
 | `textDocument/foldingRange` | request | 3 | 0 |  |
 | `textDocument/formatting` | request | 3 | 0 |  |
-| `textDocument/hover` | request | 376 | 18 |  |
+| `textDocument/hover` | request | 386 | 25 |  |
 | `textDocument/implementation` | request | 6 | 0 |  |
 | `textDocument/inlayHint` | request | 6 | 0 |  |
 | `textDocument/inlineCompletion` | request | 3 | 0 |  |
@@ -183,7 +183,7 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/publishDiagnostics` | notification | 2 | 2 |  |
 | `textDocument/rangeFormatting` | request | 3 | 0 |  |
 | `textDocument/rangesFormatting` | request | 2 | 0 |  |
-| `textDocument/references` | request | 39 | 1 |  |
+| `textDocument/references` | request | 40 | 1 |  |
 | `textDocument/rename` | request | 32 | 1 |  |
 | `textDocument/selectionRange` | request | 2 | 0 |  |
 | `textDocument/semanticTokens/full` | request | 5 | 0 |  |
@@ -277,6 +277,12 @@ Search for a marker name such as `rename` or `signatureHelp.activeParameter`. Ea
 | [language/bindings/functions](fixtures/language/bindings/functions.cr) | `definition`, `hover.type` |  |
 | [language/bindings/layout](fixtures/language/bindings/layout.cr) | `definition`, `hover.type` |  |
 | [language/bindings/variadic](fixtures/language/bindings/variadic.cr) | `hover.type` |  |
+| [language/edits/block_return](fixtures/language/edits/block_return.cr) | `definition`, `hover.type` | `hover.type` |
+| [language/edits/field_initializer](fixtures/language/edits/field_initializer.cr) | `completion.includes`, `definition`, `hover.type` | `hover.type` |
+| [language/edits/insert_local](fixtures/language/edits/insert_local.cr) | `definition`, `hover.type` | `hover.type` |
+| [language/edits/nilable_receiver](fixtures/language/edits/nilable_receiver.cr) | `completion.includes`, `definition`, `hover.type` | `hover.type` |
+| [language/edits/sibling_local](fixtures/language/edits/sibling_local.cr) | `definition`, `hover.type`, `references` | `hover.type` |
+| [language/edits/specialization](fixtures/language/edits/specialization.cr) | `completion.includes`, `definition`, `hover.type` | `hover.type` |
 | [language/flow/assignments](fixtures/language/flow/assignments.cr) | `hover.type` |  |
 | [language/flow/block_exits](fixtures/language/flow/block_exits.cr) | `hover.type` |  |
 | [language/flow/case](fixtures/language/flow/case.cr) | `hover.type` |  |
@@ -479,5 +485,6 @@ Search for a marker name such as `rename` or `signatureHelp.activeParameter`. Ea
 | [recovery/generic](fixtures/recovery/generic.cr) | `documentSymbol.includes` | `documentSymbol.includes` |
 | [recovery/interpolation](fixtures/recovery/interpolation.cr) | `semanticTokensDelta` | `semanticTokensDelta` |
 | [recovery/macro](fixtures/recovery/macro.cr) | `outgoingCalls` | `outgoingCalls` |
+| [recovery/method_body](fixtures/recovery/method_body.cr) | `definition`, `hover.type` | `hover.type` |
 | [recovery/string](fixtures/recovery/string.cr) | `signatureHelp.includes` | `signatureHelp.includes` |
 | [uncalled](fixtures/uncalled.cr) | `definition`, `hover.type` |  |
