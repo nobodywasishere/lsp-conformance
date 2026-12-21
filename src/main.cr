@@ -1,3 +1,4 @@
+require "./behavior_run"
 require "./runner"
 require "./wire_examples"
 require "./wire_run"
@@ -12,6 +13,8 @@ check_only = false
 server_logs = false
 wire = false
 lifecycle = false
+behavior = false
+replay_delay = nil
 
 OptionParser.parse do |options|
   options.banner = "Usage: lsp-conformance [options] [server ...]"
@@ -21,6 +24,16 @@ OptionParser.parse do |options|
   options.on("--check", "Run baseline and semantic checks without timing rounds") { check_only = true }
   options.on("--tree-rss", "Include child processes in sampled RSS") { tree_rss = true }
   options.on("--json PATH", "Export LSP --check results to a new JSON file") { |path| json_path = path }
+  options.on("--behavior", "Compare opening, replay, navigation, edits and fresh sessions") { behavior = true }
+  options.on("--replay-delay MS", "Wait before behavior replays (default 3000 ms)") do |value|
+    ms = value.to_i?
+    unless ms && ms >= 0
+      abort "Expected a nonnegative replay delay in milliseconds"
+    end
+
+    replay_delay = ms.milliseconds
+  end
+
   options.on("--wire", "Probe LSP response shapes separately from semantic scores") { wire = true }
   options.on("--lifecycle", "Exercise registrations and workspace lifecycle events") { lifecycle = true }
   options.on("--server-logs", "Show server stderr prefixed by server name") { server_logs = true }
@@ -31,6 +44,14 @@ OptionParser.parse do |options|
   end
 
   options.invalid_option { |flag| abort "Unknown option: #{flag}" }
+end
+
+if replay_delay && !behavior
+  abort "--replay-delay requires --behavior"
+end
+
+if behavior && (wire || lifecycle || check_only || validate || tree_rss || json_path || ARGV.includes?("crystal"))
+  abort "--behavior runs independently with language servers only"
 end
 
 if path = json_path
@@ -47,6 +68,7 @@ end
 
 begin
   LifecycleFixture.validate
+  behavior_files = BehaviorRun.fixtures
   RefreshRun.validate
   ContentRun.sources
   ConfigurationRun.documents(Dir.current)
@@ -60,6 +82,7 @@ if projects.empty?
 end
 
 if validate
+  puts "#{behavior_files.size} behavior sources validated"
   examples = WireExamples.new
   puts "#{examples.model.methods.size} LSP wire examples validated"
   puts "#{LifecycleFixture::SOURCES.size} lifecycle sources validated"
@@ -122,9 +145,12 @@ names.each do |name|
 
   command = [File.expand_path(executable)] + command.skip(1)
 
-  if wire || lifecycle
+  if wire || lifecycle || behavior
     begin
-      if lifecycle
+      if behavior
+        delay = replay_delay
+        BehaviorRun.run(name, command, server_logs, delay || 3.seconds)
+      elsif lifecycle
         LifecycleRun.run(name, command, server_logs)
       else
         WireRun.run(name, command, verbose, server_logs)
@@ -144,7 +170,7 @@ names.each do |name|
   end
 end
 
-if wire || lifecycle
+if wire || lifecycle || behavior
   exit(failed ? 1 : 0)
 end
 

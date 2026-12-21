@@ -1,6 +1,7 @@
 require "json"
 require "../../src/client"
 require "./lifecycle_server"
+require "./behavior_server"
 require "./item_server"
 require "./semantic_server"
 require "./workspace_diagnostic_server"
@@ -65,7 +66,9 @@ module TestServer
   end
 
   private def self.specialized?(message)
-    if ENV["LIFECYCLE_TEST"]?.try(&.starts_with?("refresh-"))
+    if mode = ENV["BEHAVIOR_TEST"]?
+      BehaviorServer.receive(message, mode) { |reply| send_frame(reply) }
+    elsif ENV["LIFECYCLE_TEST"]?.try(&.starts_with?("refresh-"))
       RefreshServer.receive(message) { |reply| send_frame(reply) }
     elsif ENV.has_key?("LIFECYCLE_TEST")
       LifecycleServer.receive(message) { |reply| send_frame(reply) }

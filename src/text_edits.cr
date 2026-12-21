@@ -144,6 +144,14 @@ module TextEdits
     check.rename_options.any? { |option| expected(documents, option) == actual } ? "pass" : "wrong"
   end
 
+  # Only apply a verified single-document rename to an in-memory snapshot.
+  def self.renamed_text(result : JSON::Any, doc : Document) : String?
+    groups = collect(result, [doc])
+    if groups && groups.keys == [doc.uri]
+      apply(doc.current_text, groups[doc.uri])
+    end
+  end
+
   private def self.collect(result, documents)
     groups = {} of String => Array(JSON::Any)
 
