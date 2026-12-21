@@ -16,6 +16,30 @@ private def behavior(mode : String, &)
 end
 
 describe BehaviorSession do
+  it "waits for progress without cancelling it and bounds unfinished work" do
+    %w[progress-end progress-stalled].each do |mode|
+      File.tempfile("observed") do |log|
+        command = TestServer.command(log.path)
+        command.insert(1, "BEHAVIOR_TEST=#{mode}")
+        client = Client.new(command, Dir.current)
+        begin
+          session = BehaviorSession.new(client, Dir.current, {} of String => Document)
+          expected = mode == "progress-end" ? "settled" : "progress-timeout"
+          session.settle(50.milliseconds, 300.milliseconds).should eq(expected)
+        ensure
+          client.close
+        end
+
+        messages = File.read_lines(log.path).map { |line| JSON.parse(line) }
+        messages.first["params"]["capabilities"]["window"]["workDoneProgress"].as_bool.should be_true
+        messages.find! { |msg| msg["id"]? == "work" }["result"].raw.should be_nil
+        messages.none? { |msg| msg["method"]? == WorkProgress::CANCEL }.should be_true
+      ensure
+        log.delete
+      end
+    end
+  end
+
   it "gates queries and changes when the server does not accept open documents" do
     behavior("closed") do |run, messages|
       messages.compact_map(&.["method"]?.try(&.as_s)).should eq(%w[initialize initialized shutdown exit])

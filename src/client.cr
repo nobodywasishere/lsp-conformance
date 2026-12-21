@@ -36,6 +36,7 @@ class Client
   getter process : Process
   property observer : Proc(String, JSON::Any, Nil)?
   property registrations : Registrations?
+  property observed_progress : WorkProgress?
   getter workspace_folders = [] of NamedTuple(uri: String, name: String)
   getter folder_queries = 0
 
@@ -126,6 +127,9 @@ class Client
       caps.as_h["notebookDocument"] = JSON.parse({synchronization: {dynamicRegistration: true}}.to_json)
       response = request("initialize", expanded)
       registry.capabilities = response["capabilities"]
+    elsif observed_progress
+      capabilities = params[:capabilities].merge(window: {workDoneProgress: true})
+      response = request("initialize", params.merge(capabilities: capabilities))
     else
       response = request("initialize", params)
     end
@@ -319,7 +323,9 @@ class Client
     if id = msg["id"]?
       callback(id, incoming.as_s, params)
     elsif incoming == "$/progress"
-      if token = registrations.try(&.progress.receive(params))
+      if progress = observed_progress
+        progress.receive(params, cancel: false)
+      elsif token = registrations.try(&.progress.receive(params))
         notify(WorkProgress::CANCEL, {token: token})
       end
     elsif incoming == "textDocument/publishDiagnostics"
@@ -332,6 +338,15 @@ class Client
   end
 
   private def callback(id, method, params)
+    if method == WorkProgress::CREATE && (progress = observed_progress || registrations.try(&.progress))
+      if progress.create(params)
+        write({jsonrpc: "2.0", id: id, result: nil})
+      else
+        write({jsonrpc: "2.0", id: id, error: {code: -32602, message: "Invalid or reused progress token"}})
+      end
+      return
+    end
+
     registry = registrations
     unless registry
       unsupported_callback(id)
@@ -339,12 +354,6 @@ class Client
     end
 
     case method
-    when WorkProgress::CREATE
-      if registry.progress.create(params)
-        write({jsonrpc: "2.0", id: id, result: nil})
-      else
-        write({jsonrpc: "2.0", id: id, error: {code: -32602, message: "Invalid or reused progress token"}})
-      end
     when WorkspaceSettings::REQUEST
       configuration_callback(id, registry.settings, params)
     when "#{Registrations::CONTENT}/refresh"

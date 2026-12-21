@@ -45,7 +45,7 @@ class BehaviorRun
     session(fresh: false) do |live|
       initial = opening(live)
       measure_group(live, "opening", initial)
-      live.client.dispatch_pending(@delay)
+      results["wait/replay"] = live.settle(@delay)
       measure_group(live, "replay", initial)
       navigation(live)
       equivalent_forms(live)
@@ -63,7 +63,7 @@ class BehaviorRun
     end
 
     session(fresh: true) do |fresh|
-      fresh.client.dispatch_pending(@delay)
+      results["wait/fresh"] = fresh.settle(@delay)
       measure_group(fresh, "fresh", edits(fresh, true))
     end
     compare_history
@@ -136,16 +136,18 @@ class BehaviorRun
       session.client.notify("textDocument/didChange", doc.semantic_change(session.sync == 2, restore))
     end
 
-    session.client.dispatch_pending(@delay)
-    measure_group(session, restore ? "undo" : "edited", edits(session, !restore))
+    phase = restore ? "undo" : "edited"
+    results["wait/#{phase}"] = session.settle(@delay)
+    measure_group(session, phase, edits(session, !restore))
   end
 
   private def compare_history
+    settled = %w[replay edited fresh].all? { |phase| results["wait/#{phase}"] == "settled" }
     @edit_files.each do |file|
       key = edit_name(file)
       edited = results["edited/#{key}"]
       fresh = results["fresh/#{key}"]
-      results["history/#{key}"] = if results["replay/#{key}"] != "pass" || !edited.in?("pass", "wrong", "missing") || !fresh.in?("pass", "wrong", "missing")
+      results["history/#{key}"] = if !settled || results["replay/#{key}"] != "pass" || !edited.in?("pass", "wrong", "missing") || !fresh.in?("pass", "wrong", "missing")
                                     "unobserved"
                                   elsif edited == "pass" && fresh == "pass"
                                     "pass"

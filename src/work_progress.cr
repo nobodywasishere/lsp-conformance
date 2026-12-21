@@ -38,7 +38,7 @@ class WorkProgress
   end
 
   # Return a token only at the point where the client should send cancel.
-  def receive(params : JSON::Any) : JSON::Any?
+  def receive(params : JSON::Any, *, cancel : Bool = true) : JSON::Any?
     fields = params.as_h? || return
     token = fields["token"]? || JSON::Any.new(nil)
     value = fields["value"]? || JSON::Any.new(nil)
@@ -55,7 +55,7 @@ class WorkProgress
     case kind
     when "begin"
       @started << token
-      if value["cancellable"]? == true
+      if cancel && value["cancellable"]? == true
         @cancelled << token
         return token
       end

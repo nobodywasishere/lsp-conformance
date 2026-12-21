@@ -8,8 +8,10 @@ class BehaviorSession
   getter client : Client
 
   @caps : JSON::Any
+  @progress = WorkProgress.new(WireModel.new)
 
   def initialize(@client : Client, root : String, @documents : Hash(String, Document)) : Nil
+    client.observed_progress = @progress
     @caps = client.initialize_server(root)
     options = @caps["textDocumentSync"]?
     @sync = options.try(&.as_i?) || options.try(&.as_h?).try(&.["change"]?).try(&.as_i?) || 0
@@ -21,6 +23,23 @@ class BehaviorSession
         client.notify("textDocument/didOpen", {textDocument: item})
       end
     end
+  end
+
+  # Indexing has no standard completion signal. Give every server the
+  # same quiet period, then allow in-flight work a bounded extension.
+  def settle(delay : Time::Span, budget : Time::Span = 10.seconds) : String
+    client.dispatch_pending(delay)
+    deadline = Time.instant + budget
+    while @progress.pending?
+      remaining = deadline - Time.instant
+      if remaining <= Time::Span.zero
+        return "progress-timeout"
+      end
+
+      client.dispatch_pending(Math.min(50.milliseconds, remaining))
+    end
+
+    "settled"
   end
 
   def supports?(feature : String) : Bool

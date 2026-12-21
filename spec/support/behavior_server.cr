@@ -15,6 +15,15 @@ module BehaviorServer
       caps = {textDocumentSync: sync, hoverProvider: true, definitionProvider: true,
               referencesProvider: true, renameProvider: true}
       yield({id: id, result: {capabilities: caps}})
+    when "initialized"
+      if mode.starts_with?("progress")
+        yield({id: "work", method: "window/workDoneProgress/create", params: {token: "index"}})
+        yield({method: "$/progress", params: {token: "index", value: {kind: "begin", title: "Loading", cancellable: true}}})
+        if mode == "progress-end"
+          sleep 100.milliseconds
+          yield({method: "$/progress", params: {token: "index", value: {kind: "end"}}})
+        end
+      end
     when "shutdown"
       yield({id: id, result: nil})
     when "textDocument/didOpen"
