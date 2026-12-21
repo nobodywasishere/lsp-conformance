@@ -573,3 +573,20 @@ indicates unavailable data.
 
 These small fixtures are smoke tests. Timings depend on caching, machine load
 and the features each server supports.
+
+## Acknowledgements
+
+Thanks to [Olle Marmenlind](https://github.com/marmenlind) for
+[marmennill-lsp-bench](https://github.com/marmenlind/marmennill-lsp-bench).
+His [benchmark runner](https://github.com/marmenlind/marmennill-lsp-bench/blob/b8bf7b40961a9c6e40eec440c594de98b490a8e1/benchmarks/run_benchmarks.py#L105-L155)
+inspired the pipelined opening queries and the comparison with later
+answers in [`--behavior`](#startup-and-consistency). His
+[LSP Audit checks](https://github.com/marmenlind/marmennill-lsp-bench/blob/b8bf7b40961a9c6e40eec440c594de98b490a8e1/lsp_audit/metamorphic.py)
+informed the definition-to-references round trip, cursor stability and
+line-shift checks in that mode.
+
+Replaying his [v1 probes](https://github.com/marmenlind/marmennill-lsp-bench/tree/b8bf7b40961a9c6e40eec440c594de98b490a8e1/benchmarks/probes)
+on LavinMQ, Kemal and crystal-db motivated new fixtures for rescue bindings,
+typed Proc calls, nilable receivers and lazy fields. The crystal-db run
+also inspired the [library discovery example](fixtures/projects/library_named_differently)
+where the checkout directory and shard have different names.
