@@ -7,8 +7,8 @@ ticket = service.issue
 #                ^ completion.includes: issue
 code = ticket.code
 #      ^ typeDefinition: ticket
-# @0 definition: code
-# @0 completion.includes: code
+#             ^ definition: code
+#             ^ completion.includes: code
 p code
 # ^ hover.type: Int32
 # ^ after.hover.type: Bool
