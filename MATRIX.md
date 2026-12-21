@@ -155,21 +155,21 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/codeAction` | request | 2 | 0 |  |
 | `textDocument/codeLens` | request | 4 | 0 |  |
 | `textDocument/colorPresentation` | request | 3 | 0 |  |
-| `textDocument/completion` | request | 29 | 1 |  |
+| `textDocument/completion` | request | 31 | 1 |  |
 | `textDocument/declaration` | request | 2 | 0 |  |
-| `textDocument/definition` | request | 137 | 3 |  |
+| `textDocument/definition` | request | 150 | 3 |  |
 | `textDocument/diagnostic` | request | 18 | 13 |  |
 | `textDocument/didChange` | notification | 0 | 0 | Edit and undo |
 | `textDocument/didClose` | notification | 0 | 0 | Session only |
 | `textDocument/didOpen` | notification | 0 | 0 | Session only |
 | `textDocument/didSave` | notification | 0 | 0 | Save notification only |
 | `textDocument/documentColor` | request | 4 | 1 |  |
-| `textDocument/documentHighlight` | request | 6 | 1 |  |
+| `textDocument/documentHighlight` | request | 9 | 1 |  |
 | `textDocument/documentLink` | request | 3 | 1 |  |
 | `textDocument/documentSymbol` | request | 9 | 2 |  |
 | `textDocument/foldingRange` | request | 3 | 0 |  |
 | `textDocument/formatting` | request | 3 | 0 |  |
-| `textDocument/hover` | request | 338 | 16 |  |
+| `textDocument/hover` | request | 348 | 16 |  |
 | `textDocument/implementation` | request | 4 | 0 |  |
 | `textDocument/inlayHint` | request | 3 | 0 |  |
 | `textDocument/inlineCompletion` | request | 3 | 0 |  |
@@ -183,14 +183,14 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/publishDiagnostics` | notification | 2 | 2 |  |
 | `textDocument/rangeFormatting` | request | 3 | 0 |  |
 | `textDocument/rangesFormatting` | request | 2 | 0 |  |
-| `textDocument/references` | request | 26 | 1 |  |
-| `textDocument/rename` | request | 24 | 1 |  |
+| `textDocument/references` | request | 30 | 1 |  |
+| `textDocument/rename` | request | 27 | 1 |  |
 | `textDocument/selectionRange` | request | 2 | 0 |  |
 | `textDocument/semanticTokens/full` | request | 5 | 0 |  |
 | `textDocument/semanticTokens/full/delta` | request | 5 | 4 |  |
 | `textDocument/semanticTokens/range` | request | 4 | 0 |  |
 | `textDocument/signatureHelp` | request | 14 | 2 |  |
-| `textDocument/typeDefinition` | request | 8 | 1 |  |
+| `textDocument/typeDefinition` | request | 9 | 1 |  |
 | `textDocument/willSave` | notification | 0 | 0 | Save notification only |
 | `textDocument/willSaveWaitUntil` | request | 3 | 0 |  |
 | `typeHierarchy/subtypes` | request | 4 | 0 |  |
@@ -288,11 +288,15 @@ Search for a marker name such as `rename` or `signatureHelp.activeParameter`. Ea
 | [language/flow/field_guards](fixtures/language/flow/field_guards.cr) | `completion.includes`, `definition`, `hover.type`, `references` |  |
 | [language/flow/guards](fixtures/language/flow/guards.cr) | `hover.type` |  |
 | [language/flow/inline_narrowing](fixtures/language/flow/inline_narrowing.cr) | `inlineCompletion`, `inlineValue` |  |
+| [language/flow/lazy_fields](fixtures/language/flow/lazy_fields.cr) | `completion.includes`, `definition`, `hover.type`, `typeDefinition` |  |
+| [language/flow/loop_guards](fixtures/language/flow/loop_guards.cr) | `definition`, `hover.type` |  |
 | [language/flow/loop_join](fixtures/language/flow/loop_join.cr) | `hover.type` |  |
 | [language/flow/loops](fixtures/language/flow/loops.cr) | `definition`, `hover.type` |  |
 | [language/flow/operators](fixtures/language/flow/operators.cr) | `hover.type` |  |
 | [language/flow/postfix](fixtures/language/flow/postfix.cr) | `hover.type` |  |
+| [language/flow/rescue_bindings](fixtures/language/flow/rescue_bindings.cr) | `definition`, `documentHighlight`, `hover.type`, `references`, `rename` |  |
 | [language/flow/rescue_scope](fixtures/language/flow/rescue_scope.cr) | `completion.includes`, `definition`, `hover.type`, `references`, `rename` |  |
+| [language/flow/sibling_scopes](fixtures/language/flow/sibling_scopes.cr) | `definition`, `definition.excludes`, `documentHighlight`, `hover.type`, `references`, `references.excludes`, `rename` |  |
 | [language/flow/tuple_patterns](fixtures/language/flow/tuple_patterns.cr) | `hover.type` |  |
 | [language/flow/until](fixtures/language/flow/until.cr) | `completion.includes`, `definition`, `foldingRange`, `hover.type`, `references` |  |
 | [language/literals/boundaries](fixtures/language/literals/boundaries.cr) | `hover.type` |  |
