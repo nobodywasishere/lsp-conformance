@@ -14,6 +14,6 @@ ticket = issue_pass(for: "Ada", days: 2)
 #                   ^ signatureHelp.includes: for
 #                               ^ definition: length
 #                               ^ signatureHelp.includes: days
-#                                     ^ signatureHelp.activeParameter: 1
+#                                     ^ signatureHelp.activeParameter: days
 p ticket
 # ^ hover.type: String

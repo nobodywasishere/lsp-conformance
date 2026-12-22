@@ -163,8 +163,8 @@ struct Check
         raise "Expected one label"
       end
     when "signatureHelp.activeParameter"
-      unless expected.matches?(/\A\d+\z/) && expected.to_i?
-        raise "Expected a zero-based parameter index"
+      unless expected.to_i?.try(&.>=(0)) || expected.matches?(/\A[a-z_]\w*\z/)
+        raise "Expected a parameter name or zero-based index"
       end
     when "signatureHelp.includes", "workspaceSymbol", "inlayHint.includes",
          "semanticTokens", "semanticTokensRange", "semanticTokensDelta",

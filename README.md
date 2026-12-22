@@ -229,7 +229,7 @@ declared after their uses. They replace numeric definition line numbers.
 | `prepareRename: use` | Exact identifier range, placeholder range or matching client default word |
 | `selectionRange: use` | Nested selection chain contains this identifier span |
 | `foldingRange: finish` | Fold starts on the cursor line and ends at the label; a closing `end` can remain visible |
-| `signatureHelp.activeParameter: 1` | Second parameter of the active signature (zero-based) |
+| `signatureHelp.activeParameter: points` | Declared name of the active parameter, wherever the server lists it. Use a zero-based index only for unnamed parameters |
 | `signatureHelp.includes: points` | Substring in the active signature's label |
 | `documentSymbol.includes: Invoice, total` | Names in a flat or hierarchical document outline |
 | `workspaceSymbol: Invoice` | Query `Invoice` returns an exact name match |

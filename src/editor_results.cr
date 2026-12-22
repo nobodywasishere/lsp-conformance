@@ -92,11 +92,41 @@ module EditorResults
     active_parameter(check, active, result)
   end
 
+  # The index refers to the server's own parameter list, which may omit
+  # or reorder parameters. Compare the parameter it selects by name.
   private def self.active_parameter(check, active, result)
-    parameter = active["activeParameter"]? || result["activeParameter"]?
-    count = active["parameters"]?.try(&.as_a.size) || 0
-    number = parameter ? parameter.as_i? : 0
-    status(number.nil? || count.zero?, number == check.expected.to_i && check.expected.to_i < count)
+    parameters = active["parameters"]?.try(&.as_a?)
+    number = (active["activeParameter"]? || result["activeParameter"]? || JSON::Any.new(0_i64)).as_i?
+
+    if parameters.nil? || parameters.empty? || number.nil?
+      return "missing"
+    end
+
+    # LSP selects the first parameter when the index is out of range.
+    index = number.in?(0...parameters.size) ? number : 0
+    if wanted = check.expected.to_i?
+      return index == wanted ? "pass" : "wrong"
+    end
+
+    label = parameter_label(active["label"].as_s, parameters[index]["label"])
+    parameter_names(label).includes?(check.expected) ? "pass" : "wrong"
+  end
+
+  # A label is either text or UTF-16 offsets into the signature.
+  private def self.parameter_label(signature, label)
+    if text = label.as_s?
+      return text
+    end
+
+    start, finish = label.as_a.map(&.as_i)
+    String.from_utf16(signature.to_utf16[start...finish])
+  end
+
+  # Both the external and the internal name identify a parameter. Names
+  # in its restriction or default value do not.
+  private def self.parameter_names(label)
+    declaration = label.partition(/\s*:|\s*=/).first
+    declaration.scan(/[\p{L}_][\p{L}\p{N}_]*/).map(&.[0])
   end
 
   private def self.point(json)

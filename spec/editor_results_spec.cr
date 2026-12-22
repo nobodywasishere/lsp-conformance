@@ -47,6 +47,26 @@ describe EditorResults do
     score("signatureHelp.activeParameter", "0", {signatures: [{label: "x()"}]}).should eq("missing")
   end
 
+  it "identifies the active parameter by name in any list the server chooses" do
+    signature = "issue(for visitor : String, *, days : Int32 = limit)"
+    omitted = {signatures: [{label: signature, parameters: [{label: "for visitor : String"}, {label: "days : Int32 = limit"}]}], activeParameter: 1}
+    separator = {signatures: [{label: signature, parameters: [{label: "for visitor"}, {label: "*"}, {label: "days"}]}], activeParameter: 2}
+    offsets = {signatures: [{label: signature, parameters: [{label: [6, 26]}, {label: [31, 51]}]}], activeParameter: 1}
+
+    [omitted, separator, offsets].each do |help|
+      score("signatureHelp.activeParameter", "days", help).should eq("pass")
+      score("signatureHelp.activeParameter", "visitor", help).should eq("wrong")
+      score("signatureHelp.activeParameter", "limit", help).should eq("wrong")
+    end
+
+    first = {signatures: [{label: signature, parameters: [{label: "for visitor : String"}]}], activeParameter: 9}
+    score("signatureHelp.activeParameter", "for", first).should eq("pass")
+    invalid = {signatures: [{label: signature, parameters: [{label: [90, 95]}]}]}
+    score("signatureHelp.activeParameter", "for", invalid).should eq("wrong")
+    none = {signatures: [{label: signature, parameters: [{label: "days"}], activeParameter: -1}]}
+    score("signatureHelp.activeParameter", "days", none).should eq("pass")
+  end
+
   it "checks identifier spans, nested selections and folds after a line shift" do
     range = {start: {line: 1, character: 2}, end: {line: 1, character: 4}}
     outer = {start: {line: 1, character: 0}, end: {line: 2, character: 3}}
