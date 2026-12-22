@@ -2,6 +2,7 @@ require "./client"
 require "./matcher"
 require "./semantic_edit"
 require "./freshness"
+require "./outcome"
 require "./quick_fixes"
 require "./workspace_diagnostics"
 require "./document_diagnostics"
@@ -132,10 +133,14 @@ class Suite
   # Waiting out the limit for every remaining marker would take hours.
   STALL_LIMIT = 3
 
+  # Give indexing this long to finish before settling on an answer.
+  SETTLE_LIMIT    = 2.seconds
+  SETTLE_INTERVAL = 100.milliseconds
+
   class Stalled < Exception
   end
 
-  getter outcomes = [] of NamedTuple(path: String, line: Int32, character: Int32, assertion: String, expected: String, status: String)
+  getter outcomes = [] of Outcome
   getter counts = Hash(String, Int32).new(0)
   getter features = Hash(String, Hash(String, Int32)).new { |hash, key| hash[key] = Hash(String, Int32).new(0) }
   getter warm = [] of Float64
@@ -155,7 +160,8 @@ class Suite
   @problems : DocumentProblems
 
   def initialize(@client : Client, @caps : JSON::Any, @docs : Array(Document),
-                 @shared_labels : Bool, @output : IO? = STDOUT, @limit : Time::Span = 10.seconds) : Nil
+                 @shared_labels : Bool, @output : IO? = STDOUT, @limit : Time::Span = 10.seconds,
+                 @settle : Time::Span = Time::Span.zero) : Nil
     @problems = DocumentProblems.new(@client, @caps, @pulls, Math.min(DocumentProblems::LIMIT, @limit))
   end
 
@@ -197,6 +203,7 @@ class Suite
     @baseline = true
     warm_up
     @baseline = false
+    settle
 
     unless check_only
       measure_warm_queries
@@ -355,11 +362,58 @@ class Suite
 
   private def add_outcome(doc, check, status, detail)
     @recorded << {doc.path, check}
-    outcomes << {path: doc.path, line: check.line, character: check.character, assertion: check.assertion, expected: check.expected, status: status}
+    outcomes << Outcome.new(doc.path, check, status)
     counts[status] += 1
     features[check.feature][status] += 1
     location = "#{doc.path}:#{check.line + 1}"
     @output.try &.puts "  #{location} #{check.assertion} → #{check.expected}: #{status}#{detail}"
+  end
+
+  # An early miss may only mean that analysis was still running. Ask
+  # again until the answers pass or time runs out. Then repeat every check
+  # that passed, so one lucky answer among many isn't enough.
+  private def settle
+    pairs = @docs.flat_map { |doc| doc.checks.map { |check| {doc, check} } }
+    open = pairs.compact_map do |doc, check|
+      outcome = outcomes.find! { |item| item.path == doc.path && item.check == check }
+      if outcome.status.in?("pass", "partial", "wrong", "missing") && !pushed?(check) && check.feature != "willSaveWaitUntil"
+        {doc, check, outcome}
+      end
+    end
+
+    pending = open.reject { |_, _, outcome| outcome.status == "pass" }
+    if pending.empty? || @settle.zero?
+      return
+    end
+
+    deadline = Time.instant + @settle
+    until pending.empty? || Time.instant >= deadline
+      sleep SETTLE_INTERVAL
+      pending.reject! { |doc, check, outcome| repeat(doc, check, outcome) == "pass" }
+    end
+
+    open.each do |doc, check, outcome|
+      if outcome.status == "pass"
+        repeat(doc, check, outcome)
+      end
+    end
+  end
+
+  private def repeat(doc, check, outcome)
+    status, _, _ = query(doc, check, Time.instant)
+    if status == outcome.status
+      return status
+    end
+
+    [counts, features[check.feature]].each do |totals|
+      totals[status] += 1
+      totals[outcome.status] -= 1
+      totals.reject! { |_, count| count.zero? }
+    end
+
+    outcome.status = status
+    @output.try &.puts "  #{doc.path}:#{check.line + 1} #{check.assertion} → #{check.expected}: settled on #{status}"
+    status
   end
 
   private def measure_warm_queries

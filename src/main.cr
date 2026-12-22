@@ -1,5 +1,6 @@
 require "./behavior_run"
 require "./runner"
+require "./sessions"
 require "./wire_examples"
 require "./wire_run"
 require "./lifecycle_run"
@@ -15,6 +16,7 @@ wire = false
 lifecycle = false
 behavior = false
 replay_delay = nil
+jobs = nil
 
 OptionParser.parse do |options|
   options.banner = "Usage: lsp-conformance [options] [server ...]"
@@ -22,6 +24,10 @@ OptionParser.parse do |options|
   options.on("-v", "--verbose", "Show each workspace, assertion and semantic edit") { verbose = true }
   options.on("--validate", "Validate fixtures without starting any servers") { validate = true }
   options.on("--check", "Run baseline and semantic checks without timing rounds") { check_only = true }
+  options.on("--jobs N", "Run this many --check sessions at once (default 4)") do |value|
+    jobs = value.to_i?.try { |count| count > 0 ? count : nil } || abort "Expected a positive number of jobs"
+  end
+
   options.on("--tree-rss", "Include child processes in sampled RSS") { tree_rss = true }
   options.on("--json PATH", "Export LSP --check results to a new JSON file") { |path| json_path = path }
   options.on("--behavior", "Compare opening, replay, navigation, edits and fresh sessions") { behavior = true }
@@ -52,6 +58,10 @@ end
 
 if behavior && (wire || lifecycle || check_only || validate || tree_rss || json_path || ARGV.includes?("crystal"))
   abort "--behavior runs independently with language servers only"
+end
+
+if jobs && !check_only
+  abort "--jobs requires --check. Concurrent sessions would distort timings."
 end
 
 if path = json_path
@@ -162,14 +172,9 @@ names.each do |name|
     next
   end
 
-  projects.each do |project|
-    failure = Runner.run(name, command, project, report, server_logs: server_logs ? STDERR : nil, export: export)
-    if failure
-      STDERR.puts "#{name} #{project.name}: #{failure}"
-      failed = true
-    end
-  rescue ex
-    STDERR.puts "#{name} #{project.name}: #{ex.message}"
+  sessions = Sessions.new(name, command, projects, report, server_logs ? STDERR : nil, export)
+  requested = jobs
+  unless sessions.run(check_only ? requested || 4 : 1)
     failed = true
   end
 end

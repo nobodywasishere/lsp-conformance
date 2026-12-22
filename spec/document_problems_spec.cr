@@ -27,7 +27,7 @@ describe DocumentProblems do
   it "reuses one publication for several checks on the same document" do
     checks = [Check.new(0, 0, "diagnostic", "error"), Check.new(0, 0, "diagnostic", "warning"), Check.new(1, 0, "diagnostic", "error")]
     suite = run_checks(PUSH, "file:///push.cr", checks)
-    suite.outcomes.map(&.[:status]).should eq(%w[pass wrong wrong])
+    suite.outcomes.map(&.status).should eq(%w[pass wrong wrong])
   end
 
   it "adds pushed problems that a pull report omits" do
@@ -51,7 +51,7 @@ describe DocumentProblems do
       docs = [Document.new("push.cr", "file:///push.cr", "42", [check]), Document.new("silent.cr", "file:///silent.cr", "42", [check, clean])]
       suite = Suite.new(client, JSON.parse(PUSH), docs, false, nil, 700.milliseconds)
       suite.run(check_only: true)
-      suite.outcomes.map(&.[:status]).should eq(%w[pass missing unobserved])
+      suite.outcomes.map(&.status).should eq(%w[pass missing unobserved])
     end
   end
 

@@ -37,8 +37,10 @@ PATH="$PWD/../liger/bin:$PWD/../crystalline/bin:$PATH" crystal run src/main.cr
 ```
 
 Only run trusted servers and fixtures: language servers may execute code.
-Each server gets a fresh temporary workspace for the standalone fixtures
-and a separate session for each project under `fixtures/projects/`.
+Each standalone fixture and each project under `fixtures/projects/` gets its
+own server process and fresh temporary workspace, so no fixture's
+declarations can answer for another. `--check` runs four sessions at a time.
+Change that with `--jobs N`. Timed runs always use one at a time.
 Server stderr is discarded by default. `--server-logs` forwards it to stderr
 with a prefix such as `[liger]`, independently of `--verbose`. Harness errors
 remain visible in both modes. Missing executables are skipped by default.
@@ -514,7 +516,7 @@ The edit and query may live in different files within a project, as in
 
 The summary, timing and freshness tables default to one row per server.
 The method table keeps one column per server. `-v` or `--verbose` separates
-the standalone workspace and each isolated project, prints individual
+the standalone fixtures and each isolated project, prints individual
 assertions and shows each semantic edit and undo. Both modes run the same
 checks in the same workspaces.
 
@@ -523,6 +525,11 @@ use all individual samples pooled across workspaces. Init, first query and
 end RSS use the nearest-rank median of available session measurements. Peak
 RSS is the highest sampled value across sessions.
 
+- **Pass at first** counts the answers that were right immediately after the
+  file opened. Every other column describes the settled answer: the runner
+  repeats failed checks for up to two seconds, because the server may still
+  be analyzing, and then confirms the checks that passed. The JSON export
+  has both answers for each marker.
 - **Missing** means null or empty, or a hover without a type. **Wrong** means
   a nonempty response failed the check. **Partial** means a hover's type is
   right as far as it goes. **Unsupported**

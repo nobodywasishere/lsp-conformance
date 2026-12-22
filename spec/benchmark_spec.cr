@@ -1,5 +1,6 @@
 require "spec"
 require "../src/benchmark"
+require "../src/report"
 require "./support/server"
 
 describe MemorySampler do
@@ -155,9 +156,35 @@ describe Suite do
       suite.run(check_only: true)
 
       suite.counts.should eq({"pass" => 2, "unanswered" => 1})
-      suite.outcomes.map(&.[:status]).should eq(%w[pass unanswered pass])
+      suite.outcomes.map(&.status).should eq(%w[pass unanswered pass])
       suite.failure.should be_nil
       output.to_s.should contain("Timeout: textDocument/hover")
+    end
+  end
+
+  it "scores the settled answer and keeps the first one" do
+    with_client do |client|
+      checks = [0, TestServer::LATE_LINE, TestServer::FLEETING_LINE, 1].map do |line|
+        Check.new(line, 0, "hover.type", line == 1 ? "String" : "Int32")
+      end
+      doc = Document.new("a.cr", "file:///a.cr", "42\n42", checks)
+      output = IO::Memory.new
+      caps = JSON.parse(%({"hoverProvider":true}))
+      suite = Suite.new(client, caps, [doc], false, output, settle: 400.milliseconds)
+      suite.run(check_only: true)
+
+      suite.outcomes.map(&.first).should eq(%w[pass missing missing wrong])
+      suite.outcomes.map(&.status).should eq(%w[pass pass missing wrong])
+      suite.counts.should eq({"pass" => 2, "missing" => 1, "wrong" => 1})
+      suite.features["hover"].should eq(suite.counts)
+      output.to_s.should contain("a.cr:93 hover.type → Int32: settled on pass")
+
+      report = Report.new(check_only: true)
+      report.add("mock", suite, 1.0, 0, 0)
+      table = IO::Memory.new
+      report.print(table)
+      table.to_s.should contain("| End RSS MiB | Pass at first |")
+      table.to_s.should contain("| - | - | 1 |")
     end
   end
 

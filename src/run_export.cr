@@ -52,6 +52,8 @@ class RunExport
   end
 
   def write(path : String, failed : Bool) : Nil
+    # Parallel sessions finish in any order.
+    @sessions.sort_by! { |session| {session["server"].as_s, session["workspace"].as_s} }
     File.tempfile(dir: File.dirname(path)) do |io|
       {schema: 1, mode: "check", environment: @environment, failed: failed,
        servers: @servers, sessions: @sessions}.to_json(io)

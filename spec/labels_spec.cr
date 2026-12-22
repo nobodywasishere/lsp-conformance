@@ -71,10 +71,6 @@ describe LabelScan do
   end
 
   it "finds no unlabelled uses in the fixtures" do
-    groups = Project.load_all.flat_map do |project|
-      project.name.empty? ? project.files.map { |file| [file] } : [project.files]
-    end
-
-    groups.flat_map { |files| LabelScan.unlabelled(files) }.should be_empty
+    Project.load_all.flat_map { |project| LabelScan.unlabelled(project.files) }.should be_empty
   end
 end

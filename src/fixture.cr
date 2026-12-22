@@ -110,8 +110,12 @@ class Project
   getter files : Array(Fixture)
   getter support_files : Array(String)
 
+  # A standalone file is a program of its own. Opening it beside others
+  # would let their declarations answer for it.
+  getter? standalone : Bool
+
   def initialize(@name : String, @files : Array(Fixture),
-                 @support_files : Array(String) = [] of String) : Nil
+                 @support_files : Array(String) = [] of String, @standalone : Bool = false) : Nil
   end
 
   def self.load_all : Array(Project)
@@ -133,11 +137,17 @@ class Project
       end
     end
 
-    files.group_by(&.project).map do |name, group|
-      project = new(name, group, support[name])
-      project.validate
-      project
+    loose, grouped = files.partition(&.project.empty?)
+    projects = loose.map do |file|
+      new(file.path.lchop("fixtures/").rchop(".cr"), [file], standalone: true)
     end
+
+    grouped.group_by(&.project).each do |name, group|
+      projects << new(name, group, support[name])
+    end
+
+    projects.each(&.validate)
+    projects
   end
 
   def destination(root : String, path : String) : String

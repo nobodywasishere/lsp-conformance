@@ -16,7 +16,13 @@ module TestServer
   SILENT_LINE = 90
   CRASH_LINE  = 91
 
+  # Hovers on this line are empty twice, then settle on a type. On the
+  # next line, only the second answer has a type.
+  LATE_LINE     = 92
+  FLEETING_LINE = 93
+
   @@hover = "Int32"
+  @@hovers = Hash(Int32, Int32).new(0)
   @@pending : String?
   @@cancel_id : JSON::Any?
   @@deferred : JSON::Any?
@@ -175,6 +181,13 @@ module TestServer
     case message["params"]["position"]["line"]
     when SILENT_LINE then return
     when CRASH_LINE  then Process.exit(1)
+    when LATE_LINE, FLEETING_LINE
+      line = message["params"]["position"]["line"].as_i
+      count = @@hovers[line] += 1
+      if line == LATE_LINE ? count < 3 : count != 2
+        send_frame({id: id, result: nil})
+        return
+      end
     end
 
     send_frame({id: id, result: {contents: "value : #{@@hover}"}})

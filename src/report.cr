@@ -4,7 +4,7 @@ require "./compiler_suite"
 class Report
   SUMMARY = [
     "Server", "Pass", "Wrong", "Missing", "Unsupported",
-    "Init ms", "First query ms", "Peak RSS MiB", "End RSS MiB",
+    "Init ms", "First query ms", "Peak RSS MiB", "End RSS MiB", "Pass at first",
   ]
 
   TIMINGS = [
@@ -26,6 +26,7 @@ class Report
     getter counts = Hash(String, Int32).new(0)
     getter init_ms = [] of Float64
     getter first_ms = [] of Float64
+    getter first_pass = 0
     getter peak_rss = 0
     getter end_mib = [] of Float64
     getter warm = [] of Float64
@@ -49,6 +50,7 @@ class Report
         @end_mib << end_rss / 1024
       end
 
+      @first_pass += suite.outcomes.count(&.first.==("pass"))
       warm.concat(suite.warm)
       edits.concat(suite.edits)
       @warm_pass += suite.warm_pass
@@ -108,6 +110,7 @@ class Report
       counts["pass"], counts["wrong"], counts["missing"], counts["unsupported"],
       median(totals.init_ms, 1), median(totals.first_ms),
       memory_mib(totals.peak_rss), median(totals.end_mib, 1),
+      totals.init_ms.empty? ? "-" : totals.first_pass,
     ]
     optional.reverse_each { |status| cells.insert(5, counts[status]) }
     row(cells)
