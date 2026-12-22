@@ -12,7 +12,7 @@ describe QuickFixes do
       suite = Suite.new(client, caps, [doc], true, nil)
       suite.run
       suite.counts.should eq({"pass" => 1})
-      suite.warm.should be_empty
+      suite.warm_total.should eq(0)
       doc.current_text.should eq(file.text)
     end
   end

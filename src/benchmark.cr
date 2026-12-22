@@ -146,8 +146,8 @@ class Suite
   getter warm = [] of Float64
   getter edits = [] of Float64
   getter first_ms : Float64?
-  getter warm_pass = 0
-  getter edit_pass = 0
+  property warm_total = 0
+  getter edit_total = 0
   getter freshness = [] of Freshness
   getter failure : String?
   @recorded = Set({String, Check}).new
@@ -419,10 +419,11 @@ class Suite
   private def measure_warm_queries
     each_query do |doc, check|
       status, elapsed, _ = query(doc, check, Time.instant)
-      warm << elapsed
+      @warm_total += 1
 
+      # An empty or wrong answer can be fast because it skipped the work.
       if status == "pass"
-        @warm_pass += 1
+        warm << elapsed
       end
     end
   end
@@ -452,10 +453,10 @@ class Suite
       @client.discard_publication(doc.uri)
       @client.notify("textDocument/didChange", doc.change(incremental))
       status, elapsed, _ = query(doc, doc.adjusted(check), start)
-      edits << elapsed
+      @edit_total += 1
 
       if status == "pass"
-        @edit_pass += 1
+        edits << elapsed
       end
     end
   end

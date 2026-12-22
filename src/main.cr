@@ -6,7 +6,7 @@ require "./wire_run"
 require "./lifecycle_run"
 require "option_parser"
 
-tree_rss = false
+tree_rss = true
 json_path = nil
 verbose = false
 validate = false
@@ -28,7 +28,7 @@ OptionParser.parse do |options|
     jobs = value.to_i?.try { |count| count > 0 ? count : nil } || abort "Expected a positive number of jobs"
   end
 
-  options.on("--tree-rss", "Include child processes in sampled RSS") { tree_rss = true }
+  options.on("--server-rss", "Leave child processes out of sampled RSS") { tree_rss = false }
   options.on("--json PATH", "Export LSP --check results to a new JSON file") { |path| json_path = path }
   options.on("--behavior", "Compare opening, replay, navigation, edits and fresh sessions") { behavior = true }
   options.on("--replay-delay MS", "Wait before behavior replays (default 3000 ms)") do |value|
@@ -56,7 +56,7 @@ if replay_delay && !behavior
   abort "--replay-delay requires --behavior"
 end
 
-if behavior && (wire || lifecycle || check_only || validate || tree_rss || json_path || ARGV.includes?("crystal"))
+if behavior && (wire || lifecycle || check_only || validate || !tree_rss || json_path || ARGV.includes?("crystal"))
   abort "--behavior runs independently with language servers only"
 end
 
@@ -133,6 +133,8 @@ end
 report = Report.new(verbose: verbose, check_only: check_only, tree_rss: tree_rss)
 failed = false
 
+runs = [] of Sessions
+
 names.each do |name|
   command = servers[name]
 
@@ -173,10 +175,18 @@ names.each do |name|
   end
 
   sessions = Sessions.new(name, command, projects, report, server_logs ? STDERR : nil, export)
-  requested = jobs
-  unless sessions.run(check_only ? requested || 4 : 1)
-    failed = true
+  if check_only
+    requested = jobs
+    unless sessions.run(requested || 4)
+      failed = true
+    end
+  else
+    runs << sessions
   end
+end
+
+unless Sessions.interleave(runs)
+  failed = true
 end
 
 if wire || lifecycle || behavior

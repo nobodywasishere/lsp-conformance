@@ -13,8 +13,8 @@ describe "Published diagnostics" do
       suite.run
       suite.counts.should eq({"pass" => 1})
       suite.freshness.map(&.first_status).should eq(["pass", "pass"])
-      suite.warm.should be_empty
-      suite.edits.should be_empty
+      suite.warm_total.should eq(0)
+      suite.edit_total.should eq(0)
       client.publication("file:///other.cr", 1, 5.milliseconds)["diagnostics"].as_a.size.should eq(1)
     end
   end

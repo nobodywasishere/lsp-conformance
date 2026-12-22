@@ -5,8 +5,8 @@ describe "Formatting on type and before save" do
     semantic_run("format-timed", "format_events", check_only: false) do |suite, messages|
       suite.counts.should eq({"pass" => 3})
       suite.edits.size.should be > 0
-      suite.edit_pass.should eq(suite.edits.size)
-      suite.warm_pass.should eq(suite.warm.size)
+      suite.edits.size.should eq(suite.edit_total)
+      suite.warm.size.should eq(suite.warm_total)
       messages.count { |msg| msg["method"] == "textDocument/willSaveWaitUntil" }.should eq(1)
       messages.count { |msg| msg["method"] == "textDocument/willSave" }.should eq(1)
     end

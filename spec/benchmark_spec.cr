@@ -135,10 +135,10 @@ describe Suite do
 
       suite.first_ms.should_not be_nil
       suite.counts.should eq({"pass" => 1, "wrong" => 1, "unsupported" => 1})
-      suite.warm.size.should eq(Suite::ROUNDS * 2)
-      suite.edits.size.should eq(Suite::ROUNDS * 2)
-      suite.warm_pass.should eq(Suite::ROUNDS)
-      suite.edit_pass.should eq(Suite::ROUNDS)
+      suite.warm_total.should eq(Suite::ROUNDS * 2)
+      suite.edit_total.should eq(Suite::ROUNDS * 2)
+      suite.warm.size.should eq(Suite::ROUNDS)
+      suite.edits.size.should eq(Suite::ROUNDS)
       doc.offset.should eq(0)
     end
   end
@@ -213,7 +213,7 @@ describe Suite do
 
       suite.counts.should eq({"pass" => 1, "unanswered" => 3})
       suite.failure.to_s.should start_with("Connection lost")
-      suite.warm.should be_empty
+      suite.warm_total.should eq(0)
     end
   end
 
@@ -232,8 +232,8 @@ describe Suite do
 
       output.to_s.should contain("Unknown method")
       suite.counts.should eq({"unanswered" => 1, "pass" => 1})
-      suite.warm_pass.should eq(Suite::ROUNDS)
-      suite.edits.should be_empty
+      suite.warm.size.should eq(Suite::ROUNDS)
+      suite.edit_total.should eq(0)
     end
   end
 end

@@ -21,7 +21,7 @@ describe DocumentProblems do
     suite = run_checks(PUSH, "file:///push.cr", [before], [after], SemanticEdit.new(0, 0, "42", "43"))
     suite.counts.should eq({"pass" => 1})
     suite.freshness.map(&.first_status).should eq(["pass", "pass"])
-    suite.warm.should be_empty
+    suite.warm_total.should eq(0)
   end
 
   it "reuses one publication for several checks on the same document" do

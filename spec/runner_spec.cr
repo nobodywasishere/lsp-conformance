@@ -102,12 +102,14 @@ describe Report do
       first = Suite.new(client, JSON.parse("{}"), [] of Document, false)
       first.counts["pass"] = 2
       first.warm.concat([1.0, 2.0, 3.0])
+      first.warm_total = 5
       first.freshness << Freshness.new("a.cr", "unsupported")
 
       second = Suite.new(client, JSON.parse("{}"), [] of Document, true)
       second.counts["pass"] = 1
       second.counts["wrong"] = 1
       second.warm << 100.0
+      second.warm_total = 1
       second.freshness << Freshness.new("b.cr", "baseline failed")
 
       report = Report.new
@@ -120,7 +122,7 @@ describe Report do
       tables = output.to_s
 
       tables.should contain("| one | 3 | 1 | 0 | 0 | 5.0 | - | 4.0 | 1.0 |")
-      tables.should contain("| one | 0/4 | 2.0 | 100.0 | 100.0 |")
+      tables.should contain("| one | 4/6 | 2.0 | 100.0 | 100.0 |")
       tables.should contain("| one | 0/0 | 0/0 | - | 2 |")
       tables.should contain("| two | 1 | 1 | 0 | 0 |")
       tables.should_not contain("shop")

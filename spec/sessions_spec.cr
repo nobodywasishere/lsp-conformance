@@ -32,6 +32,22 @@ describe Sessions do
     table.to_s.should contain("| mock | 5 | 0 | 0 | 0 |")
   end
 
+  it "takes turns between servers and rotates which one goes first" do
+    output = IO::Memory.new
+    errors = IO::Memory.new
+    report = Report.new(check_only: true)
+    runs = [%w[a b], %w[a b c]].map_with_index do |names, index|
+      # A missing executable fails to start, so each session leaves one line.
+      projects = names.map { |name| project(name) }
+      Sessions.new("server#{index}", ["/nonexistent"], projects, report, output: output, errors: errors)
+    end
+
+    Sessions.interleave(runs).should be_false
+    starts = errors.to_s.lines.map(&.split(':').first)
+    starts.should eq(["server0 a", "server1 a", "server1 b", "server0 b", "server1 c"])
+    Sessions.interleave([] of Sessions).should be_true
+  end
+
   it "reports a failed session and completes the others" do
     projects = [project("a"), project("broken", TestServer::CRASH_LINE), project("c")]
     errors = IO::Memory.new

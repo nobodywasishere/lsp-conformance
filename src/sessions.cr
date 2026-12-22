@@ -3,6 +3,8 @@ require "./runner"
 # Run one server on every project, several at a time if asked. Each
 # session has its own process and workspace.
 class Sessions
+  getter projects : Array(Project)
+
   def initialize(@name : String, @command : Array(String), @projects : Array(Project), @report : Report,
                  @logs : IO? = nil, @export : RunExport? = nil, @output : IO = STDOUT, @errors : IO = STDERR) : Nil
   end
@@ -26,7 +28,22 @@ class Sessions
     Array.new(@projects.size) { results.receive }.all?
   end
 
-  private def session(project)
+  # The machine can slow down or speed up during a long run. Take turns
+  # on each project and rotate who goes first, so it affects every server.
+  def self.interleave(runs : Array(Sessions)) : Bool
+    results = [] of Bool
+    (runs.max_of?(&.projects.size) || 0).times do |index|
+      runs.rotate(index).each do |run|
+        if project = run.projects[index]?
+          results << run.session(project)
+        end
+      end
+    end
+
+    results.all?
+  end
+
+  protected def session(project : Project) : Bool
     details = IO::Memory.new
     failure = Runner.run(@name, @command, project, @report, details, @logs, @export)
     failure.nil?

@@ -84,8 +84,8 @@ describe Protocol do
         client.close
       end
 
-      suite.warm.should be_empty
-      suite.edits.should be_empty
+      suite.warm_total.should eq(0)
+      suite.edit_total.should eq(0)
       suite.counts["unsupported"].should eq(1)
       messages = File.read_lines(log.path).map { |line| JSON.parse(line) }
       init = messages.first["params"]["capabilities"]

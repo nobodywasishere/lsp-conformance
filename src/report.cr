@@ -32,8 +32,8 @@ class Report
     getter end_mib = [] of Float64
     getter warm = [] of Float64
     getter edits = [] of Float64
-    getter warm_pass = 0
-    getter edit_pass = 0
+    getter warm_total = 0
+    getter edit_total = 0
     getter freshness = [] of Freshness
 
     getter snapshots = Hash(String, Int32).new(0)
@@ -54,8 +54,8 @@ class Report
       @first_pass += suite.outcomes.count(&.first.==("pass"))
       warm.concat(suite.warm)
       edits.concat(suite.edits)
-      @warm_pass += suite.warm_pass
-      @edit_pass += suite.edit_pass
+      @warm_total += suite.warm_total
+      @edit_total += suite.edit_total
       freshness.concat(suite.freshness)
     end
   end
@@ -141,8 +141,8 @@ class Report
         next
       end
 
-      warm = timings(totals.warm, totals.warm_pass)
-      edits = timings(totals.edits, totals.edit_pass)
+      warm = timings(totals.warm, totals.warm_total)
+      edits = timings(totals.edits, totals.edit_total)
       latencies << row([name, *warm, *edits])
 
       unless totals.freshness.empty?
@@ -266,9 +266,9 @@ class Report
     kibibytes.zero? ? "-" : (kibibytes / 1024).round(1)
   end
 
-  private def timings(samples, passed)
+  private def timings(samples, attempted)
     values = Latency.percentiles(samples).map { |value| value.try(&.round(2)) || "-" }
-    {"#{passed}/#{samples.size}", *values}
+    {"#{samples.size}/#{attempted}", *values}
   end
 
   private def row(cells)

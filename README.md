@@ -564,6 +564,11 @@ launch through the `initialize` response. **First query** starts at the first
 `didOpen` and ends at the first supported query's response. This captures
 indexing that blocks that answer. Background indexing can continue afterward.
 
+Timed runs take turns: every server runs one project before any server starts
+the next, and a different server goes first each time. Compare latencies only
+within one run. The [word matcher](tools/words.cr) does almost no work, so its
+times show how much of each figure belongs to the transport and this runner.
+
 The timing table excludes that first pass, push notifications, workspace
 diagnostics, save requests and quick fixes. Documents stay open for two phases:
 
@@ -574,9 +579,11 @@ diagnostics, save requests and quick fixes. Documents stay open for two phases:
   incremental changes as advertised. Servers without change support get no
   edit samples. The shift can expose stale locations; it doesn't change types.
 
-Each phase shows passing responses over attempted queries and nearest-rank
-p50, p95 and p99 across all responses, including wrong and empty answers.
-For example, seven supported checks yield 112 samples per phase.
+Each phase shows right answers over attempted queries and nearest-rank
+p50, p95 and p99 across the right answers. A wrong or empty answer has no
+time, since it can be fast by skipping the work. Seven supported checks
+yield 112 attempts per phase. Servers that solve different checks also
+answer different questions, so compare the pass counts first.
 
 ### Freshness after semantic edits
 
@@ -608,13 +615,12 @@ These timings measure when a client observed an answer. Polling can miss
 the exact instant the server finished updating.
 
 Peak RSS is the largest `ps` sample taken roughly every 100 ms and at the end.
-End RSS is sampled after sending `didClose`, before shutdown. Both measure
-only the server process by default. Add `--tree-rss` to include live
-descendants such as compiler workers in the same sample. This mode sums
-RSS across processes and can count shared pages more than once. Short
-spikes and detached workers can be missed. Sampling the process table
-adds overhead. Keep the mode consistent across runs. A zero sample
-indicates unavailable data.
+End RSS is sampled after sending `didClose`, before shutdown. Both add up the
+server and its live descendants in one sample, because some servers analyze
+code in compiler processes. A page shared between processes counts more than
+once. `--server-rss` measures only the server process. Don't compare figures
+from the two modes. Short spikes and detached workers can be missed. A zero
+sample indicates unavailable data.
 
 These small fixtures are smoke tests. Timings depend on caching, machine load
 and the features each server supports.
