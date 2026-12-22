@@ -188,6 +188,17 @@ describe Suite do
     end
   end
 
+  it "asks again for a completion list that is still incomplete" do
+    with_client do |client|
+      check = Check.new(TestServer::LATE_LINE, 0, "completion.visible", "paint -> erase")
+      doc = Document.new("a.cr", "file:///a.cr", "42", [check])
+      caps = JSON.parse(%({"completionProvider":{}}))
+      suite = Suite.new(client, caps, [doc], false, nil, settle: 1.second)
+      suite.run(check_only: true)
+      suite.outcomes.map { |outcome| {outcome.first, outcome.status} }.should eq([{"unobserved", "pass"}])
+    end
+  end
+
   it "stops asking a stalled server and scores each remaining marker once" do
     with_client do |client|
       silent = (0..5).map { |column| Check.new(TestServer::SILENT_LINE, column, "hover.type", "Int32") }

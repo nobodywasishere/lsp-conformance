@@ -390,12 +390,13 @@ class Suite
 
   # An early miss may only mean that analysis was still running. Ask
   # again until the answers pass or time runs out. Then repeat every check
-  # that passed, so one lucky answer among many isn't enough.
+  # that passed, so one lucky answer among many isn't enough. An unobserved
+  # answer may be a completion list that asks to be requested again.
   private def settle
     pairs = @docs.flat_map { |doc| doc.checks.map { |check| {doc, check} } }
     open = pairs.compact_map do |doc, check|
       outcome = outcomes.find! { |item| item.path == doc.path && item.check == check }
-      if outcome.status.in?("pass", "partial", "wrong", "missing") && !pushed?(check) && check.feature != "willSaveWaitUntil"
+      if outcome.status.in?("pass", "partial", "wrong", "missing", "unobserved") && !pushed?(check) && check.feature != "willSaveWaitUntil"
         {doc, check, outcome}
       end
     end

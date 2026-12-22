@@ -237,6 +237,12 @@ module TestServer
         send_frame({id: id, result: {title: "Repair", edit: edit}})
       end
     when "textDocument/completion"
+      if message["params"]["position"]["line"] == LATE_LINE
+        incomplete = (@@hovers[LATE_LINE] += 1) < 3
+        send_frame({id: id, result: {isIncomplete: incomplete, items: [{label: "paint"}]}})
+        return
+      end
+
       send_frame({id: id, result: {isIncomplete: false, itemDefaults: {data: [42]}, items: [{label: "paint"}]}})
     when "completionItem/resolve"
       send_frame({id: id, result: message["params"]})
