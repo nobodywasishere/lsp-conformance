@@ -16,6 +16,7 @@ crystal run src/main.cr -- --check crystal lattice # compare fixtures side by si
 crystal run src/main.cr -- --check            # skip the 32 timing rounds
 crystal run src/main.cr -- --behavior         # opening, replay and edit history
 crystal run src/main.cr -- --wire -v          # independent protocol shape checks
+crystal run src/main.cr -- --compliance       # message order, errors, negotiation and shutdown
 crystal run src/main.cr -- --lifecycle        # in-memory edits, callbacks, progress and workspace events
 crystal run src/main.cr -- -v microlite       # workspace and assertion details
 crystal run src/main.cr -- --server-logs liger # show prefixed server logs
@@ -163,7 +164,7 @@ the checkout revision and fixture tree at startup, toolchain, platform,
 configured commands, executable SHA-256 hashes, server-reported identities,
 workspace metrics, marker results, method counts and semantic edit samples.
 A missing executable has a null hash. A failed session sets `failed` and
-contributes no results. Check commands and server metadata before sharing
+keeps the answers it gave. Check commands and server metadata before sharing
 exports. They may contain local paths or configuration details.
 
 The freeze tool requires at least three distinct successful runs with
@@ -563,15 +564,20 @@ RSS is the highest sampled value across sessions.
   be analyzing, and then confirms the checks that passed. The JSON export
   has both answers for each marker.
 - **Missing** means null or empty, or a hover without a type. **Wrong** means
-  a nonempty response failed the check. **Partial** means a hover's type is
-  right as far as it goes. **Unsupported**
-  means the capability wasn't advertised
-  at initialization. Dynamic registration runs separately under `--lifecycle`.
-  **Unanswered** means the server never replied or refused with an error. **Unobserved**
-  means the runner lacked evidence to evaluate a check.
+  a nonempty response failed the check. **Partial** means the type in a hover
+  or hint is right as far as it goes. **Unsupported** means the capability
+  wasn't advertised at initialization. Dynamic registration runs separately
+  under `--lifecycle`. **Unanswered** means the server never replied or
+  refused with an error. **Unobserved** means the runner lacked evidence to
+  evaluate a check.
   The partial, unanswered and unobserved columns appear only when needed.
 
-The second table compares feature groups. Prefer its **average** to a total
+The summary comes from one full pass over the fixtures. **Init** measures
+launch through the `initialize` response. **First query** starts at the first
+`didOpen` and ends at the first supported query's response. This captures
+indexing that blocks that answer. Background indexing can continue afterward.
+
+The **Solved / accuracy** table compares feature groups. Prefer its **average** to a total
 of all markers, where hovers alone outnumber everything else.
 
 - **Solved** is the share of all markers with a right answer, whether the
@@ -590,11 +596,6 @@ build a [server that only matches words](tools/words.cr) and score it too:
 crystal build tools/word_server.cr -o words
 crystal run src/main.cr -- --check microlite words
 ```
-
-The first table scores one full pass over the fixtures. **Init** measures
-launch through the `initialize` response. **First query** starts at the first
-`didOpen` and ends at the first supported query's response. This captures
-indexing that blocks that answer. Background indexing can continue afterward.
 
 Timed runs take turns: every server runs one project before any server starts
 the next, and a different server goes first each time. Compare latencies only
