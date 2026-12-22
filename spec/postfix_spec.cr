@@ -26,7 +26,7 @@ describe "postfix conditionals" do
     postfix_hover("p length", "length : Nil | Int32").should eq("pass")
     postfix_hover("p length", "Int32").should eq("wrong")
     postfix_hover("p length", "length : ~Int32?").should eq("wrong")
-    postfix_hover("p length", "length = word.size if word").should eq("wrong")
+    postfix_hover("p length", "length = word.size if word").should eq("missing")
     postfix_hover("p description", "String | Symbol").should eq("pass")
     postfix_hover("p description", "String?").should eq("wrong")
   end

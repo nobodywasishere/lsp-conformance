@@ -1,4 +1,5 @@
 require "json"
+require "./type_name"
 
 struct Label
   getter line : Int32
@@ -120,7 +121,7 @@ struct Check
       validate_label(source)
     when "hover", "hover.type", "hover.signature", "hover.documentation", "hover.docs",
          "hover.includes", "hover.excludes", "hover.equals"
-      return
+      validate_hover
     when "formatting", "rangeFormatting", "rangesFormatting", "codeAction.fix"
       unless character.zero? && source != expected
         raise "Use @0 and specify the changed line"
@@ -128,6 +129,12 @@ struct Check
     when "rename"      then validate_rename
     when "hover.empty" then validate_empty
     else                    validate_editor(source)
+    end
+  end
+
+  private def validate_hover
+    if operator == "type" && !TypeName.parse(expected)
+      raise "Expected a Crystal type"
     end
   end
 

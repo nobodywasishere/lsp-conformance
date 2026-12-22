@@ -51,8 +51,8 @@ checks count as unanswered and its earlier answers are kept. `--check` still run
 and undos but omits the warm and line-shift phases and their table.
 
 The method table pools workspaces per server, including in verbose mode.
-Each cell shows passes divided by tested assertions (pass, wrong, missing
-or unanswered).
+Each cell shows passes divided by tested assertions (pass, partial, wrong,
+missing or unanswered).
 Unsupported checks appear separately. Compare rows to see performance on
 less frequent operations without letting the many hover examples dominate.
 When advertised and needed, `documentLink/resolve`, `codeLens/resolve`,
@@ -398,12 +398,14 @@ checks use URI and exact start position (`targetSelectionRange` for links).
 A plain navigation location may span a declaration when it fully covers
 one unambiguous label on its first line. References still use exact starts.
 Hover sections are a convention for testing common server output; LSP
-doesn't specify a Crystal type field. Hover type checks accept equivalent
-simple union and nilable spellings (including within generic arguments),
-positional tuple braces and simple
-proc arrows, `Int32[2]` and `UInt8*`. They do not resolve arbitrary aliases
-or evaluate Crystal. A hover that only repeats an assignment does not
-establish the inferred type. Name checks accept trailing parameter lists
+doesn't specify a Crystal type field. Hover type checks parse both types
+with Crystal's own parser and accept any equivalent spelling: unions in any
+order, `String?`, tuple and named tuple braces, proc arrows, `Int32[2]`,
+`UInt8*`, `Bytes` and a leading `::`. They do not resolve other aliases or
+evaluate Crystal. A type with unknown parts that agrees otherwise, such as
+`Array(_)`, `Hash(String, ?)` or a bare `Tuple`, is **partial**. A hover that
+only shows a name or repeats an assignment states no type and is **missing**.
+A type that contradicts the compiler is **wrong**. Name checks accept trailing parameter lists
 on method labels while preserving owner qualification and `?` or `!`.
 
 For [file-local visibility](fixtures/projects/file_privacy/main.cr), place
@@ -520,13 +522,14 @@ use all individual samples pooled across workspaces. Init, first query and
 end RSS use the nearest-rank median of available session measurements. Peak
 RSS is the highest sampled value across sessions.
 
-- **Missing** means null or empty. **Wrong** means a nonempty response
-  failed the check or the server returned a request error. **Unsupported**
+- **Missing** means null or empty, or a hover without a type. **Wrong** means
+  a nonempty response failed the check. **Partial** means a hover's type is
+  right as far as it goes. **Unsupported**
   means the capability wasn't advertised
   at initialization. Dynamic registration runs separately under `--lifecycle`.
-  **Unanswered** means the server never replied. **Unobserved**
+  **Unanswered** means the server never replied or refused with an error. **Unobserved**
   means the runner lacked evidence to evaluate a check.
-  These two columns appear only when needed.
+  The partial, unanswered and unobserved columns appear only when needed.
 
 The first table scores one full pass over the fixtures. **Init** measures
 launch through the `initialize` response. **First query** starts at the first

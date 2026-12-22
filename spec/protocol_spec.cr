@@ -104,7 +104,7 @@ describe Protocol do
 
   it "rejects invalid operators, indices, severities and nonlocal document ranges" do
     ["declaration.typo: a", "signatureHelp.activeParameter: -1", "diagnostic: severe",
-     "foldingRange: a, b", "prepareRename.empty: false"].each do |marker|
+     "foldingRange: a, b", "hover.type: Array(", "prepareRename.empty: false"].each do |marker|
       expect_raises(Exception, /a.cr:2/) { Fixture.new("a.cr", "a\n# @0 #{marker}") }
     end
 

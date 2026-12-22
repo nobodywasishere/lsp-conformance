@@ -5,6 +5,7 @@ require "./document_items"
 require "./color_checks"
 require "./monikers"
 require "./inline_checks"
+require "./hover_text"
 
 module Matcher
   def self.judge(check : Check, result : JSON::Any, documents : Array(Document),
@@ -105,6 +106,10 @@ module Matcher
       return "missing"
     end
 
+    if check.operator == "type"
+      return hover_type(HoverText.new(text), check.expected)
+    end
+
     matches_hover?(check, text) ? "pass" : "wrong"
   end
 
@@ -112,168 +117,31 @@ module Matcher
     expected = check.expected
 
     case check.operator
-    when "equals"   then return text == expected
-    when "excludes" then return !text.includes?(expected)
-    when "includes", "hover"
-      return text.includes?(expected)
-    end
-
-    signature, docs = hover_sections(text.gsub("\r\n", "\n"))
-    inferred = nil
-
-    # Only a standalone return annotation immediately after a method
-    # signature counts. Never search the documentation for a type.
-    if method_signature?(signature) && (arrow = docs.match(/\A→[ \t]+`([^`\n]+)`[ \t]*(?:\n|\z)/))
-      inferred = arrow[1]
-      docs = docs[arrow.end..].strip
-    end
-
-    case check.operator
-    when "type"      then same_type?(hover_type(signature) || inferred, expected)
-    when "signature" then matches_signature?(signature, expected)
-    else                  docs.includes?(expected)
+    when "equals"            then text == expected
+    when "excludes"          then !text.includes?(expected)
+    when "includes", "hover" then text.includes?(expected)
+    when "signature"         then HoverText.new(text).matches_signature?(expected)
+    else                          HoverText.new(text).documentation.includes?(expected)
     end
   end
 
-  # A bare union can be printed in any order. Limit normalization to
-  # simple names: nested unions, proc parameters and generics have their
-  # own grouping rules and cannot safely be split on every pipe.
-  private def self.same_type?(actual, expected)
-    unless actual
-      return false
+  # Leaving out a type or part of one tells the reader less than another
+  # type would. Only call the answer wrong if it contradicts the compiler.
+  private def self.hover_type(hover, expected)
+    unless text = hover.type
+      return "missing"
     end
 
-    if actual == expected || expanded_type(actual) == expanded_type(expected)
-      return true
-    end
-
-    wanted = union_members(expected)
-    !wanted.nil? && wanted == union_members(actual)
-  end
-
-  private def self.expanded_type(type)
-    unless type.includes?('"') || type.includes?('\'')
-      type = type.gsub(/\s*,\s*/, ", ").gsub(/\s*\|\s*/, " | ")
-      if type.includes?('(') && !type.includes?("->")
-        type = normalize_arguments(type)
-      end
-    end
-
-    if fixed = type.match(/\A([A-Z]\w*(?:::[A-Z]\w*)*)\[(\d+)\]\z/)
-      return "StaticArray(#{fixed[1]}, #{fixed[2]})"
-    end
-
-    if pointer = type.match(/\A([A-Z]\w*(?:::[A-Z]\w*)*)\*\z/)
-      return "Pointer(#{pointer[1]})"
-    end
-
-    # Do not treat a named tuple or a quoted key as a positional tuple.
-    if type.includes?('{') && type.matches?(/\A[\w\s{},()]+\z/)
-      return type.gsub("{", "Tuple(").gsub("}", ")").gsub(/,\s*/, ", ")
-    end
-
-    if proc_type = type.match(/\A((?:[A-Z]\w*(?:,\s*[A-Z]\w*)*)?)\s*->\s*([A-Z]\w*)\z/)
-      types = proc_type[1].split(',', remove_empty: true).map(&.strip)
-      types << proc_type[2]
-      return "Proc(#{types.join(", ")})"
-    end
-
-    type
-  end
-
-  # Match a complete simple argument between delimiters, never a fragment
-  # of a larger union. Nested generic constructors retain their structure.
-  private def self.normalize_arguments(type)
-    type.gsub(/(?<=\(|, )([A-Z][\w: ?|]*|\([A-Z][\w: ?|]*\))(?=[,)])/) do |argument, match|
-      members = union_members(match[1].strip)
-      if members
-        members.to_a.sort!.join(" | ")
-      else
-        argument
-      end
-    end
-  end
-
-  private def self.union_members(type)
-    if type.starts_with?('(') && type.ends_with?(')')
-      type = type[1...-1].strip
-    end
-
-    members = type.split('|').map(&.strip)
-
-    unless members.all?(&.matches?(/\A(?:::)?[A-Z]\w*(?:::[A-Z]\w*)*\??\z/))
-      return
-    end
-
-    names = members.map(&.rchop('?')).to_set
-
-    if members.any?(&.ends_with?('?'))
-      names << "Nil"
-    end
-
-    names
-  end
-
-  private def self.hover_sections(text)
-    if fence = text.match(/\A```[^\n]*\n([\s\S]*?)\n```(?=\n|\z)/)
-      {fence[1].strip, text[fence.end..].strip}
+    actual = TypeName.parse(text)
+    wanted = TypeName.parse(expected) || raise "Invalid type #{expected}"
+    if actual.nil?
+      "wrong"
+    elsif actual == wanted
+      "pass"
+    elsif actual.placeholder?
+      "missing"
     else
-      signature, _, docs = text.partition('\n')
-      {signature.strip.sub(/\A`([^`]+)`\z/, "\\1"), docs.strip}
-    end
-  end
-
-  # Crystal API notation uses Owner#method, Owner.method or ::#method.
-  RECEIVER = /\A(?:(?:::)?[A-Z]\w*(?:::[A-Z]\w*)*(?:\([^()\n]*\))?[#.]|::#)/
-
-  private def self.method_signature?(signature)
-    !signature.includes?('\n') && (signature.starts_with?("def ") || signature.matches?(RECEIVER))
-  end
-
-  private def self.matches_signature?(signature, expected)
-    unless method_signature?(signature) && method_signature?(expected)
-      return signature == expected
-    end
-
-    wanted = expected.lchop("def ")
-    actual = signature.lchop("def ")
-
-    if owner = wanted.match(RECEIVER)
-      unless actual.starts_with?(owner[0])
-        return false
-      end
-    end
-
-    method_body(actual) == method_body(wanted)
-  end
-
-  private def self.method_body(name)
-    name.sub(RECEIVER, "").sub(/\A(\w+[?!]?)\(\)(?= : |\z)/, "\\1")
-  end
-
-  private def self.hover_type(signature)
-    # Only consider a trailing type, never an argument type or prose.
-    line = signature.lines.first? || ""
-    depth = 0
-
-    line.each_char_with_index do |char, index|
-      case char
-      when '(', '{', '[' then depth += 1
-      when ')', '}', ']' then depth -= 1
-      when ':'
-        if depth.zero? && line[index + 1]?.try(&.whitespace?)
-          return line[index + 1..].strip
-        end
-      end
-    end
-
-    # A bare metaclass looks like an owner-qualified method signature.
-    if line.matches?(/\A(?:::)?[A-Z]\w*(?:::[A-Z]\w*)*(?:\(.+\))?\.class\z/)
-      return line
-    end
-
-    if !method_signature?(line) && line.matches?(/\A(?:[A-Z]|::|\{|\()/)
-      line
+      actual.outline_of?(wanted) ? "partial" : "wrong"
     end
   end
 

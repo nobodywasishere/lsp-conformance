@@ -290,7 +290,8 @@ class Suite
   rescue ex : QuickFixes::NoContext | ColorChecks::NoRange | Protocol::NoTokenId
     {"unobserved", (Time.instant - start).total_milliseconds, JSON::Any.new(ex.message)}
   rescue ex : Client::ResponseError
-    {"wrong", (Time.instant - start).total_milliseconds, JSON::Any.new(ex.message)}
+    # A refusal gives no answer. Only a malformed one is a wrong answer.
+    {ex.code ? "unanswered" : "wrong", (Time.instant - start).total_milliseconds, JSON::Any.new(ex.message)}
   end
 
   private def timed_out
@@ -344,7 +345,7 @@ class Suite
         status = @problems.await(doc, check) { |report| judge(doc, check, report) }
       end
 
-      if status.in?("wrong", "unanswered")
+      if status.in?("wrong", "partial", "unanswered")
         detail += " #{result.to_json[0, 180]}"
       end
     end

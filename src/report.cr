@@ -120,7 +120,7 @@ class Report
     rates = [] of String
     snapshots = [] of String
 
-    optional = %w[unanswered unobserved].select do |status|
+    optional = %w[partial unanswered unobserved].select do |status|
       @groups.values.any? { |totals| totals.counts[status] > 0 }
     end
     @groups.each do |name, totals|
@@ -192,13 +192,13 @@ class Report
       return "-"
     end
 
-    tested = counts["pass"] + counts["wrong"] + counts["missing"] + counts["unanswered"]
+    tested = %w[pass partial wrong missing unanswered].sum { |status| counts[status] }
     parts = [] of String
     if tested > 0
       parts << "#{counts["pass"]}/#{tested}"
     end
 
-    %w[unanswered unsupported unobserved].each do |status|
+    %w[partial unanswered unsupported unobserved].each do |status|
       if counts[status] > 0
         parts << "#{counts[status]} #{status}"
       end

@@ -204,7 +204,7 @@ describe Suite do
       suite.run
 
       output.to_s.should contain("Unknown method")
-      suite.counts.should eq({"wrong" => 1, "pass" => 1})
+      suite.counts.should eq({"unanswered" => 1, "pass" => 1})
       suite.warm_pass.should eq(Suite::ROUNDS)
       suite.edits.should be_empty
     end
