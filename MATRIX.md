@@ -157,7 +157,7 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/colorPresentation` | request | 3 | 0 |  |
 | `textDocument/completion` | request | 54 | 1 |  |
 | `textDocument/declaration` | request | 2 | 0 |  |
-| `textDocument/definition` | request | 224 | 3 |  |
+| `textDocument/definition` | request | 234 | 3 |  |
 | `textDocument/diagnostic` | request | 20 | 15 |  |
 | `textDocument/didChange` | notification | 0 | 0 | Edit and undo |
 | `textDocument/didClose` | notification | 0 | 0 | Session only |
@@ -169,9 +169,9 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/documentSymbol` | request | 9 | 2 |  |
 | `textDocument/foldingRange` | request | 3 | 0 |  |
 | `textDocument/formatting` | request | 3 | 0 |  |
-| `textDocument/hover` | request | 386 | 25 |  |
+| `textDocument/hover` | request | 406 | 25 |  |
 | `textDocument/implementation` | request | 6 | 0 |  |
-| `textDocument/inlayHint` | request | 6 | 0 |  |
+| `textDocument/inlayHint` | request | 14 | 0 |  |
 | `textDocument/inlineCompletion` | request | 3 | 0 |  |
 | `textDocument/inlineValue` | request | 3 | 0 |  |
 | `textDocument/linkedEditingRange` | request | 4 | 0 |  |
@@ -298,6 +298,7 @@ Search for a marker name such as `rename` or `signatureHelp.activeParameter`. Ea
 | [language/flow/loop_guards](fixtures/language/flow/loop_guards.cr) | `definition`, `hover.type` |  |
 | [language/flow/loop_join](fixtures/language/flow/loop_join.cr) | `hover.type` |  |
 | [language/flow/loops](fixtures/language/flow/loops.cr) | `definition`, `hover.type` |  |
+| [language/flow/nilable_results](fixtures/language/flow/nilable_results.cr) | `definition`, `hover.type`, `inlayHint.type` |  |
 | [language/flow/operators](fixtures/language/flow/operators.cr) | `hover.type` |  |
 | [language/flow/postfix](fixtures/language/flow/postfix.cr) | `hover.type` |  |
 | [language/flow/rescue_bindings](fixtures/language/flow/rescue_bindings.cr) | `definition`, `documentHighlight`, `hover.type`, `references`, `rename` |  |
@@ -377,6 +378,7 @@ Search for a marker name such as `rename` or `signatureHelp.activeParameter`. Ea
 | [language/types/aliases](fixtures/language/types/aliases.cr) | `definition`, `hover.type` |  |
 | [language/types/autocast](fixtures/language/types/autocast.cr) | `hover.type` |  |
 | [language/types/constants](fixtures/language/types/constants.cr) | `definition`, `hover.type` |  |
+| [language/types/contextual_results](fixtures/language/types/contextual_results.cr) | `definition`, `hover.type`, `inlayHint.type` |  |
 | [language/types/enums](fixtures/language/types/enums.cr) | `definition`, `documentSymbol.includes`, `hover.type` |  |
 | [language/types/generic_fields](fixtures/language/types/generic_fields.cr) | `completion.includes`, `definition`, `hover.type`, `inlayHint.type`, `references`, `typeDefinition` |  |
 | [language/types/generics](fixtures/language/types/generics.cr) | `hover.type` |  |

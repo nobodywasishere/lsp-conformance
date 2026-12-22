@@ -105,8 +105,14 @@ it cannot tell whether a compiler emits the right instructions.
 
 `crystal run tools/verify_language.cr` checks each `fixtures/language/`
 file independently with `crystal build --no-codegen`. Place `hover.type`
-under the identifier in `p variable` or `puts variable`. The tool inserts a compile-time
-comparison of `typeof(variable)` and the expected type on that line.
+under the identifier in `p variable` or `puts variable`, or under the
+outermost method name in a simple assignment such as `result = cache.read`.
+Mark `inlayHint.type` immediately after the variable in the assignment.
+The verifier inserts a compile-time comparison of `typeof(variable)` and
+each expected type. This lets the same fixture independently check the
+call's hover, the binding's inlay and the later read's hover. Do not use
+nested call expressions for call-site probes; their types need not match
+the assignment's result.
 Crystal only specializes reachable code, so call methods containing probes.
 No executable is linked or run. Crystal macros can execute during compilation;
 use trusted fixtures. The compiler check does not verify navigation labels.

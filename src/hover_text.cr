@@ -63,7 +63,13 @@ class HoverText
       when ')', '}', ']' then depth -= 1
       when ':'
         if depth.zero? && line[index + 1]?.try(&.whitespace?)
-          return line[index + 1..].strip
+          type = line[index + 1..].strip
+          # The forall clause belongs to the method signature, not its
+          # return type. Keep it intact for hover.signature comparisons.
+          if method?
+            type = type.sub(/\s+forall\s+[A-Z]\w*(?:\s*,\s*[A-Z]\w*)*\z/, "")
+          end
+          return type
         end
       end
     end

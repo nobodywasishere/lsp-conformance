@@ -84,7 +84,7 @@ class CompilerTools
       return JSON::Any.new(nil)
     end
 
-    types = data["contexts"].as_a.map { |scope| scope[name]?.try(&.as_s) }.uniq!
+    types = data["contexts"].as_a.map(&.[name]?.try(&.as_s)).uniq!
     if types.size > 1
       raise Unavailable.new("Multiple compiler contexts disagree on #{name}")
     end

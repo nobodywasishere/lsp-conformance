@@ -186,7 +186,7 @@ class LifecycleRun
     # Do not execute resource operations or write server-selected paths.
     changes = result["changes"]?.try(&.as_h.values) || [] of JSON::Any
     documents = result["documentChanges"]?.try(&.as_a) || [] of JSON::Any
-    if changes.all?(&.as_a.empty?) && documents.all? { |entry| entry["edits"]?.try(&.as_a.empty?) }
+    if changes.all?(&.as_a.empty?) && documents.all?(&.["edits"]?.try(&.as_a.empty?))
       "pass"
     else
       "unapplied"
