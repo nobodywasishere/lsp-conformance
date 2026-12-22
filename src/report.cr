@@ -1,5 +1,6 @@
 require "./latency"
 require "./compiler_suite"
+require "./score_groups"
 
 class Report
   SUMMARY = [
@@ -64,6 +65,7 @@ class Report
   getter? tree_rss : Bool
   @groups = {} of String => Totals
   @features = {} of String => Hash(String, Hash(String, Int32))
+  @scores = {} of String => ScoreGroups
 
   def initialize(@verbose : Bool = false, @check_only : Bool = false, @tree_rss : Bool = false) : Nil
   end
@@ -75,6 +77,8 @@ class Report
   def add(name : String, suite : Suite, init_ms : Float64?, peak_rss : Int32,
           end_rss : Int32, workspace : String = "") : Nil
     aggregate(name, suite, workspace).add(suite, init_ms, peak_rss, end_rss)
+    scores = @scores[name] ||= ScoreGroups.new
+    scores.add(suite.outcomes)
   end
 
   def add(name : String, suite : CompilerSuite, workspace : String = "") : Nil
@@ -157,6 +161,7 @@ class Report
     end
 
     print_table(output, headers, summaries)
+    print_scores(output)
     print_features(output)
 
     unless snapshots.empty?
@@ -174,6 +179,23 @@ class Report
     unless rates.empty?
       print_table(output, RATES, rates)
     end
+  end
+
+  private def print_scores(output)
+    if @scores.values.all?(&.empty?)
+      return
+    end
+
+    rows = (ScoreGroups::FEATURES.keys + [ScoreGroups::EXTRAS]).map do |group|
+      row([group] + @scores.values.map { |scores| "#{percent(scores.solved(group))} / #{percent(scores.accuracy(group))}" })
+    end
+
+    rows.insert(-2, row(["**Average**"] + @scores.values.map { |scores| "**#{percent(scores.average)}**" }))
+    print_table(output, ["Solved / accuracy"] + @scores.keys, rows)
+  end
+
+  private def percent(share)
+    share ? "#{(share * 100).round(1)}%" : "-"
   end
 
   private def print_features(output)

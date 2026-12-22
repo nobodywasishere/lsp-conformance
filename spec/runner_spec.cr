@@ -38,6 +38,9 @@ describe Report do
       output.to_s.should contain("| textDocument/hover | 2/2 | 1 unsupported |")
       output.to_s.should contain("| textDocument/definition | 2 unsupported | 1 unsupported |")
       output.to_s.should contain("| one/second | 1 | 0 | 0 | 1 |")
+      output.to_s.should contain("| Solved / accuracy | one | two |")
+      output.to_s.should contain("| Types | 100.0% / 100.0% | 0.0% / - |")
+      output.to_s.should contain("| **Average** | **50.0%** | **0.0%** |\n| Editor extras | - / - | - / - |")
     end
   end
 

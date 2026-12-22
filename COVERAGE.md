@@ -4,8 +4,9 @@ The starting points are Crystal's [Syntax and Semantics reference](https://cryst
 and the [LSP 3.18 specification](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/)
 and [request model](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/metaModel/metaModel.json).
 The unit of scoring is one marker. `-v --validate` prints the current
-distribution. Hover has many more examples than the other methods, so an
-overall pass fraction weights type inference heavily.
+distribution. Hover has many more examples than the other methods. The
+[score by feature group](README.md#reading-the-tables) gives each kind of
+question the same weight.
 
 ## Coverage matrix
 
@@ -53,8 +54,8 @@ Use the same fixture revision, toolchain, target and run mode for each
 server. The runner uses advertised capabilities and the same expectations
 for every executable. Compare pass/tested by method alongside unsupported
 and unobserved counts. A server that implements more features may attempt
-many more checks. The overall marker count gives more weight to frequently
-sampled operations such as hover.
+many more checks. The grouped average counts unsupported checks as unsolved
+and leaves out features where servers can reasonably differ.
 
 The compiler establishes type expectations and whether invalid examples
 compile after repair. A diagnostic check uses the line and severity,

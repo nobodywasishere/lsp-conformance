@@ -19,5 +19,8 @@
   "clear-ls": [
     "clear-ls",
     "lsp"
+  ],
+  "words": [
+    "./words"
   ]
 }

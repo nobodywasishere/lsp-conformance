@@ -539,6 +539,26 @@ RSS is the highest sampled value across sessions.
   means the runner lacked evidence to evaluate a check.
   The partial, unanswered and unobserved columns appear only when needed.
 
+The second table compares feature groups. Prefer its **average** to a total
+of all markers, where hovers alone outnumber everything else.
+
+- **Solved** is the share of all markers with a right answer, whether the
+  others were wrong, missing or unsupported. Unobserved ones are left out.
+- **Accuracy** is the share of right answers among those given, so it shows
+  how far you can trust an answer.
+- **Average** is the mean solved share of the groups above it. **Editor
+  extras** stay out of it: documentation layout, inlay hints, code lenses,
+  linked editing, monikers, inline completion and values, and formatting on
+  save or while typing. Good servers can differ on those.
+
+Some markers can be solved without understanding Crystal. For comparison,
+build a [server that only matches words](tools/words.cr) and score it too:
+
+```sh
+crystal build tools/word_server.cr -o words
+crystal run src/main.cr -- --check microlite words
+```
+
 The first table scores one full pass over the fixtures. **Init** measures
 launch through the `initialize` response. **First query** starts at the first
 `didOpen` and ends at the first supported query's response. This captures
