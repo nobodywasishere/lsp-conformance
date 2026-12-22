@@ -158,7 +158,7 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/completion` | request | 54 | 1 |  |
 | `textDocument/declaration` | request | 2 | 0 |  |
 | `textDocument/definition` | request | 224 | 3 |  |
-| `textDocument/diagnostic` | request | 18 | 13 |  |
+| `textDocument/diagnostic` | request | 20 | 15 |  |
 | `textDocument/didChange` | notification | 0 | 0 | Edit and undo |
 | `textDocument/didClose` | notification | 0 | 0 | Session only |
 | `textDocument/didOpen` | notification | 0 | 0 | Session only |
@@ -180,7 +180,7 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `textDocument/prepareCallHierarchy` | request | 6 | 0 |  |
 | `textDocument/prepareRename` | request | 2 | 0 |  |
 | `textDocument/prepareTypeHierarchy` | request | 3 | 0 |  |
-| `textDocument/publishDiagnostics` | notification | 2 | 2 |  |
+| `textDocument/publishDiagnostics` | notification | 1 | 1 |  |
 | `textDocument/rangeFormatting` | request | 3 | 0 |  |
 | `textDocument/rangesFormatting` | request | 2 | 0 |  |
 | `textDocument/references` | request | 40 | 1 |  |
@@ -204,7 +204,7 @@ All rows have a validated [schema example](protocol/examples.json). Methods with
 | `workspace/applyEdit` | request | 0 | 0 | Lifecycle: workspace edits |
 | `workspace/codeLens/refresh` | request | 0 | 0 | Lifecycle: refresh |
 | `workspace/configuration` | request | 0 | 0 | Lifecycle: scoped settings |
-| `workspace/diagnostic` | request | 3 | 2 |  |
+| `workspace/diagnostic` | request | 2 | 1 |  |
 | `workspace/diagnostic/refresh` | request | 0 | 0 | Lifecycle: refresh |
 | `workspace/didChangeConfiguration` | notification | 0 | 0 | Lifecycle: scoped settings |
 | `workspace/didChangeWatchedFiles` | notification | 0 | 0 | Lifecycle: folders and files |
@@ -254,11 +254,11 @@ Search for a marker name such as `rename` or `signatureHelp.activeParameter`. Ea
 | [errors/ambiguous_cast](fixtures/errors/ambiguous_cast.cr) | `diagnostic` | `diagnostic.noErrors` |
 | [errors/block_result](fixtures/errors/block_result.cr) | `diagnostic` | `diagnostic.noErrors` |
 | [errors/class_storage](fixtures/errors/class_storage.cr) | `diagnostic` | `diagnostic.noErrors` |
-| [errors/generic](fixtures/errors/generic.cr) | `workspaceDiagnostic` | `workspaceDiagnostic.noErrors` |
+| [errors/generic](fixtures/errors/generic.cr) | `diagnostic` | `diagnostic.noErrors` |
 | [errors/initialization](fixtures/errors/initialization.cr) | `diagnostic` | `diagnostic.noErrors` |
 | [errors/misspelled_local](fixtures/errors/misspelled_local.cr) | `codeAction.fix`, `diagnostic` | `diagnostic.noErrors` |
 | [errors/named_argument](fixtures/errors/named_argument.cr) | `diagnostic` | `diagnostic.noErrors` |
-| [errors/nilable](fixtures/errors/nilable.cr) | `publishDiagnostics` | `publishDiagnostics.empty` |
+| [errors/nilable](fixtures/errors/nilable.cr) | `diagnostic` | `diagnostic.noErrors` |
 | [errors/non_exhaustive](fixtures/errors/non_exhaustive.cr) | `diagnostic` | `diagnostic.noErrors` |
 | [errors/overloads](fixtures/errors/overloads.cr) | `diagnostic` | `diagnostic.noErrors` |
 | [errors/restriction](fixtures/errors/restriction.cr) | `diagnostic` | `diagnostic.noErrors` |

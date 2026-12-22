@@ -257,9 +257,9 @@ declared after their uses. They replace numeric definition line numbers.
 | `semanticTokens: class` | Full relative token stream identifies the cursor as `class` using the server's legend |
 | `semanticTokensRange: class` | Same token check on a range response |
 | `semanticTokensDelta: class` | Same check after applying a delta or accepting a full replacement |
-| `diagnostic: error` | A pulled diagnostic with this severity starts on the cursor line |
-| `diagnostic.empty: true` | A document pull establishes that this file has no diagnostics |
-| `diagnostic.noErrors: true` | A document pull has no errors; warnings, information and hints are allowed |
+| `diagnostic: error` | A pushed or pulled diagnostic with this severity starts on the cursor line |
+| `diagnostic.empty: true` | The server reports that this file has no diagnostics |
+| `diagnostic.noErrors: true` | The server reports no errors for this file; warnings, information and hints are allowed |
 | `diagnostic.related: amount -> error` | Pull the file containing label `amount` and check its related report for an error on this line |
 | `workspaceDiagnostic: error` | A workspace pull reports an error on the marked line in this file |
 | `workspaceDiagnostic.empty: true` | A workspace report explicitly establishes that this file is clean |
@@ -348,11 +348,19 @@ formatting on save is a behavior tested here, not an LSP requirement.
 Run `crystal run tools/verify_format_events.cr` to compare the expectations
 with Crystal's formatter and compile both source versions.
 
-Push checks require document open/close synchronization. The runner waits
-up to two seconds for a matching baseline, ignoring other URIs and stale
-versions. Servers may omit the version. Silence is **unobserved**, excluded
-from the method denominator. The [push project](fixtures/projects/push/main.cr)
-checks a type error, its removal and undo. Notifications do not enter
+`diagnostic` checks what an editor would show, so an answer can arrive as
+a pull, a notification or both. When the server supports pulls, the runner
+merges its report with any notification for the current text. Otherwise it
+waits up to five seconds for a notification that satisfies the check,
+ignoring other URIs and stale versions. A clean file must stay clean for
+half a second, since servers may publish an empty list before their analysis.
+A silent server that has published for another document is **missing** an
+expected error. If it never publishes, or the file should be clean, silence
+is **unobserved** and excluded from the method denominator.
+
+`publishDiagnostics` and `workspaceDiagnostic` test one transport and appear
+only in their own projects. Servers may omit the version of a notification.
+The [push project](fixtures/projects/push/main.cr) checks a type error, its removal and undo. Notifications do not enter
 request timing rounds. Unversioned publications cannot prove which edit
 triggered the report.
 

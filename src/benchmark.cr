@@ -5,6 +5,7 @@ require "./freshness"
 require "./quick_fixes"
 require "./workspace_diagnostics"
 require "./document_diagnostics"
+require "./document_problems"
 
 class MemorySampler
   getter peak = 0
@@ -151,9 +152,11 @@ class Suite
   @diagnostics = WorkspaceDiagnostics.new
   @pulls = DocumentDiagnostics.new
   @token_bases = {} of String => JSON::Any
+  @problems : DocumentProblems
 
   def initialize(@client : Client, @caps : JSON::Any, @docs : Array(Document),
                  @shared_labels : Bool, @output : IO? = STDOUT, @limit : Time::Span = 10.seconds) : Nil
+    @problems = DocumentProblems.new(@client, @caps, @pulls, Math.min(DocumentProblems::LIMIT, @limit))
   end
 
   def run(check_only : Bool = false) : Nil
@@ -209,20 +212,42 @@ class Suite
 
   private def supported?(check)
     if check.assertion == "diagnostic.related"
-      return @caps["diagnosticProvider"]?.try(&.as_h?).try(&.["interFileDependencies"]?) == true
+      return related_files?
+    end
+
+    if check.feature == "diagnostic"
+      return @problems.supported?
     end
 
     trigger = check.feature == "onTypeFormatting" ? check.trigger : nil
     Protocol.supported?(@caps, check.feature, trigger)
   end
 
-  private def request(doc, check, limit = @limit)
-    if check.feature == "diagnostic"
-      return @pulls.request(@client, @caps, @docs, doc, check, limit)
-    end
+  private def related_files?
+    @caps["diagnosticProvider"]?.try(&.as_h?).try(&.["interFileDependencies"]?) == true
+  end
 
-    if check.feature == "workspaceDiagnostic"
-      return @diagnostics.request(@client, @caps, @docs, doc, limit)
+  # These answers arrive as notifications, not as replies to a request.
+  private def pushed?(check)
+    check.feature == "publishDiagnostics" || (check.feature == "diagnostic" && !@problems.pull?)
+  end
+
+  private def diagnostic_report(doc, check, limit)
+    case check.assertion
+    when .starts_with?("workspaceDiagnostic")
+      @diagnostics.request(@client, @caps, @docs, doc, limit)
+    when .starts_with?("publishDiagnostics")
+      DocumentProblems.report(@client.publication(doc.uri, doc.version, limit))
+    when "diagnostic.related"
+      @pulls.request(@client, @caps, @docs, doc, check, limit)
+    else
+      @problems.request(@docs, doc, check, limit)
+    end
+  end
+
+  private def request(doc, check, limit = @limit)
+    if EditorResults::DIAGNOSTICS.includes?(check.feature)
+      return diagnostic_report(doc, check, limit)
     end
 
     if check.feature == "willSaveWaitUntil" && @caps["textDocumentSync"]["willSave"]? == true
@@ -248,11 +273,7 @@ class Suite
     end
 
     if check.feature == "codeAction"
-      return QuickFixes.request(@client, @caps, doc, check, limit, @pulls, @docs)
-    end
-
-    if check.feature == "publishDiagnostics"
-      return @client.publication(doc.uri, doc.version, limit)
+      return QuickFixes.request(@client, @caps, doc, check, limit, @problems, @docs)
     end
 
     Protocol.request(@client, doc.uri, check, limit)
@@ -310,13 +331,18 @@ class Suite
 
     if !supported?(check)
       status = "unsupported"
-    elsif check.feature == "publishDiagnostics"
-      status = await_baseline(doc, check)
-      @push_baselines[doc.uri] = status
+    elsif pushed?(check)
+      status = @problems.await(doc, check) { |report| judge(doc, check, report) }
+      @push_baselines["#{doc.uri} #{check.feature}"] = status
     else
       status, elapsed, result = query(doc, check, start)
       @first_ms ||= elapsed
       detail = " #{elapsed.round(2)}ms"
+
+      if status.in?("wrong", "missing") && check.assertion == "diagnostic" && @client.publishes?
+        # The server may push what its pull report omits.
+        status = @problems.await(doc, check) { |report| judge(doc, check, report) }
+      end
 
       if status.in?("wrong", "unanswered")
         detail += " #{result.to_json[0, 180]}"
@@ -333,22 +359,6 @@ class Suite
     features[check.feature][status] += 1
     location = "#{doc.path}:#{check.line + 1}"
     @output.try &.puts "  #{location} #{check.assertion} → #{check.expected}: #{status}#{detail}"
-  end
-
-  # A server may publish an empty report before completing its analysis.
-  # Silence is inconclusive: LSP has no push provider capability.
-  private def await_baseline(doc, check)
-    status = nil
-    deadline = Time.instant + 2.seconds
-    loop do
-      result = request(doc, check, deadline - Time.instant)
-      status = judge(doc, check, result)
-      if status == "pass"
-        return status
-      end
-    end
-  rescue Client::RequestTimeout
-    status || "unobserved"
   end
 
   private def measure_warm_queries
@@ -384,6 +394,7 @@ class Suite
 
     each_query do |doc, check|
       start = Time.instant
+      @client.discard_publication(doc.uri)
       @client.notify("textDocument/didChange", doc.change(incremental))
       status, elapsed, _ = query(doc, doc.adjusted(check), start)
       edits << elapsed
@@ -434,17 +445,16 @@ class Suite
     end
 
     if target.feature.in?("workspaceDiagnostic", "diagnostic") && doc != source
-      return @caps["diagnosticProvider"]["interFileDependencies"]? == true
+      return pushed?(target) || related_files?
     end
 
     true
   end
 
   private def baseline_failure(doc, baseline, target)
-    status = case baseline.feature
-             when "publishDiagnostics"
-               @push_baselines[doc.uri]?
-             when "semanticTokensDelta"
+    status = if pushed?(baseline)
+               @push_baselines["#{doc.uri} #{baseline.feature}"]?
+             elsif baseline.feature == "semanticTokensDelta"
                prime_tokens(doc, baseline)
              else
                classify(doc, baseline, target, @limit).first
@@ -537,7 +547,7 @@ class Suite
   private def each_query(&)
     queries = @docs.map do |doc|
       checks = doc.checks.select do |check|
-        !check.feature.in?("publishDiagnostics", "codeAction", "willSaveWaitUntil", "workspaceDiagnostic") && supported?(check)
+        !pushed?(check) && !check.feature.in?("codeAction", "willSaveWaitUntil", "workspaceDiagnostic") && supported?(check)
       end
       {doc, checks}
     end

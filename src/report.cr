@@ -79,10 +79,15 @@ class Report
     aggregate(name, suite, workspace).add(suite)
   end
 
+  # Either transport can satisfy these checks.
+  def self.method_label(feature : String) : String
+    feature == "diagnostic" ? "diagnostics (push or pull)" : Protocol.method(feature)
+  end
+
   private def aggregate(name, suite, workspace)
     by_method = @features[name] ||= {} of String => Hash(String, Int32)
     suite.features.each do |feature, counts|
-      combined = by_method[Protocol.method(feature)] ||= Hash(String, Int32).new(0)
+      combined = by_method[Report.method_label(feature)] ||= Hash(String, Int32).new(0)
       counts.each { |status, count| combined[status] += count }
     end
 

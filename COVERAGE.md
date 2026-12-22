@@ -58,7 +58,8 @@ sampled operations such as hover.
 
 The compiler establishes type expectations and whether invalid examples
 compile after repair. A diagnostic check uses the line and severity,
-independently of message wording. Navigation, rename and reference checks
+independently of message wording
+and of whether the server pushes it or answers a pull. Navigation, rename and reference checks
 use source bindings. Protocol checks accept the supported equivalent
 response forms documented in the [marker reference](README.md#assertions).
 Suggestions, inlay hints, token categories, documentation presentation and

@@ -1,5 +1,5 @@
 label = ARGV.first?
 p label.size
-# ^ publishDiagnostics: error
-# ^ after.publishDiagnostics.empty: true
+# ^ diagnostic: error
+# ^ after.diagnostic.noErrors: true
 #       ^ edit: try(&.size)

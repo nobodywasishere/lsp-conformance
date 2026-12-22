@@ -103,6 +103,11 @@ module TestServer
 
   private def self.publish(document)
     uri = document["uri"].as_s
+    if uri.ends_with?("/settling.cr")
+      publish_late(uri)
+      return
+    end
+
     unless uri.ends_with?("/push.cr")
       return
     end
@@ -119,6 +124,15 @@ module TestServer
     else
       send_frame({method: method, params: {uri: uri, version: version, diagnostics: diagnostics}})
     end
+  end
+
+  # Report a clean file before the analysis finds its error.
+  private def self.publish_late(uri)
+    method = "textDocument/publishDiagnostics"
+    send_frame({method: method, params: {uri: uri, version: nil, diagnostics: [] of String}})
+    sleep 100.milliseconds
+    range = {start: {line: 0, character: 0}, end: {line: 0, character: 2}}
+    send_frame({method: method, params: {uri: uri, diagnostics: [{range: range, severity: 1, message: "Late"}]}})
   end
 
   private def self.respond(message)

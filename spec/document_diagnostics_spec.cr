@@ -75,7 +75,7 @@ describe DocumentDiagnostics do
 
   it "gates related pulls and cross-file edits independently of ordinary document support" do
     semantic_run("pull-disabled", "document_diagnostics") do |suite, messages|
-      suite.counts.should eq({"unsupported" => 3})
+      suite.counts.should eq({"unobserved" => 2, "unsupported" => 1})
       pulls(messages).should be_empty
     end
     semantic_run("pull-local", "document_diagnostics") do |suite, messages|

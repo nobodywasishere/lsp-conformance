@@ -6,6 +6,8 @@ module EditorResults
     diagnostic publishDiagnostics workspaceDiagnostic semanticTokens semanticTokensRange semanticTokensDelta
     incomingCalls outgoingCalls supertypes subtypes linkedEditingRange]
 
+  DIAGNOSTICS = %w[diagnostic publishDiagnostics workspaceDiagnostic]
+
   def self.judge(check : Check, result : JSON::Any, doc : Document?, caps : JSON::Any?) : String
     case check.feature
     when "documentSymbol"
@@ -16,7 +18,7 @@ module EditorResults
       hierarchy(check, result)
     when "signatureHelp"
       signature(check, result)
-    when "diagnostic", "publishDiagnostics", "workspaceDiagnostic"
+    when .in?(DIAGNOSTICS)
       diagnostics(check, result)
     when "semanticTokens", "semanticTokensDelta", "semanticTokensRange"
       tokens(check, result, caps)
@@ -241,13 +243,11 @@ module EditorResults
       return "unobserved"
     end
 
-    if check.feature == "publishDiagnostics"
-      items = result["diagnostics"].as_a
-    elsif result["kind"] == "full"
-      items = result["items"].as_a
-    else
+    unless result["kind"] == "full"
       return "wrong"
     end
+
+    items = result["items"].as_a
 
     if check.operator == "empty"
       return items.empty? ? "pass" : "wrong"

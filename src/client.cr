@@ -37,6 +37,10 @@ class Client
   @callback_deadline : Time::Instant?
   @messages = Channel(JSON::Any | Exception).new
   @published = {} of String => JSON::Any
+  @latest = {} of String => JSON::Any
+
+  # Whether any diagnostics were published during this session.
+  getter? publishes = false
   @lost : ConnectionLost?
 
   getter process : Process
@@ -337,7 +341,9 @@ class Client
       end
     elsif incoming == "textDocument/publishDiagnostics"
       if uri = params.as_h?.try(&.["uri"]?).try(&.as_s?)
+        @publishes = true
         @published[uri] = params
+        @latest[uri] = params
       end
     end
 
@@ -444,7 +450,7 @@ class Client
     deadline = Time.instant + limit
     loop do
       if params = @published.delete(uri)
-        unless params["version"]? && params["version"] != version
+        if current?(params, version)
           return params
         end
       end
@@ -453,8 +459,22 @@ class Client
     end
   end
 
+  # The last list for this text, even if it was already returned.
+  def latest_publication(uri : String, version : Int32) : JSON::Any?
+    params = @latest[uri]?
+    if params && current?(params, version)
+      params
+    end
+  end
+
+  private def current?(params, version)
+    reported = params["version"]?.try(&.raw)
+    reported.nil? || reported == version
+  end
+
   def discard_publication(uri : String) : Nil
     @published.delete(uri)
+    @latest.delete(uri)
   end
 
   private def lost(cause)
