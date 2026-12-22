@@ -219,7 +219,7 @@ declared after their uses. They replace numeric definition line numbers.
 | `hover.excludes: Nil` | Substring absent from a nonempty hover |
 | `definition: method` | Exact set of target labels |
 | `references: declaration, usage` | Exact set of locations, including the declaration |
-| `completion.includes: size, empty?` | Both completion labels appear |
+| `completion.includes: size, empty?` | Both completion labels appear, without methods of unrelated types |
 | `completion.documentation: tracking_number -> parcel tracking number` | The named completion documents this phrase |
 | `completion.excludes: secret` | No item has that label |
 | `completion.visible: parcel_summary -> parcel_secret, parcel_expand` | The public name appears and neither hidden name appears in the same response |
@@ -227,13 +227,13 @@ declared after their uses. They replace numeric definition line numbers.
 | `rename: total -> declaration, usage` | Replace exactly the two labeled identifiers with `total` |
 | `declaration: method` | Declaration locations |
 | `typeDefinition: klass` | Type definition locations for the expression |
-| `implementation.includes: derived` | Implementations include the labeled declaration |
+| `implementation: derived \| derived, leaf` | One of these exact sets of labels, with or without the queried declaration |
 | `documentHighlight: binding, use` | Exact identifier spans in this file |
 | `prepareRename: use` | Exact identifier range, placeholder range or matching client default word |
 | `selectionRange: use` | Nested selection chain contains this identifier span |
-| `foldingRange: finish` | Fold starts on the cursor line and ends at the label; a closing `end` can remain visible |
+| `foldingRange: finish` | Fold starts on the cursor line and ends at the label; a closing `end` can remain visible. No other fold starts there |
 | `signatureHelp.activeParameter: points` | Declared name of the active parameter, wherever the server lists it. Use a zero-based index only for unnamed parameters |
-| `signatureHelp.includes: points` | Substring in the active signature's label |
+| `signatureHelp.includes: points` | Whole word or phrase in the active signature's label |
 | `documentSymbol.includes: Invoice, total` | Names in a flat or hierarchical document outline |
 | `workspaceSymbol: Invoice` | Query `Invoice` returns an exact name match |
 | `workspaceSymbol.location: ShippingManifest -> manifest` | The named symbol's location covers the labeled declaration |
@@ -249,9 +249,10 @@ declared after their uses. They replace numeric definition line numbers.
 | `outgoingCalls: callee` | A prepared item calls this name |
 | `supertypes: Base` | Immediate supertype of a prepared type |
 | `subtypes: Derived` | Immediate subtype of a prepared type |
-| `inlayHint.includes: Int32` | Hint at this exact position contains the text, including multipart labels |
+| `inlayHint.type: Array(Int32)` | Hint at this exact position shows this type, in any equivalent spelling |
+| `inlayHint.parameter: hours` | Hint at this exact position shows this parameter name |
 | `documentLink: red` | A link covering the cursor targets the file containing label `red` |
-| `codeLens: actionable` | A single-line lens on this line supplies a nonblank title and command ID |
+| `codeLens: actionable` | A single-line lens on this line supplies a nonblank title and command ID. No lens sits on a blank line, comment or closing delimiter |
 | `documentColor: #18a0fb80` | RGBA channels and range match the marked hex color |
 | `colorPresentation: #00ff00` | A proposed change produces this color and preserves surrounding source |
 | `semanticTokens: class` | Full relative token stream identifies the cursor as `class` using the server's legend |

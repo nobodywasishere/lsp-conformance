@@ -1,9 +1,9 @@
 abstract class AbstractPair(A, B)
 #              ^ label: pair
-#              ^ implementation.includes: reverse
+#              ^ implementation: reverse | reverse, leaf
 #              ^ subtypes: ReversedPair
   abstract def pair : Tuple(A, B)
-  #            ^ implementation.includes: concrete
+  #            ^ implementation: concrete
 end
 
 class ReversedPair(X, Y) < AbstractPair(Y, X)

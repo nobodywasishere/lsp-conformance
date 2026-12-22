@@ -10,7 +10,7 @@ end
 
 amount = double_price(7)
 # @0 label: binding
-#     ^ inlayHint.includes: Int32
+#     ^ inlayHint.type: Int32
 puts amount
 #    ^ label: use
 #    ^ prepareRename: use

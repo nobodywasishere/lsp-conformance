@@ -21,7 +21,7 @@ caption = parcel.destination.label("Oak")
 #                            ^ definition: label
 #                            ^ completion.includes: label
 #                                  ^ signatureHelp.includes: prefix
-#                                  ^ inlayHint.includes: prefix
+#                                  ^ inlayHint.parameter: prefix
 p caption
 # ^ hover.type: String
 street = parcel.destination

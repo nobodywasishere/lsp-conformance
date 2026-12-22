@@ -1,8 +1,8 @@
 abstract class ReadingSource
 #              ^ label: base
-#              ^ implementation.includes: meter, gauge
+#              ^ implementation: meter, gauge
   abstract def measure : Int32
-  #            ^ implementation.includes: first, second
+  #            ^ implementation: first, second
 end
 
 class ReadingMeter < ReadingSource

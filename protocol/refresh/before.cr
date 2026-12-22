@@ -1,7 +1,7 @@
 require "spec"
 
 quantity = 123
-#       ^ inlayHint.includes: Int32
+#       ^ inlayHint.type: Int32
 #           ^ semanticTokens: number
 limit : Int32 = 10
 # @0 diagnostic.noErrors: true

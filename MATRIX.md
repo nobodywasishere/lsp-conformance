@@ -334,9 +334,9 @@ Search for a marker name such as `rename` or `signatureHelp.activeParameter`. Ea
 | [language/methods/block_contracts](fixtures/language/methods/block_contracts.cr) | `definition`, `hover.type`, `signatureHelp.includes` |  |
 | [language/methods/blocks](fixtures/language/methods/blocks.cr) | `hover.type` |  |
 | [language/methods/call_edges](fixtures/language/methods/call_edges.cr) | `incomingCalls`, `outgoingCalls`, `prepareCallHierarchy` | `outgoingCalls` |
-| [language/methods/chained_calls](fixtures/language/methods/chained_calls.cr) | `completion.includes`, `definition`, `hover.type`, `inlayHint.includes`, `signatureHelp.includes`, `typeDefinition` |  |
+| [language/methods/chained_calls](fixtures/language/methods/chained_calls.cr) | `completion.includes`, `definition`, `hover.type`, `inlayHint.parameter`, `signatureHelp.includes`, `typeDefinition` |  |
 | [language/methods/class_storage](fixtures/language/methods/class_storage.cr) | `completion.includes`, `definition`, `hover.type` |  |
-| [language/methods/delegation](fixtures/language/methods/delegation.cr) | `completion.includes`, `definition`, `hover.type`, `inlayHint.includes`, `signatureHelp.activeParameter`, `signatureHelp.includes` |  |
+| [language/methods/delegation](fixtures/language/methods/delegation.cr) | `completion.includes`, `definition`, `hover.type`, `inlayHint.parameter`, `signatureHelp.activeParameter`, `signatureHelp.includes` |  |
 | [language/methods/direct_fields](fixtures/language/methods/direct_fields.cr) | `definition`, `documentHighlight`, `hover.type`, `references` |  |
 | [language/methods/dispatch](fixtures/language/methods/dispatch.cr) | `definition`, `definition.excludes`, `hover.type` |  |
 | [language/methods/documentation](fixtures/language/methods/documentation.cr) | `completion.documentation`, `definition`, `hover.documentation`, `hover.excludes` |  |
@@ -373,17 +373,17 @@ Search for a marker name such as `rename` or `signatureHelp.activeParameter`. Ea
 | [language/primitives/layout](fixtures/language/primitives/layout.cr) | `hover.type` |  |
 | [language/primitives/operands](fixtures/language/primitives/operands.cr) | `definition`, `hover.type`, `references`, `rename`, `semanticTokensRange` |  |
 | [language/primitives/pointers](fixtures/language/primitives/pointers.cr) | `definition`, `hover.type` |  |
-| [language/types/abstract_dispatch](fixtures/language/types/abstract_dispatch.cr) | `completion.includes`, `definition`, `definition.excludes`, `hover.type`, `implementation.includes` |  |
+| [language/types/abstract_dispatch](fixtures/language/types/abstract_dispatch.cr) | `completion.includes`, `definition`, `definition.excludes`, `hover.type`, `implementation` |  |
 | [language/types/aliases](fixtures/language/types/aliases.cr) | `definition`, `hover.type` |  |
 | [language/types/autocast](fixtures/language/types/autocast.cr) | `hover.type` |  |
 | [language/types/constants](fixtures/language/types/constants.cr) | `definition`, `hover.type` |  |
 | [language/types/enums](fixtures/language/types/enums.cr) | `definition`, `documentSymbol.includes`, `hover.type` |  |
-| [language/types/generic_fields](fixtures/language/types/generic_fields.cr) | `completion.includes`, `definition`, `hover.type`, `inlayHint.includes`, `references`, `typeDefinition` |  |
+| [language/types/generic_fields](fixtures/language/types/generic_fields.cr) | `completion.includes`, `definition`, `hover.type`, `inlayHint.type`, `references`, `typeDefinition` |  |
 | [language/types/generics](fixtures/language/types/generics.cr) | `hover.type` |  |
 | [language/types/grammar](fixtures/language/types/grammar.cr) | `hover.type` |  |
 | [language/types/qualified_returns](fixtures/language/types/qualified_returns.cr) | `definition`, `definition.excludes`, `hover.type`, `typeDefinition` |  |
 | [language/types/reflection](fixtures/language/types/reflection.cr) | `hover.type` |  |
-| [language/types/remapping](fixtures/language/types/remapping.cr) | `completion.includes`, `definition`, `hover.type`, `implementation.includes`, `prepareCallHierarchy`, `prepareTypeHierarchy`, `subtypes`, `supertypes`, `typeDefinition` |  |
+| [language/types/remapping](fixtures/language/types/remapping.cr) | `completion.includes`, `definition`, `hover.type`, `implementation`, `prepareCallHierarchy`, `prepareTypeHierarchy`, `subtypes`, `supertypes`, `typeDefinition` |  |
 | [language/types/restrictions](fixtures/language/types/restrictions.cr) | `hover.type` |  |
 | [language/types/specializations](fixtures/language/types/specializations.cr) | `completion.documentation`, `declaration`, `definition`, `documentSymbol.includes`, `foldingRange`, `hover.documentation`, `hover.type`, `moniker.same`, `references`, `rename`, `selectionRange`, `workspaceSymbol.location` | `hover.type` |
 | [language/types/unions](fixtures/language/types/unions.cr) | `hover.type` |  |
@@ -464,19 +464,19 @@ Search for a marker name such as `rename` or `signatureHelp.activeParameter`. Ea
 | [projects/wildcard/widgets/icons/icon](fixtures/projects/wildcard/widgets/icons/icon.cr) |  |  |
 | [projects/workspace_diagnostics/amount](fixtures/projects/workspace_diagnostics/amount.cr) | `workspaceDiagnostic.noErrors` |  |
 | [projects/workspace_diagnostics/main](fixtures/projects/workspace_diagnostics/main.cr) | `workspaceDiagnostic` | `workspaceDiagnostic.noErrors` |
-| [protocol/calls](fixtures/protocol/calls.cr) | `diagnostic.empty`, `inlayHint.includes`, `prepareCallHierarchy`, `signatureHelp.activeParameter`, `signatureHelp.includes` |  |
+| [protocol/calls](fixtures/protocol/calls.cr) | `diagnostic.empty`, `inlayHint.parameter`, `prepareCallHierarchy`, `signatureHelp.activeParameter`, `signatureHelp.includes` |  |
 | [protocol/colors](fixtures/protocol/colors.cr) | `colorPresentation`, `documentColor` | `documentColor` |
 | [protocol/errors](fixtures/protocol/errors.cr) | `diagnostic` |  |
 | [protocol/format_events](fixtures/protocol/format_events.cr) | `onTypeFormatting`, `willSaveWaitUntil` |  |
 | [protocol/format_string](fixtures/protocol/format_string.cr) | `formatting`, `rangeFormatting` |  |
 | [protocol/formatting](fixtures/protocol/formatting.cr) | `formatting`, `rangeFormatting`, `rangesFormatting` |  |
 | [protocol/hierarchy](fixtures/protocol/hierarchy.cr) | `incomingCalls`, `outgoingCalls`, `semanticTokensDelta`, `semanticTokensRange`, `subtypes`, `supertypes` |  |
-| [protocol/implementations](fixtures/protocol/implementations.cr) | `definition`, `implementation.includes`, `typeDefinition` |  |
+| [protocol/implementations](fixtures/protocol/implementations.cr) | `definition`, `implementation`, `typeDefinition` |  |
 | [protocol/inline](fixtures/protocol/inline.cr) | `inlineCompletion`, `inlineCompletion.automatic`, `inlineValue` |  |
 | [protocol/linked](fixtures/protocol/linked.cr) | `linkedEditingRange` |  |
 | [protocol/monikers](fixtures/protocol/monikers.cr) | `moniker.different`, `moniker.same` |  |
 | [protocol/outline](fixtures/protocol/outline.cr) | `declaration`, `definition`, `documentSymbol.includes`, `prepareCallHierarchy`, `prepareTypeHierarchy`, `semanticTokens`, `typeDefinition`, `workspaceSymbol` |  |
-| [protocol/ranges](fixtures/protocol/ranges.cr) | `documentHighlight`, `foldingRange`, `inlayHint.includes`, `prepareRename`, `selectionRange`, `semanticTokens` |  |
+| [protocol/ranges](fixtures/protocol/ranges.cr) | `documentHighlight`, `foldingRange`, `inlayHint.type`, `prepareRename`, `selectionRange`, `semanticTokens` |  |
 | [protocol/save_clean](fixtures/protocol/save_clean.cr) | `willSaveWaitUntil.unchanged` |  |
 | [protocol/search_items](fixtures/protocol/search_items.cr) | `completion.documentation`, `workspaceSymbol.location` |  |
 | [protocol/token_comment](fixtures/protocol/token_comment.cr) | `semanticTokensDelta` | `semanticTokensDelta` |

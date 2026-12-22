@@ -15,7 +15,7 @@ end
 window = DeliveryWindow.new("2")
 #                           ^ signatureHelp.includes: hours
 #                           ^ signatureHelp.activeParameter: hours
-#                           ^ inlayHint.includes: hours
+#                           ^ inlayHint.parameter: hours
 minutes = window.duration
 #                ^ completion.includes: duration
 p minutes

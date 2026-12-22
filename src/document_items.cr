@@ -57,7 +57,7 @@ module DocumentItems
     if check.feature == "inlayHint"
       point = item["position"]
       return point["line"] == check.line && point["character"] == check.character &&
-        !item["tooltip"]?.try(&.raw) && !!item["data"]? && EditorResults.hint_text(item["label"]).includes?(check.expected)
+        !item["tooltip"]?.try(&.raw) && !!item["data"]? && EditorResults.hint_status(item, check) != "wrong"
     end
 
     key = check.feature == "documentLink" ? "target" : "command"
@@ -81,9 +81,13 @@ module DocumentItems
     reply["range"]? == item["range"]
   end
 
-  def self.judge(check : Check, result : JSON::Any, documents : Array(Document)) : String
+  def self.judge(check : Check, result : JSON::Any, documents : Array(Document), current : Document? = nil) : String
     if result.as_a.empty?
       return "missing"
+    end
+
+    if check.feature == "codeLens" && current && cluttered?(result.as_a, current)
+      return "wrong"
     end
 
     matched = result.as_a.any? do |item|
@@ -117,6 +121,16 @@ module DocumentItems
     end
 
     left >= 0 && check.character.in?(left...right)
+  end
+
+  # A lens on a blank line, a comment or a closing delimiter refers to
+  # nothing. It means the server annotates lines without reading them.
+  private def self.cluttered?(items, doc)
+    lines = doc.current_text.lines
+    items.any? do |item|
+      line = item["range"]["start"]["line"].as_i
+      (lines[line]? || "").matches?(/\A\s*(?:#.*|end|[\])}])?\s*\z/)
+    end
   end
 
   private def self.actionable?(item)

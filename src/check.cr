@@ -54,9 +54,17 @@ struct Check
       [item_expectation]
     elsif feature == "rename"
       rename_options.flat_map(&.keys).uniq!
+    elsif feature == "implementation"
+      location_options.flatten.uniq!
     else
       expected.split(',').map(&.strip)
     end
+  end
+
+  # Some answers are complete with or without indirect results. Each
+  # alternative lists one acceptable set.
+  def location_options : Array(Array(String))
+    expected.split('|').map(&.split(',').map(&.strip))
   end
 
   def search_item? : Bool
@@ -138,6 +146,12 @@ struct Check
     end
   end
 
+  private def validate_hint
+    if operator == "type" ? TypeName.parse(expected).nil? : !expected.matches?(/\A[a-z_]\w*\z/)
+      raise "Expected a Crystal type or a parameter name"
+    end
+  end
+
   private def validate_label(source)
     unless expected.matches?(/\A[a-zA-Z_]\w*\z/)
       raise "Invalid label"
@@ -173,7 +187,8 @@ struct Check
       unless expected.to_i?.try(&.>=(0)) || expected.matches?(/\A[a-z_]\w*\z/)
         raise "Expected a parameter name or zero-based index"
       end
-    when "signatureHelp.includes", "workspaceSymbol", "inlayHint.includes",
+    when "inlayHint.type", "inlayHint.parameter" then validate_hint
+    when "signatureHelp.includes", "workspaceSymbol",
          "semanticTokens", "semanticTokensRange", "semanticTokensDelta",
          "prepareCallHierarchy", "prepareTypeHierarchy",
          "incomingCalls", "outgoingCalls", "supertypes", "subtypes"

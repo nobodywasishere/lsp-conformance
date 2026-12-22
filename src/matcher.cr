@@ -27,7 +27,7 @@ module Matcher
     end
 
     if check.feature.in?("documentLink", "codeLens")
-      return DocumentItems.judge(check, result, documents)
+      return DocumentItems.judge(check, result, documents, current)
     end
 
     if EditorResults::FEATURES.includes?(check.feature)
@@ -53,17 +53,25 @@ module Matcher
     when "codeAction"
       TextEdits.quick_fix(check, result, current || documents.first)
     else
-      basic_result(check, result, documents)
+      basic_result(check, result, documents, current)
     end
   end
 
-  private def self.basic_result(check, result, documents)
+  # Methods of TCPSocket and OpenSSL contexts. No fixture has such a
+  # receiver, so only an unfiltered list of known names contains them.
+  UNRELATED = %w[tcp_nodelay? add_x509_verify_flags]
+
+  private def self.basic_result(check, result, documents, current)
     case check.feature
     when "hover"
       hover(check, result["contents"])
     when "completion"
       items = result.as_a? || result["items"].as_a
       labels = items.map { |item| EditorResults.completion_name(item["label"].as_s) }
+      unless (labels & UNRELATED).empty?
+        return "wrong"
+      end
+
       if check.operator == "visible"
         return visibility(check, labels, items, result)
       end
@@ -72,9 +80,27 @@ module Matcher
       TextEdits.rename(check, result, documents)
     else
       actual = locations(result, documents, check.feature)
+      if check.assertion == "implementation"
+        return implementations(check, actual, documents, current)
+      end
+
       wanted = check.location_check? ? targets(documents, check.names) : [] of String
       check.match_set(actual, wanted)
     end
+  end
+
+  # The queried declaration may lead its own list of implementations.
+  private def self.implementations(check, actual, documents, current)
+    options = check.location_options.map { |names| targets(documents, names) }
+    if current
+      actual -= ["#{current.uri}:#{check.line}:#{check.character}"] - options.flatten
+    end
+
+    if actual.empty?
+      return "missing"
+    end
+
+    options.any? { |wanted| actual.to_set == wanted.to_set } ? "pass" : "wrong"
   end
 
   private def self.visibility(check, labels, items, result)

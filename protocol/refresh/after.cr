@@ -1,7 +1,7 @@
 require "spec"
 
 quantity = "x"
-#       ^ inlayHint.includes: String
+#       ^ inlayHint.type: String
 #           ^ semanticTokens: string
 limit : Int32 = "ten"
 # @0 diagnostic: error

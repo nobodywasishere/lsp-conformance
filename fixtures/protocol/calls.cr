@@ -6,6 +6,6 @@ puts report_score("Ada", 42)
 #                 ^ signatureHelp.activeParameter: player
 #                        ^ signatureHelp.activeParameter: points
 #                        ^ signatureHelp.includes: points
-#                        ^ inlayHint.includes: points
+#                        ^ inlayHint.parameter: points
 #    ^ prepareCallHierarchy: report_score
 #    ^ diagnostic.empty: true

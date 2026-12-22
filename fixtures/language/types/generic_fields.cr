@@ -15,14 +15,14 @@ ints = BucketIndex(Int32).new
 texts = BucketIndex(String).new
 #       ^ definition: bucket
 numbers = ints.values
-#      ^ inlayHint.includes: Int32
+#      ^ inlayHint.type: Hash(String, Int32)
 #         ^ typeDefinition: bucket
 #              ^ label: int_call
 #              ^ definition: accessor
 #              ^ completion.includes: values
 #              ^ references: accessor, int_call, text_call
 names = texts.values
-#    ^ inlayHint.includes: String
+#    ^ inlayHint.type: Hash(String, String)
 #             ^ label: text_call
 #             ^ definition: accessor
 #             ^ completion.includes: values

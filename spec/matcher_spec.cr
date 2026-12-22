@@ -217,6 +217,22 @@ describe Matcher do
     judge("completion.excludes", "baz", "[]").should eq("missing")
   end
 
+  it "rejects completion lists that ignore the receiver" do
+    items = %w[size upcase tcp_nodelay?].map { |label| {label: label} }
+    judge("completion.includes", "size, upcase", items.first(2).to_json).should eq("pass")
+    judge("completion.includes", "size, upcase", items.to_json).should eq("wrong")
+  end
+
+  it "accepts any listed set of implementations and the queried declaration" do
+    labels = {"near" => Label.new(1, 0, 1), "far" => Label.new(2, 0, 1), "other" => Label.new(3, 0, 1)}
+    doc = Document.new("a.cr", "file:///a", "a\nb\nc\nd", [] of Check, labels)
+    check = Check.new(0, 0, "implementation", "near | near, far")
+    {[1] => "pass", [2, 1] => "pass", [0, 1] => "pass", [2] => "wrong", [1, 2, 3] => "wrong", [0] => "missing"}.each do |lines, status|
+      items = lines.map { |line| {uri: doc.uri, range: {start: {line: line, character: 0}, end: {line: line, character: 1}}} }
+      Matcher.judge(check, JSON.parse(items.to_json), [doc], doc).should eq(status)
+    end
+  end
+
   it "tracks each target document's current offset and rejects extra locations" do
     labels = {"target" => Label.new(0, 2, 1)}
     doc = Document.new("a.cr", "file:///a", "  x", [] of Check, labels)

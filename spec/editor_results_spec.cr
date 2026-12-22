@@ -13,6 +13,14 @@ private def score(key : String, expected : String, response, offset : Int32 = 0)
   Matcher.judge(Check.new(offset, 2, key, expected), JSON.parse(response.to_json), [doc], doc, caps)
 end
 
+private def hint(label : String) : NamedTuple
+  {position: {line: 0, character: 2}, label: label}
+end
+
+private def first_line(first : Int32, last : Int32) : NamedTuple
+  {start: {line: 0, character: first}, end: {line: 0, character: last}}
+end
+
 describe EditorResults do
   it "accepts display parameters on symbols without confusing receiver or suffix" do
     items = [{name: "paint(color : String)"}]
@@ -83,12 +91,41 @@ describe EditorResults do
     score("foldingRange", "last", [{startLine: 1, endLine: 2}]).should eq("wrong")
   end
 
-  it "checks hint label parts only at the requested position" do
+  it "compares whole hint labels only at the requested position" do
     point = {line: 0, character: 2}
-    score("inlayHint.includes", "Int32", [{position: point, label: ": Int32"}]).should eq("pass")
+    score("inlayHint.type", "Int32", [hint(": Int32")]).should eq("pass")
     parts = [{value: ": "}, {value: "Int32"}]
-    score("inlayHint.includes", ": Int32", [{position: point, label: parts}]).should eq("pass")
-    score("inlayHint.includes", "Int32", [{position: point, label: parts}], 1).should eq("missing")
+    score("inlayHint.type", "Int32", [{position: point, label: parts}]).should eq("pass")
+    score("inlayHint.type", "Int32", [{position: point, label: parts}], 1).should eq("missing")
+
+    score("inlayHint.type", "Hash(String, Int32)", [hint(": Hash(String, ?)")]).should eq("partial")
+    score("inlayHint.type", "Int32", [hint(": Hash(String, Int32)")]).should eq("wrong")
+    score("inlayHint.parameter", "hours", [hint("hours:")]).should eq("pass")
+    score("inlayHint.parameter", "hours", [hint("office_hours:")]).should eq("wrong")
+    score("inlayHint.parameter", "hours", [hint(": Int32"), hint("hours:")]).should eq("pass")
+    score("inlayHint.parameter", "hours", %w[a b hours:].map { |label| hint(label) }).should eq("wrong")
+  end
+
+  it "matches whole words in signatures" do
+    help = {signatures: [{label: "find(invalid : Bool, @id : Int32)"}]}
+    score("signatureHelp.includes", "invalid", help).should eq("pass")
+    score("signatureHelp.includes", "id", help).should eq("wrong")
+    score("signatureHelp.includes", "find(invalid", help).should eq("pass")
+  end
+
+  it "requires hierarchy items to select the declaration they name" do
+    item = {name: "Box#xy", uri: "file:///a", selectionRange: first_line(2, 4)}
+    score("prepareTypeHierarchy", "Box#xy", [item]).should eq("pass")
+    score("prepareTypeHierarchy", "Box#xy", [item.merge(selectionRange: first_line(0, 4))]).should eq("pass")
+    score("prepareTypeHierarchy", "Box#xy", [item.merge(selectionRange: first_line(3, 4))]).should eq("wrong")
+    score("prepareTypeHierarchy", "Box#xy", [item.merge(selectionRange: first_line(90, 92))]).should eq("wrong")
+    score("prepareTypeHierarchy", "Box#xy", [item.merge(uri: "file:///other", selectionRange: first_line(0, 2))]).should eq("pass")
+  end
+
+  it "rejects competing folds that start on the same line" do
+    folds = [{startLine: 0, endLine: 1}, {startLine: 0, endLine: 4}]
+    score("foldingRange", "last", folds.first(1)).should eq("pass")
+    score("foldingRange", "last", folds).should eq("wrong")
   end
 
   it "allows a closing end to stay visible without accepting a truncated body" do

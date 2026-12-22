@@ -15,7 +15,7 @@ module EditorResults
       check.match_set(names, check.names)
     when "workspaceSymbol", "prepareCallHierarchy", "prepareTypeHierarchy",
          "incomingCalls", "outgoingCalls", "supertypes", "subtypes"
-      hierarchy(check, result)
+      hierarchy(check, result, doc)
     when "signatureHelp"
       signature(check, result)
     when .in?(DIAGNOSTICS)
@@ -29,17 +29,32 @@ module EditorResults
     end
   end
 
-  private def self.hierarchy(check, result)
-    names = result.as_a.map do |entry|
-      item = case check.feature
-             when "incomingCalls" then entry["from"]
-             when "outgoingCalls" then entry["to"]
-             else                      entry
-             end
-      display_name(item["name"].as_s)
+  private def self.hierarchy(check, result, doc)
+    items = result.as_a.map do |entry|
+      case check.feature
+      when "incomingCalls" then entry["from"]
+      when "outgoingCalls" then entry["to"]
+      else                      entry
+      end
     end
 
-    status(names.empty?, names.includes?(check.expected))
+    matches = items.select { |item| display_name(item["name"].as_s) == check.expected }
+    status(items.empty?, matches.any? { |item| selects_name?(item, doc) })
+  end
+
+  # Selecting an item reveals its selection range. LSP suggests the name,
+  # but the start of its declaration leads the reader there too.
+  private def self.selects_name?(item, doc)
+    range = item["selectionRange"]?
+    unless range && doc && item["uri"]? == doc.uri
+      return true
+    end
+
+    line, column = point(range["start"])
+    units = (doc.current_text.lines[line]? || "").to_utf16
+    text = String.from_utf16(units[column..]? || units[0, 0])
+    name = item["name"].as_s[/[^#.:]+\z/]? || ""
+    text.matches?(/(?<![\w@])#{Regex.escape(display_name(name))}/)
   end
 
   # Some outlines and hierarchy items include a method's parameters.
@@ -88,7 +103,7 @@ module EditorResults
     active = signatures[index.in?(0...signatures.size) ? index : 0]
 
     if check.operator == "includes"
-      return active["label"].as_s.includes?(check.expected) ? "pass" : "wrong"
+      return active["label"].as_s.matches?(/(?<![\w@])#{Regex.escape(check.expected)}(?!\w)/) ? "pass" : "wrong"
     end
 
     active_parameter(check, active, result)
@@ -196,7 +211,9 @@ module EditorResults
       ends << last - 1
     end
 
-    matched = result.as_a.any? { |fold| fold["startLine"] == check.line && ends.includes?(fold["endLine"].as_i) }
+    # The editor offers one fold per line, so a second end is a conflict.
+    folds = result.as_a.select(&.["startLine"].==(check.line))
+    matched = !folds.empty? && folds.all? { |fold| ends.includes?(fold["endLine"].as_i) }
     status(result.as_a.empty?, matched)
   end
 
@@ -225,13 +242,31 @@ module EditorResults
   end
 
   private def self.hints(check, result)
-    labels = result.as_a.compact_map do |hint|
-      if point(hint["position"]) == {check.line, check.character}
-        hint_text(hint["label"])
-      end
+    here = result.as_a.select { |hint| point(hint["position"]) == {check.line, check.character} }
+
+    # A type and a parameter name can share a position. More hints than
+    # that would bury the right one.
+    if here.size > 2
+      return "wrong"
     end
 
-    status(labels.empty?, labels.any?(&.includes?(check.expected)))
+    statuses = here.map { |hint| hint_status(hint, check) }
+    %w[pass partial wrong].find { |status| statuses.includes?(status) } || "missing"
+  end
+
+  def self.hint_status(hint : JSON::Any, check : Check) : String
+    text = hint_text(hint["label"]).strip(" :")
+    if check.operator == "parameter"
+      return text == check.expected ? "pass" : "wrong"
+    end
+
+    actual = TypeName.parse(text)
+    wanted = TypeName.parse(check.expected)
+    unless actual && wanted
+      return "wrong"
+    end
+
+    actual == wanted ? "pass" : (actual.outline_of?(wanted) ? "partial" : "wrong")
   end
 
   def self.hint_text(label : JSON::Any) : String

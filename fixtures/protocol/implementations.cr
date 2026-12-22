@@ -1,7 +1,7 @@
 abstract class AbstractMeter
-#              ^ implementation.includes: concrete
+#              ^ implementation: concrete
   abstract def reading : Int32
-  #            ^ implementation.includes: override
+  #            ^ implementation: override
 end
 
 class DigitalMeter < AbstractMeter

@@ -2,12 +2,17 @@ require "spec"
 require "../src/runner"
 require "./support/server"
 
+private def lens(line : Int32) : NamedTuple
+  point = {line: line, character: 0}
+  {range: {start: point, end: point}, command: {title: "Run", command: "run"}}
+end
+
 describe DocumentItems do
   it "preserves the position and visible label through lazy inlay hint resolution" do
     client = Client.new(ItemServer.command, Dir.current)
     begin
       caps = JSON.parse(%({"inlayHintProvider":{"resolveProvider":true}}))
-      check = Check.new(0, 5, "inlayHint.includes", "Int32")
+      check = Check.new(0, 5, "inlayHint.type", "Int32")
       doc = Document.new("a", "file:///a", "price = 42\n", [check])
       suite = Suite.new(client, caps, [doc], false, nil)
       suite.run(check_only: true)
@@ -27,6 +32,16 @@ describe DocumentItems do
     Matcher.judge(Check.new(0, 4, "codeLens", "actionable"), result, [] of Document).should eq("wrong")
     invalid = valid.merge(command: {title: "Run", command: "  "})
     Matcher.judge(check, JSON.parse([invalid].to_json), [] of Document).should eq("wrong")
+  end
+
+  it "rejects lenses scattered over blank lines, comments and closing delimiters" do
+    doc = Document.new("a.cr", "file:///a", "def f\n  1\nend\n\n# note", [] of Check)
+    check = Check.new(0, 0, "codeLens", "actionable")
+
+    Matcher.judge(check, JSON.parse([lens(0), lens(1)].to_json), [doc], doc).should eq("pass")
+    [2, 3, 4].each do |line|
+      Matcher.judge(check, JSON.parse([lens(0), lens(line)].to_json), [doc], doc).should eq("wrong")
+    end
   end
 
   it "scores eager and lazy outcomes once, returning only marked unresolved items over stdio" do

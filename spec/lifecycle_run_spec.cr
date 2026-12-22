@@ -607,10 +607,10 @@ describe "Folding range and inline value refresh" do
     end
   end
 
-  it "detects retained old answers even alongside correct new entries" do
-    %w[stale mixed].each do |mode|
+  it "detects retained old values and conflicting folds alongside correct new entries" do
+    {"stale" => "stale", "mixed" => "wrong"}.each do |mode, fold|
       lifecycle("refresh-values-#{mode}") do |results, _|
-        results[ValueRefreshServer::FOLD].should eq("stale")
+        results[ValueRefreshServer::FOLD].should eq(fold)
         results[ValueRefreshServer::VALUE].should eq("stale")
       end
     end
