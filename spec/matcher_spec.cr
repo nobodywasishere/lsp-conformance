@@ -108,6 +108,23 @@ describe Matcher do
     end
   end
 
+  it "separates a forall clause from the specialized return type" do
+    [
+      "def collect(item : T) : Array(Int32) forall T",
+      "def collect(item : T) : Array(Int32) forall T, U",
+    ].each do |signature|
+      result = {contents: "```crystal\n#{signature}\n```"}.to_json
+      judge("hover.type", "Array(Int32)", result).should eq("pass")
+      judge("hover.type", "Array(String)", result).should eq("wrong")
+      judge("hover.signature", signature, result).should eq("pass")
+    end
+
+    result = {contents: "def collect(item : T) : Array(_) forall T"}.to_json
+    judge("hover.type", "Array(Int32)", result).should eq("partial")
+    result = {contents: "def collect(item : T) forall T"}.to_json
+    judge("hover.type", "Array(Int32)", result).should eq("missing")
+  end
+
   it "separates inferred overload returns from argument types and prose" do
     value = "```crystal\ndef describe_item(item : Int32)\n```\n\n→ `Float64`"
     result = {contents: {kind: "markdown", value: value}}.to_json

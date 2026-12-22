@@ -1,5 +1,6 @@
 require "../src/target_fixture"
 require "./privacy_verifier"
+require "./type_probe"
 
 # Keep compiler checks separate from LSP fixture validation. These examples
 # must compile independently, including the ones about FFI and primitives.
@@ -60,22 +61,17 @@ configurations.each do |file, triple, text, checks|
   path = file.path
   lines = text.lines
 
-  checks.select(&.assertion.==("hover.type")).each do |check|
-    line = lines[check.line]
-    match = line.match(/\A(\s*(?:p|puts) )(\w+)( (?:if|unless) .+)?\z/)
+  type_checks = checks.select do |check|
+    check.assertion.in?("hover.type", "inlayHint.type")
+  end
 
-    unless match && check.character == match[1].size
-      abort "#{path}:#{check.line + 1}: put hover.type under the identifier in `p variable` or `puts variable`"
+  type_checks.group_by(&.line).each do |line, markers|
+    begin
+      lines[line] = TypeProbe.instrument(lines[line], markers)
+    rescue ex
+      abort "#{path}:#{line + 1}: #{ex.message}"
     end
-
-    # The probe must see the same narrowing as the guarded identifier.
-    probe = "ConformanceProbe(typeof(#{match[2]}), #{check.expected}).check"
-    if suffix = match[3]?
-      lines[check.line] = "(#{match[1]}#{match[2]}; #{probe})#{suffix}"
-    else
-      lines[check.line] += "; #{probe}"
-    end
-    probes += 1
+    probes += markers.size
   end
 
   instrumented = "#{PROBE}\n#{lines.join('\n')}\n"
@@ -102,7 +98,7 @@ configurations.each do |file, triple, text, checks|
   end
 end
 
-puts "#{configurations.size} source configurations, #{targets.size} cross-target builds, #{probes} type probes, #{failures} failed builds"
+puts "#{configurations.size} source configurations, #{targets.size} cross-target builds, #{probes} type assertions, #{failures} failed builds"
 
 unless failures.zero?
   exit 1
