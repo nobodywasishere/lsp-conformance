@@ -14,8 +14,9 @@ end
 p candidate
 # ^ label: outside
 # ^ hover.type: String
-# ^ references: initial, condition, inside, assigned, outside
+# ^ references: initial, condition, inside, assigned, outside, measured
 width = candidate.size
+#       ^ label: measured
 #                 ^ completion.includes: upcase, size
 p width
 # ^ hover.type: Int32

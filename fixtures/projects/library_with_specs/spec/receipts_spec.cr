@@ -4,6 +4,7 @@ require "../src/receipts"
 describe Receipt do
 #        ^ definition: receipt
   it "has a serial number" do
+  #         ^ label: description
     slip = Receipt.new
     #      ^ definition: receipt
     number = slip.serial

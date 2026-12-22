@@ -1,10 +1,12 @@
 class BucketIndex(T)
 #     ^ label: bucket
   @values = {} of String => T
+# ^ label: storage
 
   def values
   #   ^ label: accessor
     @values
+  # ^ label: stored
   end
 end
 

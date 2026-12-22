@@ -2,7 +2,9 @@
 unique_phrase = "start"
 # @0 label: binding
 literal = "unique_phrase"
+#          ^ label: quoted_text
 raw = %q(#{unique_phrase})
+#          ^ label: raw_text
 interpolated = "#{unique_phrase}"
 #                 ^ label: interpolation
 #                 ^ definition: binding

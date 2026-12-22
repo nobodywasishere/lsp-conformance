@@ -1,4 +1,5 @@
 def ticket_code
+#   ^ label: fallback
   "fallback"
 end
 
@@ -6,6 +7,7 @@ end
   ticket_code = number
 # ^ edit: local_code = number
   p ticket_code
+  # ^ label: edited_use
   # ^ hover.type: Int32
   # ^ after.hover.type: String
 end

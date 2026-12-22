@@ -10,6 +10,7 @@ end
 def print_right(value : Int32) : Nil
 #               ^ label: right
   puts value
+  #    ^ label: right_usage
 end
 
 print_left("x")

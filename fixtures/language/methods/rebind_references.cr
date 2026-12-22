@@ -9,6 +9,7 @@ end
 
 class OtherSource
   def read_sample
+  #   ^ label: other
     2
   end
 end

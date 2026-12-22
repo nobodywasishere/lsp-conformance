@@ -9,6 +9,7 @@ end
 
 class LedgerBalance
   def balance
+  #   ^ label: other_amount
     90
   end
 end

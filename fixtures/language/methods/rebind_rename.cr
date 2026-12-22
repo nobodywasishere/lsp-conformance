@@ -9,6 +9,7 @@ end
 
 class SideLabel
   def label_text
+  #   ^ label: side
     "side"
   end
 end
