@@ -163,7 +163,11 @@ names.each do |name|
   end
 
   projects.each do |project|
-    Runner.run(name, command, project, report, server_logs: server_logs ? STDERR : nil, export: export)
+    failure = Runner.run(name, command, project, report, server_logs: server_logs ? STDERR : nil, export: export)
+    if failure
+      STDERR.puts "#{name} #{project.name}: #{failure}"
+      failed = true
+    end
   rescue ex
     STDERR.puts "#{name} #{project.name}: #{ex.message}"
     failed = true

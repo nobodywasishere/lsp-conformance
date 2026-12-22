@@ -107,7 +107,7 @@ class Baseline
     markers = assertions.to_h do |item|
       key = {item["path"].as_s, item["line"].as_i, item["character"].as_i, item["assertion"].as_s, item["expected"].as_s}
       status = item["status"].as_s
-      unless status.in?("pass", "wrong", "missing", "unsupported", "unobserved")
+      unless status.in?("pass", "wrong", "missing", "unanswered", "unsupported", "unobserved")
         raise "Unknown assertion status #{status}"
       end
 

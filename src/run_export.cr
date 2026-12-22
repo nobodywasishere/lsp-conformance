@@ -33,7 +33,7 @@ class RunExport
     @servers[name] = JSON.parse({command: command, sha256: digest}.to_json)
   end
 
-  def session(name : String, workspace : String, info : JSON::Any?, suite : Suite, init_ms : Float64, peak : Int32, final : Int32) : Nil
+  def session(name : String, workspace : String, info : JSON::Any?, suite : Suite, init_ms : Float64?, peak : Int32, final : Int32) : Nil
     edits = suite.freshness.map do |sample|
       {location: sample.location, first_status: sample.first_status, first_ms: sample.first_ms,
        correct_ms: sample.correct_ms, attempts: sample.attempts}
@@ -41,7 +41,7 @@ class RunExport
 
     result = JSON.parse({
       server: name, workspace: workspace, server_info: info,
-      init_ms: init_ms, first_ms: suite.first_ms,
+      init_ms: init_ms, first_ms: suite.first_ms, failure: suite.failure,
       assertions: suite.outcomes, features: suite.features, edits: edits,
     }.to_json)
 

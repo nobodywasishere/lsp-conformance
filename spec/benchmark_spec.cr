@@ -142,6 +142,54 @@ describe Suite do
     end
   end
 
+  it "keeps other answers after a request times out" do
+    with_client do |client|
+      checks = [
+        Check.new(0, 0, "hover.type", "Int32"),
+        Check.new(TestServer::SILENT_LINE, 0, "hover.type", "Int32"),
+        Check.new(1, 0, "hover.type", "Int32"),
+      ]
+      doc = Document.new("a.cr", "file:///a.cr", "42\n42", checks)
+      output = IO::Memory.new
+      suite = Suite.new(client, JSON.parse(%({"hoverProvider":true})), [doc], false, output, 200.milliseconds)
+      suite.run(check_only: true)
+
+      suite.counts.should eq({"pass" => 2, "unanswered" => 1})
+      suite.outcomes.map(&.[:status]).should eq(%w[pass unanswered pass])
+      suite.failure.should be_nil
+      output.to_s.should contain("Timeout: textDocument/hover")
+    end
+  end
+
+  it "stops asking a stalled server and scores each remaining marker once" do
+    with_client do |client|
+      silent = (0..5).map { |column| Check.new(TestServer::SILENT_LINE, column, "hover.type", "Int32") }
+      checks = [Check.new(0, 0, "hover.type", "Int32")] + silent + [Check.new(0, 0, "definition", "a")]
+      after = Check.new(0, 1, "hover.type", "String")
+      doc = Document.new("a.cr", "file:///a.cr", "42", checks, after_checks: [after])
+      suite = Suite.new(client, JSON.parse(%({"hoverProvider":true})), [doc], false, nil, 50.milliseconds)
+      suite.run(check_only: true)
+
+      suite.counts.should eq({"pass" => 1, "unanswered" => 6, "unsupported" => 1})
+      suite.outcomes.size.should eq(checks.size)
+      suite.failure.should eq("No reply to 3 requests in a row")
+      suite.freshness.map { |sample| {sample.location, sample.first_status} }.should eq([{"a.cr:1 hover", "timeout"}])
+    end
+  end
+
+  it "keeps answers given before the server exits" do
+    with_client do |client|
+      checks = [0, TestServer::CRASH_LINE, 1, 2].map { |line| Check.new(line, 0, "hover.type", "Int32") }
+      doc = Document.new("a.cr", "file:///a.cr", "42", checks)
+      suite = Suite.new(client, JSON.parse(%({"hoverProvider":true})), [doc], false, nil)
+      suite.run
+
+      suite.counts.should eq({"pass" => 1, "unanswered" => 3})
+      suite.failure.to_s.should start_with("Connection lost")
+      suite.warm.should be_empty
+    end
+  end
+
   it "reports a request error while continuing other checks without edit sync" do
     with_client do |client|
       checks = [

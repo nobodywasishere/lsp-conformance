@@ -12,6 +12,10 @@ require "./refresh_server"
 # Run the spec executable in server mode so tests exercise the real stdio
 # transport without installing a language server or compiling a second binary.
 module TestServer
+  # Hovers on these lines never answer or end the process.
+  SILENT_LINE = 90
+  CRASH_LINE  = 91
+
   @@hover = "Int32"
   @@pending : String?
   @@cancel_id : JSON::Any?
@@ -145,16 +149,25 @@ module TestServer
         send_frame({id: id, error: {code: -32602, message: "Missing previous result"}})
       end
     when "textDocument/hover"
-      send_frame({id: id, result: {contents: "value : #{@@hover}"}})
-
-      if pending = @@pending
-        @@hover = pending
-        @@pending = nil
-      end
+      hover(message, id)
     when "shutdown"
       send_frame({id: id, result: nil})
     else
       wire_response(message, id)
+    end
+  end
+
+  private def self.hover(message, id)
+    case message["params"]["position"]["line"]
+    when SILENT_LINE then return
+    when CRASH_LINE  then Process.exit(1)
+    end
+
+    send_frame({id: id, result: {contents: "value : #{@@hover}"}})
+
+    if pending = @@pending
+      @@hover = pending
+      @@pending = nil
     end
   end
 

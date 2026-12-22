@@ -44,12 +44,15 @@ with a prefix such as `[liger]`, independently of `--verbose`. Harness errors
 remain visible in both modes. Missing executables are skipped by default.
 An explicitly requested missing server, a failed session, or no completed
 runs gives a nonzero exit code. Failed expectations are reported without
-failing the command. A baseline or timing-round request timeout (10 seconds)
-ends the current workspace session. `--check` still runs semantic edits
+failing the command. A request without a reply for 10 seconds counts as
+**unanswered** and the session continues. After three such requests in a row,
+or when the connection breaks, the session fails: its remaining supported
+checks count as unanswered and its earlier answers are kept. `--check` still runs semantic edits
 and undos but omits the warm and line-shift phases and their table.
 
 The method table pools workspaces per server, including in verbose mode.
-Each cell shows passes divided by tested assertions (pass, wrong or missing).
+Each cell shows passes divided by tested assertions (pass, wrong, missing
+or unanswered).
 Unsupported checks appear separately. Compare rows to see performance on
 less frequent operations without letting the many hover examples dominate.
 When advertised and needed, `documentLink/resolve`, `codeLens/resolve`,
@@ -513,9 +516,9 @@ RSS is the highest sampled value across sessions.
   failed the check or the server returned a request error. **Unsupported**
   means the capability wasn't advertised
   at initialization. Dynamic registration runs separately under `--lifecycle`.
-  **Unobserved**
+  **Unanswered** means the server never replied. **Unobserved**
   means the runner lacked evidence to evaluate a check.
-  This column appears only when needed.
+  These two columns appear only when needed.
 
 The first table scores one full pass over the fixtures. **Init** measures
 launch through the `initialize` response. **First query** starts at the first

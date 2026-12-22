@@ -203,6 +203,22 @@ describe Runner do
     output.to_s.should_not contain("shard.yml")
   end
 
+  it "scores every marker of a session that never starts" do
+    project = Project.new("", [Fixture.new("local.cr", "42\n# @0 hover.type: Int32\n# @0 references.empty: true")])
+    report = Report.new(check_only: true)
+    failure = Runner.run("broken", ["/usr/bin/true"], project, report, IO::Memory.new)
+    failure.to_s.should start_with("Failed to initialize: Connection lost")
+
+    healthy = Runner.run("mock", TestServer.command, project, report, IO::Memory.new)
+    healthy.should be_nil
+
+    output = IO::Memory.new
+    report.print(output)
+    output.to_s.should contain("| Unsupported | Unanswered | Init ms |")
+    output.to_s.should contain("| broken | 0 | 0 | 0 | 0 | 2 | - | - |")
+    output.to_s.should contain("| textDocument/hover | 0/1, 1 unanswered | 1/1 |")
+  end
+
   it "rejects file paths that escape the temporary workspace" do
     project = Project.new("shop", [] of Fixture)
 

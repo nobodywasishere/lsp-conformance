@@ -28,10 +28,16 @@ class Client
   class RequestTimeout < Exception
   end
 
+  # The server exited, closed its output or sent an unreadable frame. No
+  # later request on this connection can succeed.
+  class ConnectionLost < Exception
+  end
+
   @id = 0
   @callback_deadline : Time::Instant?
   @messages = Channel(JSON::Any | Exception).new
   @published = {} of String => JSON::Any
+  @lost : ConnectionLost?
 
   getter process : Process
   property observer : Proc(String, JSON::Any, Nil)?
@@ -198,7 +204,7 @@ class Client
     select
     when error = done.receive
       if error
-        raise error
+        raise lost(error)
       end
     when timeout(remaining)
       io.close
@@ -424,7 +430,7 @@ class Client
       select
       when msg = @messages.receive
         if msg.is_a?(Exception)
-          raise msg
+          raise lost(msg)
         end
 
         dispatch(msg, deadline)
@@ -451,7 +457,15 @@ class Client
     @published.delete(uri)
   end
 
+  private def lost(cause)
+    @lost ||= ConnectionLost.new("Connection lost: #{cause.message}", cause)
+  end
+
   private def receive_message(method, deadline)
+    if error = @lost
+      raise error
+    end
+
     remaining = deadline - Time.instant
 
     if remaining <= Time::Span.zero
@@ -461,7 +475,7 @@ class Client
     select
     when msg = @messages.receive
       if msg.is_a?(Exception)
-        raise msg
+        raise lost(msg)
       end
 
       msg

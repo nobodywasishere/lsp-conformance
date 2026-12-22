@@ -128,6 +128,12 @@ class Suite
   FRESHNESS_LIMIT = 1.second
   RETRY_INTERVAL  = 25.milliseconds
 
+  # Waiting out the limit for every remaining marker would take hours.
+  STALL_LIMIT = 3
+
+  class Stalled < Exception
+  end
+
   getter outcomes = [] of NamedTuple(path: String, line: Int32, character: Int32, assertion: String, expected: String, status: String)
   getter counts = Hash(String, Int32).new(0)
   getter features = Hash(String, Hash(String, Int32)).new { |hash, key| hash[key] = Hash(String, Int32).new(0) }
@@ -137,6 +143,9 @@ class Suite
   getter warm_pass = 0
   getter edit_pass = 0
   getter freshness = [] of Freshness
+  getter failure : String?
+  @recorded = Set({String, Check}).new
+  @timeouts = 0
   @push_baselines = {} of String => String
   @baseline = false
   @diagnostics = WorkspaceDiagnostics.new
@@ -144,10 +153,44 @@ class Suite
   @token_bases = {} of String => JSON::Any
 
   def initialize(@client : Client, @caps : JSON::Any, @docs : Array(Document),
-                 @shared_labels : Bool, @output : IO? = STDOUT) : Nil
+                 @shared_labels : Bool, @output : IO? = STDOUT, @limit : Time::Span = 10.seconds) : Nil
   end
 
   def run(check_only : Bool = false) : Nil
+    measure(check_only)
+  rescue ex : Client::ConnectionLost | Client::RequestTimeout | Stalled
+    abandon(ex.message || "Session ended early")
+  end
+
+  # Keep every answer observed so far. Score the rest as unanswered, so
+  # losing a session costs its remaining markers instead of hiding them.
+  def abandon(reason : String) : Nil
+    @failure = reason
+
+    @docs.each do |doc|
+      doc.checks.each do |check|
+        if @recorded.includes?({doc.path, check})
+          next
+        end
+
+        negotiated = !@caps.as_h?.nil?
+        add_outcome(doc, check, negotiated && !supported?(check) ? "unsupported" : "unanswered", " #{reason}")
+      end
+
+      doc.after_checks.each do |target|
+        location = edit_location(doc, target)
+        if freshness.none?(&.location.==(location))
+          freshness << Freshness.new(location, "timeout")
+        end
+      end
+    end
+  end
+
+  private def edit_location(doc, target)
+    "#{doc.path}:#{target.line + 1} #{target.feature}"
+  end
+
+  private def measure(check_only)
     @baseline = true
     warm_up
     @baseline = false
@@ -173,7 +216,7 @@ class Suite
     Protocol.supported?(@caps, check.feature, trigger)
   end
 
-  private def request(doc, check, limit = 10.seconds)
+  private def request(doc, check, limit = @limit)
     if check.feature == "diagnostic"
       return @pulls.request(@client, @caps, @docs, doc, check, limit)
     end
@@ -219,11 +262,19 @@ class Suite
     result = request(doc, check)
     elapsed = (Time.instant - start).total_milliseconds
     status = judge(doc, check, result)
+    @timeouts = 0
     {status, elapsed, result}
+  rescue ex : Client::RequestTimeout
+    {timed_out, (Time.instant - start).total_milliseconds, JSON::Any.new(ex.message)}
   rescue ex : QuickFixes::NoContext | ColorChecks::NoRange | Protocol::NoTokenId
     {"unobserved", (Time.instant - start).total_milliseconds, JSON::Any.new(ex.message)}
   rescue ex : Client::ResponseError
     {"wrong", (Time.instant - start).total_milliseconds, JSON::Any.new(ex.message)}
+  end
+
+  private def timed_out
+    @timeouts += 1
+    @timeouts < STALL_LIMIT ? "unanswered" : raise Stalled.new("No reply to #{STALL_LIMIT} requests in a row")
   end
 
   private def judge(doc, check, result)
@@ -267,11 +318,16 @@ class Suite
       @first_ms ||= elapsed
       detail = " #{elapsed.round(2)}ms"
 
-      if status == "wrong"
+      if status.in?("wrong", "unanswered")
         detail += " #{result.to_json[0, 180]}"
       end
     end
 
+    add_outcome(doc, check, status, detail)
+  end
+
+  private def add_outcome(doc, check, status, detail)
+    @recorded << {doc.path, check}
     outcomes << {path: doc.path, line: check.line, character: check.character, assertion: check.assertion, expected: check.expected, status: status}
     counts[status] += 1
     features[check.feature][status] += 1
@@ -343,7 +399,7 @@ class Suite
       doc.after_checks.each do |target|
         scope = @shared_labels ? @docs : [doc]
         source = scope.find(&.edit) || raise "Missing edit for #{doc.path}"
-        location = "#{doc.path}:#{target.line + 1} #{target.feature}"
+        location = edit_location(doc, target)
         baseline = target.baseline(doc.checks)
 
         unless supports_edit?(target, doc, source)
@@ -391,14 +447,18 @@ class Suite
              when "semanticTokensDelta"
                prime_tokens(doc, baseline)
              else
-               classify(doc, baseline, target, 10.seconds).first
+               classify(doc, baseline, target, @limit).first
              end
     if status == "unobserved"
       return status
     end
 
+    @timeouts = 0
     status == "pass" ? nil : "baseline failed"
-  rescue Client::RequestTimeout | Client::ResponseError
+  rescue Client::RequestTimeout
+    timed_out
+    "baseline failed"
+  rescue Client::ResponseError
     "baseline failed"
   end
 

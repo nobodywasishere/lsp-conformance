@@ -5,8 +5,9 @@ require "./report"
 require "./fixture"
 
 module Runner
+  # Returns why a session ended early, after reporting what it answered.
   def self.run(name : String, command : Array(String), project : Project,
-               report : Report, output : IO = STDOUT, server_logs : IO? = nil, export : RunExport? = nil) : Nil
+               report : Report, output : IO = STDOUT, server_logs : IO? = nil, export : RunExport? = nil) : String?
     temporary = File.tempname("lsp-conformance")
     Dir.mkdir(temporary)
 
@@ -31,6 +32,7 @@ module Runner
         suite = CompilerSuite.new(tools, documents, !project.name.empty?, report.verbose? ? output : nil)
         suite.run
         report.add(name, suite, project.name)
+        nil
       else
         run_session(name, command, root, documents, report, output, project.name, log, export)
       end
@@ -44,17 +46,23 @@ module Runner
     start = Time.instant
     client = Client.new(command, root, log)
     sampler = MemorySampler.new(client.process.pid.to_i64, report.tree_rss?)
-    capabilities = client.initialize_server(root)
-    init_ms = (Time.instant - start).total_milliseconds
-    client.notify("initialized", {} of String => String)
-
     details = report.verbose? ? output : nil
-    suite = Suite.new(client, capabilities, documents, !workspace.empty?, details)
-    suite.run(check_only: report.check_only?)
+
+    begin
+      capabilities = client.initialize_server(root)
+      init_ms = (Time.instant - start).total_milliseconds
+      client.notify("initialized", {} of String => String)
+      suite = Suite.new(client, capabilities, documents, !workspace.empty?, details)
+      suite.run(check_only: report.check_only?)
+    rescue ex : Client::ConnectionLost | Client::RequestTimeout | Client::ResponseError
+      suite = Suite.new(client, JSON::Any.new(nil), documents, !workspace.empty?, details)
+      suite.abandon("Failed to initialize: #{ex.message}")
+    end
 
     end_rss = sampler.sample
     export.try &.session(name, workspace, client.server_info, suite, init_ms, sampler.peak, end_rss)
     report.add(name, suite, init_ms, sampler.peak, end_rss, workspace)
+    suite.failure
   ensure
     sampler.try(&.stop)
     client.try(&.close)

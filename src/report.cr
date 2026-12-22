@@ -40,8 +40,8 @@ class Report
       suite.snapshots.each { |status, count| snapshots[status] += count }
     end
 
-    def add(suite : Suite, init_ms : Float64, peak_rss : Int32, end_rss : Int32) : Nil
-      @init_ms << init_ms
+    def add(suite : Suite, init_ms : Float64?, peak_rss : Int32, end_rss : Int32) : Nil
+      init_ms.try { |value| @init_ms << value }
       suite.first_ms.try { |value| @first_ms << value }
       @peak_rss = Math.max(@peak_rss, peak_rss)
 
@@ -70,7 +70,7 @@ class Report
     @groups.empty?
   end
 
-  def add(name : String, suite : Suite, init_ms : Float64, peak_rss : Int32,
+  def add(name : String, suite : Suite, init_ms : Float64?, peak_rss : Int32,
           end_rss : Int32, workspace : String = "") : Nil
     aggregate(name, suite, workspace).add(suite, init_ms, peak_rss, end_rss)
   end
@@ -95,7 +95,7 @@ class Report
     totals
   end
 
-  private def summary(name, totals, unobserved)
+  private def summary(name, totals, optional)
     counts = totals.counts
 
     cells = [
@@ -104,9 +104,7 @@ class Report
       median(totals.init_ms, 1), median(totals.first_ms),
       memory_mib(totals.peak_rss), median(totals.end_mib, 1),
     ]
-    if unobserved
-      cells.insert(5, counts["unobserved"])
-    end
+    optional.reverse_each { |status| cells.insert(5, counts[status]) }
     row(cells)
   end
 
@@ -117,9 +115,11 @@ class Report
     rates = [] of String
     snapshots = [] of String
 
-    unobserved = @groups.values.any? { |totals| totals.counts["unobserved"] > 0 }
+    optional = %w[unanswered unobserved].select do |status|
+      @groups.values.any? { |totals| totals.counts[status] > 0 }
+    end
     @groups.each do |name, totals|
-      summaries << summary(name, totals, unobserved)
+      summaries << summary(name, totals, optional)
       unless totals.snapshots.empty?
         counts = totals.snapshots
         snapshots << row([name, counts["pass"], counts["wrong"], counts["missing"], counts["unobserved"], counts["unsupported"]])
@@ -142,7 +142,8 @@ class Report
       end
     end
 
-    headers = unobserved ? SUMMARY.dup.insert(5, "Unobserved") : SUMMARY
+    headers = SUMMARY.dup
+    optional.reverse_each { |status| headers.insert(5, status.capitalize) }
     if tree_rss?
       headers = headers.map(&.sub("RSS", "tree RSS"))
     end
@@ -186,13 +187,13 @@ class Report
       return "-"
     end
 
-    tested = counts["pass"] + counts["wrong"] + counts["missing"]
+    tested = counts["pass"] + counts["wrong"] + counts["missing"] + counts["unanswered"]
     parts = [] of String
     if tested > 0
       parts << "#{counts["pass"]}/#{tested}"
     end
 
-    %w[unsupported unobserved].each do |status|
+    %w[unanswered unsupported unobserved].each do |status|
       if counts[status] > 0
         parts << "#{counts[status]} #{status}"
       end

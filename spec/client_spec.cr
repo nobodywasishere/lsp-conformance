@@ -108,6 +108,19 @@ describe Client do
     end
   end
 
+  it "fails every request at once after the server exits" do
+    client = Client.new(["/usr/bin/true"], Dir.current)
+    begin
+      2.times do
+        start = Time.instant
+        expect_raises(Client::ConnectionLost) { client.request("test", nil) }
+        (Time.instant - start).should be < 5.seconds
+      end
+    ensure
+      client.close
+    end
+  end
+
   it "times out when a request receives no response" do
     with_client do |client|
       client.initialize_server(Dir.current)
