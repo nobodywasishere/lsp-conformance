@@ -8,6 +8,7 @@ require "./workspace_diagnostic_server"
 require "./document_diagnostic_server"
 require "./token_server"
 require "./refresh_server"
+require "./compliance_server"
 
 # Run the spec executable in server mode so tests exercise the real stdio
 # transport without installing a language server or compiling a second binary.
@@ -39,10 +40,6 @@ module TestServer
       message = JSON.parse(STDIN.read_string(length))
 
       log_message(message)
-
-      if message["method"]? == "exit"
-        break
-      end
 
       if specialized?(message)
         next
@@ -76,7 +73,13 @@ module TestServer
   end
 
   private def self.specialized?(message)
-    if mode = ENV["BEHAVIOR_TEST"]?
+    if message["method"]? == "exit"
+      Process.exit(ComplianceServer.exit_code(ENV["COMPLIANCE_TEST"]? || "exit"))
+    end
+
+    if fault = ENV["COMPLIANCE_TEST"]?
+      ComplianceServer.receive(message, fault) { |reply| send_frame(reply) }
+    elsif mode = ENV["BEHAVIOR_TEST"]?
       BehaviorServer.receive(message, mode) { |reply| send_frame(reply) }
     elsif ENV["LIFECYCLE_TEST"]?.try(&.starts_with?("refresh-"))
       RefreshServer.receive(message) { |reply| send_frame(reply) }

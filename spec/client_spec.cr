@@ -15,6 +15,16 @@ describe Client do
     end
   end
 
+  it "reports how the server exited, even after giving up once" do
+    with_client do |client|
+      client.request("test/echo", {ok: 1}, name: "named")["ok"].should eq(1)
+      client.exit_status(20.milliseconds).should be_nil
+      client.notify("exit", nil)
+      client.exit_status(5.seconds).try(&.exit_code).should eq(0)
+      client.exit_status(5.seconds).try(&.exit_code).should eq(0)
+    end
+  end
+
   it "retains answers at the group deadline and ignores late replies in the next batch" do
     with_client do |client|
       client.initialize_server(Dir.current)

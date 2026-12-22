@@ -43,6 +43,9 @@ class Client
   getter? publishes = false
   @lost : ConnectionLost?
 
+  @status : Process::Status?
+  @exit : Channel(Process::Status)?
+
   getter process : Process
   property observer : Proc(String, JSON::Any, Nil)?
   property registrations : Registrations?
@@ -221,12 +224,13 @@ class Client
   end
 
   def request(method : String, params : (NamedTuple | JSON::Any)?, limit : Time::Span = 10.seconds,
-              *, cancel : Bool = false) : JSON::Any
+              *, cancel : Bool = false, name : String? = nil) : JSON::Any
     deadline = Time.instant + limit
     @id += 1
-    write({jsonrpc: "2.0", id: @id, method: method, params: params}, deadline, method)
+    id = name || @id
+    write({jsonrpc: "2.0", id: id, method: method, params: params}, deadline, method)
     if cancel
-      notify("$/cancelRequest", {id: @id}, deadline - Time.instant)
+      notify("$/cancelRequest", {id: id}, deadline - Time.instant)
     end
 
     loop do
@@ -236,7 +240,7 @@ class Client
         next
       end
 
-      if msg["id"]?.try(&.as_i?) == @id
+      if msg["id"]?.try(&.raw) == id
         if error = msg["error"]?
           raise ResponseError.new("RPC: #{error}", error.as_h?.try(&.["code"]?).try(&.as_i?))
         end
@@ -504,8 +508,28 @@ class Client
     end
   end
 
+  # Wait for the server to exit by itself.
+  def exit_status(limit : Time::Span) : Process::Status?
+    if status = @status
+      return status
+    end
+
+    # Wait for the process only once, even if the first call gave up.
+    done = @exit ||= Channel(Process::Status).new(1).tap do |channel|
+      spawn { channel.send(process.wait) }
+    end
+
+    select
+    when status = done.receive
+      @status = status
+    when timeout(limit)
+    end
+
+    @status
+  end
+
   def close : Nil
-    unless process.input.closed?
+    unless @status || process.input.closed?
       request("shutdown", nil, 1.second)
       notify("exit", nil, 1.second)
     end
@@ -520,23 +544,14 @@ class Client
       # The server may have closed its pipe.
     end
 
-    done = Channel(Nil).new(1)
-
-    spawn do
-      process.wait
-      done.send(nil)
-    end
-
-    select
-    when done.receive
-    when timeout(1.second)
+    unless exit_status(1.second)
       begin
         process.signal(Signal::KILL)
       rescue RuntimeError
         # It exited between the timeout and the signal.
       end
 
-      done.receive
+      exit_status(10.seconds)
     end
   end
 end

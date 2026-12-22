@@ -33,8 +33,9 @@ breadth only. Many different expressions share the same call node.
 Cross-target editor checks
 require [explicit support](protocol/README.md#lifecycle-scenarios).
 `workspace/executeCommand` has [mock-only coverage](protocol/execute_command.json).
-Session traffic alone does not test invalid ordering, repeated
-initialization or shutdown errors. Live runs never execute server commands.
+[`--compliance`](README.md#protocol-compliance) tests invalid ordering, repeated
+initialization, error codes and shutdown. Live runs never execute server
+commands.
 
 Regenerate offline with `crystal run tools/update_matrix.cr`. To verify
 the page inventory too, pass the downloaded reference index:

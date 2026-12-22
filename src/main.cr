@@ -4,6 +4,7 @@ require "./sessions"
 require "./wire_examples"
 require "./wire_run"
 require "./lifecycle_run"
+require "./compliance_run"
 require "option_parser"
 
 tree_rss = true
@@ -14,6 +15,7 @@ check_only = false
 server_logs = false
 wire = false
 lifecycle = false
+compliance = false
 behavior = false
 replay_delay = nil
 jobs = nil
@@ -42,6 +44,7 @@ OptionParser.parse do |options|
 
   options.on("--wire", "Probe LSP response shapes separately from semantic scores") { wire = true }
   options.on("--lifecycle", "Exercise registrations and workspace lifecycle events") { lifecycle = true }
+  options.on("--compliance", "Score message ordering, errors, negotiation and shutdown") { compliance = true }
   options.on("--server-logs", "Show server stderr prefixed by server name") { server_logs = true }
 
   options.on("-h", "--help", "Show this help") do
@@ -56,7 +59,7 @@ if replay_delay && !behavior
   abort "--replay-delay requires --behavior"
 end
 
-if behavior && (wire || lifecycle || check_only || validate || !tree_rss || json_path || ARGV.includes?("crystal"))
+if behavior && (wire || lifecycle || compliance || check_only || validate || !tree_rss || json_path || ARGV.includes?("crystal"))
   abort "--behavior runs independently with language servers only"
 end
 
@@ -65,7 +68,7 @@ if jobs && !check_only
 end
 
 if path = json_path
-  if !check_only || wire || lifecycle || validate || ARGV.includes?("crystal")
+  if !check_only || wire || lifecycle || compliance || validate || ARGV.includes?("crystal")
     abort "--json requires an LSP --check run"
   end
 
@@ -120,8 +123,8 @@ end
 
 servers = Hash(String, Array(String)).from_json(File.read("servers.json"))
 names = ARGV.empty? ? servers.keys - ["crystal"] : ARGV
-if (wire || lifecycle) && names.includes?("crystal")
-  abort "crystal runs compiler tools only. Omit --wire and --lifecycle."
+if (wire || lifecycle || compliance) && names.includes?("crystal")
+  abort "crystal runs compiler tools only. Omit --wire, --lifecycle and --compliance."
 end
 
 names.each do |name|
@@ -157,11 +160,13 @@ names.each do |name|
 
   command = [File.expand_path(executable)] + command.skip(1)
 
-  if wire || lifecycle || behavior
+  if wire || lifecycle || compliance || behavior
     begin
       if behavior
         delay = replay_delay
         BehaviorRun.run(name, command, server_logs, delay || 3.seconds)
+      elsif compliance
+        ComplianceRun.run(name, command, server_logs)
       elsif lifecycle
         LifecycleRun.run(name, command, server_logs)
       else
@@ -189,7 +194,7 @@ unless Sessions.interleave(runs)
   failed = true
 end
 
-if wire || lifecycle || behavior
+if wire || lifecycle || compliance || behavior
   exit(failed ? 1 : 0)
 end
 

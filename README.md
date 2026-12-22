@@ -47,7 +47,8 @@ remain visible in both modes. Missing executables are skipped by default.
 An explicitly requested missing server, a failed session, or no completed
 runs gives a nonzero exit code. Failed expectations are reported without
 failing the command. A request without a reply for 10 seconds counts as
-**unanswered** and the session continues. After three such requests in a row,
+**unanswered** and the session continues. The client repeats a request up to
+twice if the server replies `ContentModified` or `ServerCancelled`. After three such requests in a row,
 or when the connection breaks, the session fails: its remaining supported
 checks count as unanswered and its earlier answers are kept. `--check` still runs semantic edits
 and undos but omits the warm and line-shift phases and their table.
@@ -105,6 +106,37 @@ ten additional seconds for outstanding work reported through LSP progress.
 `settled` means the wait elapsed with no known work pending. Servers can
 index silently. A `progress-timeout` still leaves the individual results
 visible. Use the same delay when comparing runs.
+
+## Protocol compliance
+
+Run this for the rules LSP and JSON-RPC state outright. No check depends on
+Crystal's semantics or on taste.
+
+```sh
+crystal run src/main.cr -- --compliance microlite clear-ls
+```
+
+Each check prints `pass`, `wrong`, `unanswered` (no reply in five seconds),
+`disconnected`, `unsupported` or `unobserved`. The last line counts passes
+over the checks that could be tested. An `unobserved` answer was empty, so
+its form is unknown.
+
+- **Order:** a request before `initialize` gets `ServerNotInitialized`
+  (-32002), a second `initialize` is refused, and a request after `shutdown`
+  gets `InvalidRequest` (-32600).
+- **Errors:** an unknown request gets `MethodNotFound` (-32601), an unknown
+  `$/` notification is ignored, a request without its required parameters is
+  refused, and a string request ID comes back unchanged.
+- **Synchronization:** two changes in one notification apply in order, with
+  columns in UTF-16 units after an emoji.
+- **Negotiation:** a client that declares no capabilities gets UTF-16
+  positions, `Location` instead of `LocationLink`, flat symbols, and parameter
+  labels as text instead of offsets.
+- **Exit:** the server replies `null` to `shutdown` and exits with code 0
+  after it, or with code 1 if `exit` arrives first.
+
+`--wire` checks the shape of every response, and `--lifecycle` covers optional
+requests and events.
 
 ## Reproducing a functional baseline
 

@@ -16,8 +16,9 @@ while header = STDIN.gets
     document = message["params"]["textDocument"]
     words.open(document["uri"].as_s, document["text"].as_s)
   when "textDocument/didChange"
-    # Full synchronization sends the entire text.
-    words.open(message["params"]["textDocument"]["uri"].as_s, message["params"]["contentChanges"][0]["text"].as_s)
+    # Each change replaces the entire text, so only the last one matters.
+    changes = message["params"]["contentChanges"].as_a
+    words.open(message["params"]["textDocument"]["uri"].as_s, changes.last["text"].as_s)
   end
 
   if method && (id = message["id"]?)

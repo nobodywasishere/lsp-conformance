@@ -137,6 +137,11 @@ class Suite
   SETTLE_LIMIT    = 2.seconds
   SETTLE_INTERVAL = 100.milliseconds
 
+  # The server asks the client to try these again: ContentModified and
+  # ServerCancelled.
+  RETRY_CODES = {-32801, -32802}
+  RETRY_LIMIT = 3
+
   class Stalled < Exception
   end
 
@@ -286,8 +291,22 @@ class Suite
     Protocol.request(@client, doc.uri, check, limit)
   end
 
+  private def request_again(doc, check)
+    attempts = 0
+    loop do
+      return request(doc, check)
+    rescue ex : Client::ResponseError
+      attempts += 1
+      unless ex.code.in?(RETRY_CODES) && attempts < RETRY_LIMIT
+        raise ex
+      end
+
+      sleep RETRY_INTERVAL
+    end
+  end
+
   private def query(doc, check, start)
-    result = request(doc, check)
+    result = request_again(doc, check)
     elapsed = (Time.instant - start).total_milliseconds
     status = judge(doc, check, result)
     @timeouts = 0
